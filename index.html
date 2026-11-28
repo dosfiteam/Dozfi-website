@@ -295,7 +295,7 @@ footer p{font-size:.79rem;color:var(--faint)}
       </div>
       <div class="step">
         <h3>Manage your operations</h3>
-        <p>Organize appointments, keep track of customers, and automate appointment reminders and confirmations.</p>
+        <p>Organize appointments, keep track of customers, and keep your schedule in one place. Automatic text reminders are coming soon.</p>
       </div>
       <div class="step">
         <h3>Discover opportunities</h3>
@@ -320,12 +320,12 @@ footer p{font-size:.79rem;color:var(--faint)}
         <li>Customer management</li>
         <li>Services, pricing, and optional cost tracking</li>
         <li>Opportunities to grow revenue, backed by your own numbers</li>
-        <li>Automatic text reminders and confirmations</li>
+        <li>Text reminders and confirmations <em>(coming soon)</em></li>
         <li>Performance tracking and business insights</li>
       </ul>
     </div>
     <div class="thread">
-      <div class="thread-h">Reminder sent automatically, 24 hours ahead</div>
+      <div class="thread-h">Coming soon: reminders sent automatically, 24 hours ahead</div>
       <div class="bub">Hi Maya! Your appointment at Luxe Hair Studio is tomorrow at 2:00 PM. Reply YES to confirm or NO to cancel.</div>
       <div class="bub-me">YES</div>
       <div class="thread-f">✓ Confirmed, and your dashboard updated</div>
@@ -366,7 +366,7 @@ footer p{font-size:.79rem;color:var(--faint)}
         <li>Customers, services and pricing in one place</li>
         <li>Opportunities found in your own data</li>
         <li>Pricing tests you control</li>
-        <li>Automatic text reminders and confirmations</li>
+        <li>Text reminders and confirmations <em>(coming soon)</em></li>
         <li>Results: bookings, cancellations, no-shows and value</li>
         <li>Spreadsheet import and same-day human support</li>
       </ul>
@@ -381,11 +381,11 @@ footer p{font-size:.79rem;color:var(--faint)}
   <div class="wrap">
     <h2>Questions worth asking.</h2>
     <div class="faq">
-      <details><summary>Do I have to switch my booking system?</summary><p>No. You add your services, customers and appointments to Dozfi by hand or from a spreadsheet. Dozfi organizes your schedule, sends the reminders, and shows you what's working. Automatic syncing with other booking systems isn't available yet.</p></details>
-      <details><summary>How long does setup take?</summary><p>The basics take a few minutes: add your services, your hours, your customers and their appointments, then turn on reminders.</p></details>
+      <details><summary>Do I have to switch my booking system?</summary><p>No. You add your services, customers and appointments to Dozfi by hand or from a spreadsheet. Dozfi organizes your schedule and shows you what's working. Text reminders are coming soon. Automatic syncing with other booking systems isn't available yet.</p></details>
+      <details><summary>How long does setup take?</summary><p>The basics take a few minutes: add your services, your hours, your customers and their appointments.</p></details>
       <details><summary>Where do the opportunities come from?</summary><p>Only from your own appointments, services and hours. Dozfi needs a few weeks of history before it can compare days, and it shows you the numbers behind every idea. It never changes a price or texts a customer on its own. You decide.</p></details>
-      <details><summary>What happens when a customer replies NO?</summary><p>The appointment is marked Cancelled and you get a text right away saying who cancelled and what the appointment was worth, so you can try to fill the slot.</p></details>
-      <details><summary>Can customers stop the texts?</summary><p>Yes. Any customer can reply STOP at any time and Dozfi stops texting them immediately. Carriers require this, and it's handled for you.</p></details>
+      <details><summary>What happens when a customer replies NO?</summary><p>Once text reminders launch: the appointment is marked Cancelled and you get a text right away saying who cancelled and what the appointment was worth, so you can try to fill the slot.</p></details>
+      <details><summary>Can customers stop the texts?</summary><p>Yes. Once text reminders launch, any customer can reply STOP at any time and Dozfi stops texting them immediately. Carriers require this, and it's handled for you.</p></details>
       <details><summary>What if a customer replies with a question?</summary><p>Dozfi marks it Needs review and shows it on your Home page, so you can answer it yourself. It never guesses.</p></details>
       <details><summary>Do I need to be good with technology?</summary><p>No. If you can send a text, you can use Dozfi. If you get stuck, email team@dozfi.com and a person replies the same day.</p></details>
       <details><summary>How do I cancel?</summary><p>Log in, open Settings → Billing, and press Cancel subscription. No email, no phone call. Cancel during your free trial and you're never charged.</p></details>
@@ -394,7 +394,7 @@ footer p{font-size:.79rem;color:var(--faint)}
 </section>
 
 <!-- OPT-IN -->
-<section id="sms-optin" class="band">
+<section id="sms-optin" class="band" hidden><!-- Shown again when text reminders launch (needed for the carrier registration). -->
   <div class="wrap optin">
     <h2 style="font-size:1.5rem">Get appointment reminders by text</h2>
     <p class="lede" style="margin:0 auto 24px">Enter your number and your service provider will send you automated SMS appointment reminders through Dozfi.</p>
@@ -460,7 +460,7 @@ footer p{font-size:.79rem;color:var(--faint)}
         <div class="f"><label for="oEmail">Your email</label><input id="oEmail" type="email" placeholder="you@business.com"/></div>
         <div class="f"><label for="oPhone">Your mobile</label><input id="oPhone" type="tel" placeholder="+1 314 555 0100"/></div>
       </div>
-      <div class="f"><label for="oPass">Choose a password</label><input id="oPass" type="password" placeholder="At least 6 characters"/><div class="hint">You'll use this and your email to log in.</div></div>
+      <div class="f"><label for="oPass">Choose a password</label><input id="oPass" type="password" placeholder="At least 10 characters"/><div class="hint">You'll use this and your email to log in.</div></div>
       <div class="mrow"><button class="btn" onclick="toStep2()">Next: start your free trial</button></div>
       <div class="notice" id="e1"></div>
     </div>
@@ -476,7 +476,7 @@ footer p{font-size:.79rem;color:var(--faint)}
         <div id="cardErr" style="color:var(--red);font-size:.78rem;margin-top:8px"></div>
       </div>
       <div class="trial-box"><b>First <span class="js-trial">30 days</span> free</b><span>Then <span class="js-price">$75</span> a month. Cancel yourself from your dashboard at any time.</span></div>
-      <p style="font-size:.75rem;color:var(--faint);margin-bottom:18px">Payments are handled by Stripe. Dozfi never sees or stores your card number.</p>
+      <p style="font-size:.75rem;color:var(--faint);margin-bottom:18px">Your subscription renews automatically every month until you cancel. By pressing "Start my free trial" you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Payments are handled by Stripe. Dozfi never sees or stores your card number.</p>
       <div class="mrow">
         <button class="btn btn-ghost" style="flex:0 0 auto" onclick="go(1)">Back</button>
         <button class="btn" id="payBtn" onclick="finish()">Start my free trial</button>
@@ -488,7 +488,7 @@ footer p{font-size:.79rem;color:var(--faint)}
 
 <script>
 const API = 'https://dozfi-backend.vercel.app';
-const STRIPE_KEY = 'pk_test_51TstHLC5qfJXtZk3fgdSOadeNczcBElyF3pmf1tifLr0QMRI5VAqoLeh3JmgBNbAxDPHFcTFYRXV0vZ9l8OspiTe00bsu35NeR';
+let STRIPE_KEY = null; // set from the server (/plan), so it always matches the server's Stripe mode
 let form = {}, cliN = 0, stripe = null, card = null, customerId = null;
 
 const $ = id => document.getElementById(id);
@@ -563,7 +563,12 @@ function go(n) {
   if (n === 2) { track('signup_step2'); initStripe(); }
 }
 
-function initStripe() {
+async function initStripe() {
+  if (stripe) return;
+  if (!STRIPE_KEY) {
+    try { STRIPE_KEY = (await (await fetch(API + '/plan')).json()).stripePublishableKey; } catch (e) {}
+    if (!STRIPE_KEY) { note('e2', "Dozfi couldn't open the secure payment form. Please refresh the page and try again."); return; }
+  }
   if (stripe) return;
   stripe = Stripe(STRIPE_KEY);
   card = stripe.elements().create('card', {
@@ -586,7 +591,7 @@ function toStep2() {
     return note('e1', 'Fill in your name, business name, email and mobile number.');
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.ownerEmail)) return note('e1', "That email doesn't look right. Check it and try again.");
-  if (v.password.length < 6) return note('e1', 'Your password needs at least 6 characters.');
+  if (v.password.length < 10) return note('e1', 'Your password needs at least 10 characters.');
   form = v;
   go(2);
 }
@@ -605,6 +610,8 @@ async function finish() {
   form.notifyEmail = false;
 
   try {
+    if (!stripe || !card) await initStripe();
+    if (!stripe || !card) throw new Error("Dozfi couldn't open the secure payment form. Please refresh the page and try again.");
     const r1 = await fetch(API + '/create-setup-intent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: form.ownerEmail, name: form.ownerName })
@@ -623,6 +630,7 @@ async function finish() {
     }
 
     form.paymentMethodId = setupIntent.payment_method;
+    form.setupIntentId = setupIntent.id;
     form.source = SOURCE;
     form.stripeCustomerId = customerId;
 

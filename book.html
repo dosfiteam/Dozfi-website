@@ -146,8 +146,8 @@ function render() {
     <div class="f"><label for="bkPhone">Mobile number</label><input id="bkPhone" type="tel" autocomplete="tel" placeholder="(314) 555-0101" value="${esc(v.phone || '')}"/></div>
     <div class="f"><label for="bkEmail">Email, optional</label><input id="bkEmail" type="email" autocomplete="email" value="${esc(v.email || '')}"/></div>
     <div class="f"><label for="bkNotes">Anything they should know? Optional</label><textarea id="bkNotes" maxlength="500">${esc(v.notes || '')}</textarea></div>
-    <label class="check"><input type="checkbox" id="bkConsent" ${v.consent ? 'checked' : ''}/><span>Text me appointment reminders and updates from ${esc(p.business.name)}.</span></label>
-    <label class="check"><input type="checkbox" id="bkMarketing" ${v.marketing ? 'checked' : ''}/><span>Also text me openings and offers. Optional.</span></label>
+    ${p.smsAvailable === false ? '' : `<label class="check"><input type="checkbox" id="bkConsent" ${v.consent ? 'checked' : ''}/><span>Text me appointment reminders and updates from ${esc(p.business.name)}.</span></label>
+    <label class="check"><input type="checkbox" id="bkMarketing" ${v.marketing ? 'checked' : ''}/><span>Also text me openings and offers. Optional.</span></label>`}
     <div class="fine">Message frequency varies. Message and data rates may apply. Reply STOP to stop texts, HELP for help. Agreeing to texts is not required to book.</div>
     <button class="btn" id="bkGo">Book ${esc(fmtTime(B.time))}</button>
     <div class="msg" id="bkMsg"></div></div>`;
@@ -172,7 +172,7 @@ async function loadTimes() {
 }
 function pickTime(t) { B.time = t; render(); }
 function keepForm() {
-  B.form = { name: $('bkName').value, phone: $('bkPhone').value, email: $('bkEmail').value, notes: $('bkNotes').value, consent: $('bkConsent').checked, marketing: $('bkMarketing').checked };
+  B.form = { name: $('bkName').value, phone: $('bkPhone').value, email: $('bkEmail').value, notes: $('bkNotes').value, consent: !!($('bkConsent') && $('bkConsent').checked), marketing: !!($('bkMarketing') && $('bkMarketing').checked) };
 }
 async function book() {
   keepForm();
@@ -201,7 +201,7 @@ function done(bk) {
   const href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   $('app').innerHTML = `<div class="card"><div class="done-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
     <div class="step-t" style="font-size:1.3rem;margin-bottom:4px">You're booked</div>
-    <div class="chosen" style="margin-bottom:14px">${bk.reminders ? `${esc(bk.business)} will text you a reminder before your appointment.` : `Save the date. You won't get text reminders because you didn't choose them.`}</div>
+    <div class="chosen" style="margin-bottom:14px">${bk.reminders ? `${esc(bk.business)} will text you a reminder before your appointment.` : (B.page && B.page.smsAvailable === false) ? `Save the date with the button below.` : `Save the date. You won't get text reminders because you didn't choose them.`}</div>
     <div class="kv"><span>Service</span><span>${esc(bk.service)}</span></div>
     <div class="kv"><span>When</span><span>${esc(dayParts(B.date).long)} at ${esc(fmtTime(B.time))}</span></div>
     <div class="kv"><span>With</span><span>${esc(bk.business)}</span></div>

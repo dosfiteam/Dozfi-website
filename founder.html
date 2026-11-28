@@ -170,6 +170,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--purple)}
   </section>
 
   <section class="page" id="p-alerts">
+    <div class="card"><div class="card-t" style="margin-bottom:4px">Setup check</div><div class="card-d" style="margin-bottom:8px">Which security and service settings are in place on the live server. Shows only whether each one is set, never its value.</div><div class="scroll" id="setupBox"><div class="muted">Loading…</div></div></div>
     <div class="card"><div class="card-t" style="margin-bottom:8px">Failed payments</div><div id="alPast"></div></div>
     <div class="card"><div class="card-t" style="margin-bottom:4px">Things that went wrong</div><div class="card-d" style="margin-bottom:8px">Failed jobs, webhook errors, delivery problems and businesses over their text allowance. If FOUNDER_EMAIL is set, you also get one email a day when something is here.</div><div class="scroll" id="alBox"></div></div>
   </section>
@@ -389,7 +390,14 @@ $('stSave').onclick = async () => {
 };
 
 /* alerts */
+async function loadSetup() {
+  try {
+    const d = await api('/founder/config-check');
+    $('setupBox').innerHTML = `<table><thead><tr><th>Area</th><th>Check</th><th>Now</th><th>What to do</th></tr></thead><tbody>${d.checks.map(c => `<tr><td>${esc(c.area)}</td><td>${esc(c.label)}</td><td><span class="tag ${c.ok ? 'ok' : 'no'}">${esc(c.now)}</span></td><td class="small">${esc(c.fix) || '—'}</td></tr>`).join('')}</tbody></table><div class="small muted" style="margin-top:8px">Live server version ${esc(d.deployed.commit)} (${esc(d.deployed.environment)})</div>`;
+  } catch (e) { $('setupBox').textContent = /sign in/i.test(e.message) ? e.message : 'The live server does not have the setup check yet. Upload the new server.js first.'; }
+}
 async function loadAlerts() {
+  loadSetup();
   try {
     const d = await api('/founder/alerts');
     $('alPast').innerHTML = d.pastDue.length ? d.pastDue.map(b => `<div style="padding:6px 0">${esc(b.business_name)} <span class="muted small">payment failed ${day(b.payment_failed_at)}</span></div>`).join('') : '<div class="muted">None.</div>';

@@ -429,7 +429,7 @@ textarea.reply:focus{border-color:var(--purple)}
 
     <div id="paneForgot" style="display:none">
       <div class="auth-h">Reset your password</div>
-      <div class="auth-p">Enter your email and we'll text a reset code to the mobile number on your account.</div>
+      <div class="auth-p">Enter your email and we'll email you a reset code.</div>
       <div class="f"><label for="fpEmail">Email</label><input id="fpEmail" type="email" placeholder="you@yourbusiness.com"/></div>
       <button class="btn btn-full" id="fpBtn">Send reset code</button>
       <div class="notice" id="fpMsg"></div>
@@ -438,9 +438,9 @@ textarea.reply:focus{border-color:var(--purple)}
 
     <div id="paneReset" style="display:none">
       <div class="auth-h">Enter your code</div>
-      <div class="auth-p">Check your phone for a 6-character code, then choose a new password.</div>
+      <div class="auth-p">Check your email for a 6-character code (look in spam too), then choose a new password.</div>
       <div class="f"><label for="rsCode">Reset code</label><input id="rsCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase"/></div>
-      <div class="f"><label for="rsPass">New password</label><input id="rsPass" type="password" placeholder="At least 6 characters"/></div>
+      <div class="f"><label for="rsPass">New password</label><input id="rsPass" type="password" placeholder="At least 10 characters"/></div>
       <button class="btn btn-full" id="rsBtn">Save new password</button>
       <div class="notice" id="rsMsg"></div>
       <div class="auth-alt"><button class="link-btn" onclick="showPane('login')">Back to sign in</button></div>
@@ -657,15 +657,17 @@ textarea.reply:focus{border-color:var(--purple)}
               <div class="f" data-for="time"><label for="mapTime">Appointment time</label><select id="mapTime"></select><div class="hint">Leave as "Included in the date" if your date column also has the time.</div></div>
               <div class="f" data-for="service"><label for="mapService">Service</label><select id="mapService"></select></div>
               <div class="f" data-for="value"><label for="mapValue">Appointment value</label><select id="mapValue"></select></div>
+              <div class="f" data-for="status"><label for="mapStatus">Status (completed, cancelled, no-show…)</label><select id="mapStatus"></select><div class="hint">Cancelled and no-show visits are kept as they are, never counted as completed.</div></div>
               <div class="f" data-for="price"><label for="mapPrice">Price</label><select id="mapPrice"></select><div class="hint">"From $45" becomes a starting price, "$25/hr" hourly, and "quote" a custom quote.</div></div>
               <div class="f" data-for="duration"><label for="mapDuration">Length in minutes</label><select id="mapDuration"></select></div>
               <div class="f" data-for="category"><label for="mapCategory">Category</label><select id="mapCategory"></select></div>
               <div class="f" data-for="email"><label for="mapEmail">Email</label><select id="mapEmail"></select></div>
               <div class="f" data-for="consent"><label for="mapConsent">Agreed to texts (yes/no)</label><select id="mapConsent"></select><div class="hint">Only if your file records this.</div></div>
               <div class="f" data-for="txdate"><label for="mapTxDate">Date</label><select id="mapTxDate"></select></div>
-              <div class="f" data-for="txamount"><label for="mapTxAmount">Amount</label><select id="mapTxAmount"></select><div class="hint">Negative amounts are read as expenses.</div></div>
+              <div class="f" data-for="txamount"><label for="mapTxAmount">Amount</label><select id="mapTxAmount"></select><div class="hint">Negative amounts, like -20.00 or (20.00), are read as expenses.</div></div>
               <div class="f" data-for="txdesc"><label for="mapTxDesc">Description</label><select id="mapTxDesc"></select></div>
-              <div class="f" data-for="txtype"><label for="mapTxType">Type (revenue/expense)</label><select id="mapTxType"></select></div>
+              <div class="f" data-for="txtype"><label for="mapTxType">Type (income/expense, credit/debit)</label><select id="mapTxType"></select></div>
+              <div class="f" data-for="txref"><label for="mapTxRef">Transaction ID</label><select id="mapTxRef"></select><div class="hint">Only if your bank gives each transaction its own ID.</div></div>
             </div>
             <div class="preview" id="preview"></div>
 
@@ -674,6 +676,7 @@ textarea.reply:focus{border-color:var(--purple)}
             <div id="impOptions" class="imp-opts">
               <div class="f"><label for="impDup">Customers already in Dozfi (same phone)</label><select id="impDup"><option value="skip">Skip them</option><option value="update">Update their name and email</option></select></div>
               <div class="f"><label for="impAmb">Same name, different phone</label><select id="impAmb"><option value="skip">Hold them for me to review</option><option value="add">Add them as new customers</option></select></div>
+              <div class="f" id="impPastBox"><label for="impPast">Past appointments with no status in the file</label><select id="impPast"><option value="">Ask me (hold them)</option><option value="completed">They were completed</option><option value="skip">Don't import those appointments</option></select><div class="hint">Dozfi never assumes a past visit happened.</div></div>
               <div class="f" style="grid-column:1/-1"><label class="inline-check"><input type="checkbox" id="impConsent"/> Everyone in this file agreed to get appointment texts from my business</label>
                 <div class="hint">Dozfi never assumes consent from a phone number. Without this (or a consent column), imported customers won't get reminder texts until you mark it.</div></div>
             </div>
@@ -718,7 +721,7 @@ textarea.reply:focus{border-color:var(--purple)}
         <div class="cal-bar"><div class="card-d" style="margin:0" id="profRangeLabel"></div>
           <select id="profRange" class="sel-sm" aria-label="Date range"><option value="30">Last 30 days</option><option value="90" selected>Last 3 months</option><option value="180">Last 6 months</option><option value="365">Last 12 months</option></select></div>
         <div class="card"><div class="card-t" style="margin-bottom:4px">Service profitability</div>
-          <div class="card-d" style="margin-bottom:12px">Recorded revenue minus the direct costs of each completed visit, using the costs that applied at the time. Click a service for its history.</div>
+          <div class="card-d" style="margin-bottom:12px">Revenue minus the direct costs of each completed visit, using the costs that applied at the time. Click a service for its history.</div>
           <div id="profBox"><div class="loading"><span class="spin"></span> Loading…</div></div></div>
         <div class="card"><div class="card-t" style="margin-bottom:12px">Gross profit by service</div><div id="profChart"></div></div>
       </div>
@@ -1499,8 +1502,10 @@ function toast(msg) {
 }
 
 // Every server call. Errors always come back as a sentence a person can act on.
+let signOutCount = 0;
 async function api(path, opts, fallback) {
   let res;
+  const gen = signOutCount;
   try {
     const o = opts || {};
     o.headers = Object.assign({}, o.headers || {});
@@ -1512,6 +1517,9 @@ async function api(path, opts, fallback) {
   }
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }
+  // Signed out while this was loading: drop the answer quietly instead of drawing an old account.
+  if (gen !== signOutCount) throw Object.assign(new Error('Signed out.'), { quiet: true });
+  if (res.status === 402 && data && data.paymentRequired && biz) showPaywall(data.error);
   if (res.status === 401 && data && data.signedOut && biz) {
     signOut(); note('liErr', 'For your security, please sign in again.');
     throw new Error('Please sign in again.');
@@ -1522,6 +1530,25 @@ async function api(path, opts, fallback) {
     throw err;
   }
   return data || {};
+}
+
+// Subscription not active: go to Billing and say why, once.
+let paywallShown = false;
+function showPaywall(msg) {
+  if (paywallShown) return; paywallShown = true;
+  try { goToPage('settings', 'settings', 'set-billing'); } catch (e) {}
+  const w = $('welcomeBanner'); if (w) w.innerHTML = '';
+  setTimeout(() => {
+    const box = $('billBox'); if (!box) return;
+    const d = document.createElement('div');
+    d.className = 'danger'; d.style.cssText = 'margin:0 0 14px;padding:14px 16px;font-size:.86rem';
+    d.innerHTML = `<strong>${esc(msg || "Your subscription isn't active.")}</strong><div class="act-row" style="margin-top:10px"><button class="btn btn-sm" id="pwRestart">Restart subscription</button><button class="btn btn-ghost btn-sm" onclick="openBillingPortal(this)">Update payment method</button></div><div class="notice" id="pwMsg"></div>`;
+    box.parentNode.insertBefore(d, box);
+    $('pwRestart').onclick = async () => {
+      try { await busy($('pwRestart'), () => api('/reactivate-subscription', { json: { businessId: biz.id } }), { doing: 'Restarting…', done: '✓ Restarted' }); setTimeout(() => location.reload(), 900); }
+      catch (e) { note('pwMsg', e.message); }
+    };
+  }, 400);
 }
 
 // "Saving…" while working, "✓ Saved" for 2 seconds, then back to normal.
@@ -1598,7 +1625,7 @@ function customerTag(c) {
   return a ? apptTag(a) : '<span class="tag none">No appointment</span>';
 }
 function reminderHours(a) { return Number(a.reminder_hours) > 0 ? Number(a.reminder_hours) : (Number(S.rule && S.rule.trigger_offset_hours) || 24); }
-function remindersOn() { return !!(S.rule && S.rule.is_active) && biz.send_mode !== 'manual'; }
+function remindersOn() { return !!(S.rule && S.rule.is_active) && !!biz && biz.send_mode !== 'manual'; }
 function reminderLine(a) {
   if (!OPEN.includes(a.status)) return '';
   if (a.reminder_status === 'sent') return `<div class="rem-line">Reminder sent ${esc(ago(a.reminder_sent_at))}</div>`;
@@ -1646,7 +1673,7 @@ $('rsBtn').onclick = async () => {
   const email = $('rsCode').dataset.email || $('fpEmail').value.trim();
   const code = $('rsCode').value.trim(), pass = $('rsPass').value;
   if (!code || !pass) return note('rsMsg', 'Enter your code and a new password.');
-  if (pass.length < 6) return note('rsMsg', 'Your password needs at least 6 characters.');
+  if (pass.length < 10) return note('rsMsg', 'Your password needs at least 10 characters.');
   const b = $('rsBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Saving…';
   try {
     await api('/reset-password', { json: { email, code, newPassword: pass } });
@@ -1660,7 +1687,7 @@ function saveBiz() { try { localStorage.setItem('dozfi_biz', JSON.stringify(biz)
 
 function signOut(toReset) {
   try { localStorage.removeItem('dozfi_biz'); localStorage.removeItem('dozfi_token'); } catch (e) {}
-  biz = null; TOKEN = null; S.loaded = false;
+  biz = null; TOKEN = null; S.loaded = false; signOutCount++;
   $('appView').style.display = 'none'; $('helpFab').style.display = 'none';
   $('authView').style.display = 'flex';
   showPane(toReset === true ? 'forgot' : 'login');
@@ -1676,7 +1703,7 @@ function boot() {
   try { isNew = sessionStorage.getItem('dozfi_new') === '1'; sessionStorage.removeItem('dozfi_new'); } catch (e) {}
   if (isNew) {
     $('welcomeBanner').innerHTML = `<div class="banner"><div class="banner-t">You're all set, ${esc(firstName(biz.owner_name) || 'welcome')}.</div>
-      <div class="banner-p">Follow the four steps below. Once they're done, Dozfi sends your reminders on its own.</div></div>`;
+      <div class="banner-p">Follow the steps below to add your services, customers and appointments. Dozfi then shows your results and pricing opportunities.</div></div>`;
   }
   fillSettings();
   ensureTimezone();
@@ -1706,6 +1733,7 @@ async function refreshAll(first) {
     automations: api('/automations/' + id).then(d => { S.automations = d.automations || []; S.general = d.general || {}; })
   };
   const out = await Promise.allSettled(Object.values(tasks));
+  if (!biz || biz.id !== id) return; // signed out (or another account signed in) while loading
   const failed = Object.keys(tasks).filter((k, i) => out[i].status === 'rejected');
   S.loaded = true;
   S.failed = new Set(failed);
@@ -1728,6 +1756,7 @@ async function loadRule() {
 }
 
 function renderAll() {
+  if (!biz) return; // signed out while data was still loading
   const steps = [renderHome, renderClients, renderCalendar, renderSchedAlerts, renderHistory, renderComposeList, renderSegments,
     renderResults, renderPerf, renderOpps, renderExperiments, renderServices, fillCalcServices, renderSlots, renderAutomations, renderReminderStatus, renderBell];
   // One screen failing to draw must never blank the others.
@@ -2854,7 +2883,7 @@ const signedMoney = n => (Number(n) < 0 ? '−' : '') + money(Math.abs(Number(n)
 function renderOnboarding() {
   const o = S.onboarding;
   if (!o || o.dismissed || o.ready) { $('onbBox').innerHTML = ''; return; }
-  const LABEL = { completed: ['Completed', 'ok'], in_progress: ['In progress', 'wait'], not_started: ['Not started', 'none'], needs_attention: ['Needs attention', 'no'], pending_approval: ['Pending approval', 'rev'] };
+  const LABEL = { completed: ['Completed', 'ok'], in_progress: ['In progress', 'wait'], not_started: ['Not started', 'none'], needs_attention: ['Needs attention', 'no'], pending_approval: ['Pending approval', 'rev'], unavailable: ['Coming later', 'none'] };
   const GO = { profile: "goToPage('settings','settings','set-business')", services: "goToPage('services')", appointments: 'openAppt()',
     customers: 'openAddCustomer()', automations: "goToPage('automations')", messaging: "goToPage('settings','settings','set-billing')",
     test: "goToPage('messages','messages','msg-auto')" };
@@ -2917,7 +2946,7 @@ function renderHome() {
     <div class="kv"><span>Last reminder sent</span><span>${au.lastReminderAt ? esc(ago(au.lastReminderAt)) : '—'}</span></div>
     <div class="kv"><span>Other automations on</span><span>${au.otherAutomationsOn}</span></div>
     ${au.failedRecently ? `<div class="kv"><span>Failed texts (${S.ovRange} days)</span><span class="v-red">${au.failedRecently}</span></div>` : ''}
-    ${au.messagingStatus !== 'active' ? `<div class="notice err" style="display:block">${au.messagingStatus === 'pending' ? 'Texting registration pending approval. Texts start once approved.' : 'Texting is paused. Email team@dozfi.com.'}</div>` : ''}
+    ${au.messagingStatus === 'unavailable' ? `<div class="notice" style="display:block">Text reminders aren't available yet. Dozfi will let you know when texting is ready. Everything else works now.</div>` : au.messagingStatus !== 'active' ? `<div class="notice err" style="display:block">${au.messagingStatus === 'pending' ? 'Texting registration pending approval. Texts start once approved.' : 'Texting is paused. Email team@dozfi.com.'}</div>` : ''}
     ${alerts.length ? `<div class="sec-h">Schedule alerts</div>${alerts.slice(0, 3).map(x => `<div class="alert-row"><span>${esc(x.text)}</span><button class="link-btn" onclick="openPanel('${x.id}')">Open</button></div>`).join('')}` : ''}</div>`;
   const top = S.opps && S.opps.top ? S.opps.top : [];
   right += `<div class="card"><div class="card-h"><div class="card-t">Suggested opportunities</div><button class="link-btn" onclick="goToPage('opportunities')">See all</button></div>
@@ -3331,7 +3360,7 @@ function guess(cols, words, not) {
   return cols.find(c => words.some(w => norm(c).includes(w)) && !(not || []).some(w => norm(c).includes(w))) || '';
 }
 const MAP_IDS = { name: 'mapName', phone: 'mapPhone', date: 'mapDate', time: 'mapTime', service: 'mapService', value: 'mapValue', price: 'mapPrice', duration: 'mapDuration', category: 'mapCategory',
-  email: 'mapEmail', consent: 'mapConsent', txdate: 'mapTxDate', txamount: 'mapTxAmount', txdesc: 'mapTxDesc', txtype: 'mapTxType' };
+  email: 'mapEmail', consent: 'mapConsent', txdate: 'mapTxDate', txamount: 'mapTxAmount', txdesc: 'mapTxDesc', txtype: 'mapTxType', status: 'mapStatus', txref: 'mapTxRef' };
 function buildMapping() {
   if (!parsed || !importMode) return;
   const cols = parsed.cols;
@@ -3353,14 +3382,19 @@ function buildMapping() {
   $('mapTxDate').value = guess(cols, ['date', 'posted', 'day']) || cols[0];
   $('mapTxAmount').value = guess(cols, ['amount', 'total', 'value', 'sum']) || cols[1] || cols[0];
   $('mapTxDesc').value = guess(cols, ['description', 'memo', 'details', 'name', 'payee', 'item']);
-  $('mapTxType').value = guess(cols, ['type', 'kind', 'direction']);
+  $('mapTxType').value = guess(cols, ['type', 'kind', 'direction', 'debitcredit', 'drcr']);
+  $('mapStatus').value = guess(cols, ['status', 'state', 'outcome']);
+  $('mapTxRef').value = guess(cols, ['transactionid', 'reference', 'fitid', 'confirmation']);
+  // A bank's debit/credit column is the transaction type, not an expense category.
+  if (importMode === 'transactions' && $('mapCategory').value && $('mapCategory').value === $('mapTxType').value) $('mapCategory').value = guess(cols, ['category', 'group', 'department']);
   const show = { customers: ['name', 'phone', 'email', 'consent'], services: ['name', 'price', 'duration', 'category'],
-    transactions: ['txdate', 'txamount', 'txdesc', 'txtype', 'category'] }[importMode] || ['name', 'phone', 'email', 'consent', 'date', 'time', 'service', 'value'];
+    transactions: ['txdate', 'txamount', 'txdesc', 'txtype', 'txref', 'category'] }[importMode] || ['name', 'phone', 'email', 'consent', 'date', 'time', 'service', 'value', 'status'];
   document.querySelectorAll('#mapBox [data-for]').forEach(el => el.style.display = show.includes(el.dataset.for) ? '' : 'none');
   $('impOptions').style.display = ['customers', 'appointments', 'both'].includes(importMode) ? '' : 'none';
+  $('impPastBox').style.display = ['appointments', 'both'].includes(importMode) ? '' : 'none';
   $('mapBox').style.display = 'block';
   Object.values(MAP_IDS).forEach(id => $(id).onchange = () => { invalidateCheck(); renderPreview(); });
-  ['impDup', 'impAmb', 'impConsent'].forEach(id => $(id).onchange = invalidateCheck);
+  ['impDup', 'impAmb', 'impConsent', 'impPast'].forEach(id => $(id).onchange = invalidateCheck);
   invalidateCheck();
   renderPreview();
   impStep(2);
@@ -3406,6 +3440,7 @@ function buildRows() {
   if (importMode === 'transactions') {
     return { rows: parsed.rows.map(r => ({ date: toKey(r[v('txdate')]), amount: String(r[v('txamount')] ?? '').trim(),
       description: v('txdesc') ? String(r[v('txdesc')] || '').trim() : '', type: v('txtype') ? String(r[v('txtype')] || '').trim() : '',
+      reference: v('txref') ? String(r[v('txref')] ?? '').trim() : '',
       category: v('category') ? String(r[v('category')] || '').trim() : '' })), noTime: 0 };
   }
   const rows = parsed.rows.map(r => {
@@ -3416,7 +3451,8 @@ function buildRows() {
       const s = rowStart(r);
       if (s.ok) row.startsAt = s.d.toISOString(); else if (s.why === 'time') noTime++; else if (s.bad) row.startsAt = 'invalid';
       if (v('service')) row.service = String(r[v('service')] || '').trim();
-      if (v('value')) row.value = String(r[v('value')] || '').trim();
+      if (v('value')) row.value = String(r[v('value')] ?? '').trim();
+      if (v('status')) row.status = String(r[v('status')] || '').trim();
     }
     return row;
   });
@@ -3426,11 +3462,11 @@ function renderPreview() {
   const { rows } = buildRows();
   let head, body;
   if (importMode === 'services') { head = ['Service', 'Price', 'Length', 'Category']; body = r => [esc(r.name) || '<span class="muted">—</span>', esc(r.price) || '<span class="muted">Custom quote</span>', r.duration ? esc(r.duration) + ' min' : '', esc(r.category)]; }
-  else if (importMode === 'transactions') { head = ['Date', 'Amount', 'Description']; body = r => [esc(r.date), esc(r.amount), esc(r.description)]; }
+  else if (importMode === 'transactions') { head = ['Date', 'Amount', 'Description', 'Type in file']; body = r => [esc(r.date), esc(r.amount), esc(r.description), esc(r.type || '')]; }
   else {
     const appt = importMode !== 'customers';
-    head = ['Name', 'Phone'].concat(appt ? ['Appointment', 'Service', 'Value'] : ['Email']);
-    body = r => [esc(r.name) || '<span class="muted">—</span>', esc(r.phone)].concat(appt ? [r.startsAt && r.startsAt !== 'invalid' ? esc(fmtWhen(r.startsAt)) : '<span class="muted">No date and time</span>', esc(r.service || ''), esc(r.value || '')] : [esc(r.email || '')]);
+    head = ['Name', 'Phone'].concat(appt ? ['Appointment', 'Service', 'Value', 'Status'] : ['Email']);
+    body = r => [esc(r.name) || '<span class="muted">—</span>', esc(r.phone)].concat(appt ? [r.startsAt && r.startsAt !== 'invalid' ? esc(fmtWhen(r.startsAt)) : '<span class="muted">No date and time</span>', esc(r.service || ''), esc(r.value || ''), esc(r.status || '')] : [esc(r.email || '')]);
   }
   $('preview').innerHTML = `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 8).map(r => `<tr>${body(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
@@ -3439,7 +3475,7 @@ function resetImport() {
   document.querySelectorAll('#impChoice .choice').forEach(x => x.setAttribute('aria-pressed', 'false'));
   $('impUpload').style.display = 'none'; $('mapBox').style.display = 'none'; clearNote('importMsg'); impStep(1);
 }
-const STATUS_WORD = { new: ['New', 'ok'], update: ['Will update', 'rev'], duplicate: ['Already in Dozfi', 'none'], review: ['Needs review', 'wait'], error: ['Problem', 'no'], appointment: ['New appointment', 'ok'], added: ['Will add', 'ok'] };
+const STATUS_WORD = { new: ['New', 'ok'], update: ['Will update', 'rev'], duplicate: ['Already in Dozfi', 'none'], review: ['Needs review', 'wait'], error: ['Problem', 'no'], appointment: ['New appointment', 'ok'], added: ['Will add', 'ok'], skipped: ['Skipped', 'none'] };
 $('checkBtn').onclick = async () => {
   if (!parsed || !importMode) return;
   clearNote('importMsg');
@@ -3452,15 +3488,17 @@ $('checkBtn').onclick = async () => {
       const d = await busy($('checkBtn'), () => api('/financial-records/import', { json: { rows, preview: true } }), { doing: 'Checking…', done: '✓ Checked' });
       results = d.results.map(r => Object.assign({ name: (rows[r.row - 2] || {}).description }, r, { status: r.status === 'added' ? 'added' : r.status }));
     } else {
-      const d = await busy($('checkBtn'), () => api('/import/preview', { json: { businessId: biz.id, mode: importMode, rows, duplicates: $('impDup').value, ambiguous: $('impAmb').value, consent: $('impConsent').checked } }), { doing: 'Checking…', done: '✓ Checked' });
+      const d = await busy($('checkBtn'), () => api('/import/preview', { json: { businessId: biz.id, mode: importMode, rows, duplicates: $('impDup').value, ambiguous: $('impAmb').value, consent: $('impConsent').checked, pastNoStatus: $('impPast').value } }), { doing: 'Checking…', done: '✓ Checked' });
       results = d.results;
     }
     lastResults = results;
     const count = k => results.filter(r => r.status === k).length;
     const parts = Object.keys(STATUS_WORD).filter(k => count(k)).map(k => `<span class="tag ${STATUS_WORD[k][1]}">${count(k)} ${STATUS_WORD[k][0].toLowerCase()}</span>`).join(' ');
-    const shown = results.filter(r => r.status !== 'new' && r.status !== 'added').slice(0, 50);
+    const isTx = importMode === 'transactions';
+    const KIND = { revenue: 'Income', expense: 'Expense', refund: 'Refund' };
+    const shown = (isTx ? results : results.filter(r => (r.status !== 'new' && r.status !== 'added') || r.note)).slice(0, isTx ? 200 : 50);
     $('impResults').innerHTML = `<div class="act-row" style="margin:12px 0">${parts}</div>
-      ${shown.length ? `<div class="preview"><table><thead><tr><th>Row</th><th>Name</th><th>Result</th><th>Why</th></tr></thead><tbody>${shown.map(r => `<tr><td>${r.row}</td><td>${esc(r.name || '')}</td><td><span class="tag ${(STATUS_WORD[r.status] || ['', 'none'])[1]}">${(STATUS_WORD[r.status] || [r.status])[0]}</span></td><td class="muted">${esc(r.reason || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${shown.length ? `<div class="preview"><table><thead><tr><th>Row</th><th>${isTx ? 'Description' : 'Name'}</th>${isTx ? '<th>Dozfi reads it as</th>' : ''}<th>Result</th><th>Why</th></tr></thead><tbody>${shown.map(r => `<tr><td>${r.row}</td><td>${esc(r.name || '')}</td>${isTx ? `<td>${r.kind ? `<b class="${r.kind === 'revenue' ? 'v-green' : 'money-neg'}">${KIND[r.kind]} ${money(r.amount)}</b>` : '<span class="muted">—</span>'}</td>` : ''}<td><span class="tag ${(STATUS_WORD[r.status] || ['', 'none'])[1]}">${(STATUS_WORD[r.status] || [r.status])[0]}</span></td><td class="muted">${esc(r.reason || r.note || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${['customers', 'both', 'appointments'].includes(importMode) && !$('impConsent').checked && !$('mapConsent').value ? '<div class="card-d" style="margin-top:8px">Imported customers won\'t get reminder texts until you record that they agreed.</div>' : ''}`;
     $('importBtn').disabled = !results.some(r => ['new', 'update', 'appointment', 'added'].includes(r.status));
     $('errReportBtn').style.display = results.some(r => ['error', 'review', 'duplicate'].includes(r.status)) ? '' : 'none';
@@ -3498,7 +3536,7 @@ $('importBtn').onclick = async () => {
       setTimeout(() => { const keep = lastResults; resetImport(); lastResults = keep; note('importMsg', msg, true); }, 800);
       if (S.fin) loadFinancials(true); return;
     }
-    const d = await busy($('importBtn'), () => api('/import', { json: { businessId: biz.id, mode: importMode, rows, duplicates: $('impDup').value, ambiguous: $('impAmb').value, consent: $('impConsent').checked } }, "The import didn't finish. Please try again, or email team@dozfi.com."), { doing: 'Importing…', done: '✓ Imported' });
+    const d = await busy($('importBtn'), () => api('/import', { json: { businessId: biz.id, mode: importMode, rows, duplicates: $('impDup').value, ambiguous: $('impAmb').value, consent: $('impConsent').checked, pastNoStatus: $('impPast').value } }, "The import didn't finish. Please try again, or email team@dozfi.com."), { doing: 'Importing…', done: '✓ Imported' });
     lastResults = d.results;
     const parts = [];
     if (importMode !== 'appointments') parts.push(plural(d.customersAdded, 'customer'));
@@ -3509,6 +3547,7 @@ $('importBtn').onclick = async () => {
     if (d.skips.missingDate) why.push(`${d.skips.missingDate} missing a date or time`);
     if (d.skips.duplicate) why.push(`${d.skips.duplicate} already in Dozfi`);
     if (d.skips.review) why.push(`${d.skips.review} held for review`);
+    if (d.skips.noOutcome) why.push(`${d.skips.noOutcome} past appointment${d.skips.noOutcome === 1 ? '' : 's'} with no status, as you chose`);
     if (d.skips.other) why.push(`${d.skips.other} with other problems`);
     let msg = `Imported ${parts.join(' and ')}.`;
     if (d.customersUpdated) msg += ` Updated ${plural(d.customersUpdated, 'customer')}.`;
@@ -3557,11 +3596,11 @@ function renderProfit() {
   const rows = d.services.slice().sort((a, b) => ((a[k] ?? -Infinity) > (b[k] ?? -Infinity) ? 1 : (a[k] ?? -Infinity) < (b[k] ?? -Infinity) ? -1 : 0) * dir);
   if (!rows.length) { $('profBox').innerHTML = '<div class="none-line">Add services to see this.</div>'; $('profChart').innerHTML = ''; return; }
   const th = (key, label) => `<th data-k="${key}">${label}${k === key ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
-  $('profBox').innerHTML = `<table class="tbl stack sortable"><thead><tr>${th('name', 'Service')}${th('completed', 'Completed')}${th('revenue', 'Recorded revenue')}${th('directCosts', 'Direct costs')}${th('grossProfit', 'Gross profit')}${th('margin', 'Margin')}</tr></thead><tbody>
-    ${rows.map(r => `<tr class="click-row" onclick="openServiceDetail('${r.serviceId}')"><td><strong>${esc(r.name)}</strong></td><td>${r.completed}</td><td>${money(r.revenue)}</td>
-      <td>${money(r.directCosts)}${r.missingCosts ? `<div class="small v-amber">${r.missingCosts} visit${r.missingCosts === 1 ? '' : 's'} missing costs</div>` : ''}</td>
+  $('profBox').innerHTML = `<table class="tbl stack sortable"><thead><tr>${th('name', 'Service')}${th('completed', 'Completed')}${th('revenue', 'Revenue')}${th('directCosts', 'Direct costs')}${th('grossProfit', 'Gross profit')}${th('margin', 'Margin')}</tr></thead><tbody>
+    ${rows.map(r => `<tr class="click-row" onclick="openServiceDetail('${r.serviceId}')"><td><strong>${esc(r.name)}</strong></td><td>${r.completed}</td><td>${money(r.revenue)}${r.revenueFromAppointments ? `<div class="small muted">incl. ${money(r.revenueFromAppointments)} from appointment prices (no payment recorded)</div>` : ''}</td>
+      <td>${money(r.directCosts)}${r.missingCosts ? `<div class="small v-amber">${r.missingCosts} visit${r.missingCosts === 1 ? '' : 's'} missing costs</div>` : ''}${r.estimatedCosts ? `<div class="small v-amber">${r.estimatedCosts} imported visit${r.estimatedCosts === 1 ? ' uses' : 's use'} today's costs</div>` : ''}</td>
       <td class="${r.grossProfit < 0 ? 'money-neg' : ''}">${r.grossProfit == null ? '<span class="muted">—</span>' : signedMoney(r.grossProfit)}</td><td>${r.margin == null ? '<span class="muted">—</span>' : r.margin + '%'}</td></tr>`).join('')}</tbody></table>
-    <div class="card-d" style="margin-top:8px">Revenue comes from payments you record. Visits without cost information aren't counted as $0 cost.</div>`;
+    <div class="card-d" style="margin-top:8px">Revenue comes from payments you record. A completed visit with no payment recorded counts at its appointment price, never twice. Visits without cost information aren't counted as $0 cost.</div>`;
   $('profBox').querySelectorAll('th[data-k]').forEach(t => t.onclick = () => { S.profSort = { key: t.dataset.k, dir: S.profSort.key === t.dataset.k ? -S.profSort.dir : -1 }; renderProfit(); });
   const withGp = rows.filter(r => r.grossProfit != null);
   drawBars($('profChart'), withGp.map(r => ({ label: r.name, value: r.grossProfit })));
@@ -4638,6 +4677,12 @@ async function loadBilling() {
       <div class="kv"><span>Card on file</span><span>${bl.card ? `${esc(bl.card.brand.toUpperCase())} ending ${esc(bl.card.last4)}` : 'None saved'}</span></div>
       <div class="act-row" style="margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="openBillingPortal(this)">Update payment method</button></div><div class="notice" id="portalMsg"></div>`;
     renderUsage(bl.usage, bl.messagingStatus);
+    if (bl.messagingStatus === 'unavailable') ['page-messages', 'page-automations'].forEach(id => {
+      const pg = $(id); if (!pg || pg.querySelector('.sms-off-banner')) return;
+      const d = document.createElement('div'); d.className = 'banner sms-off-banner';
+      d.innerHTML = '<div class="banner-p">Text messages aren\'t available yet. You can set up reminders and templates now; nothing is sent until Dozfi turns texting on.</div>';
+      pg.insertBefore(d, pg.firstChild);
+    });
     $('invBox').innerHTML = !bl.invoices.length
       ? '<div class="none-line">No invoices yet. Your first one appears here after your free trial ends.</div>'
       : `<table class="tbl"><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${bl.invoices.map(i => `<tr>
@@ -4672,7 +4717,8 @@ function renderUsage(u, status) {
   if (!u) { $('usageBox').innerHTML = '<div class="none-line">Usage isn\'t available right now.</div>'; return; }
   const pctUsed = Math.min(100, Math.round(u.used / Math.max(1, u.allowance) * 100));
   const over = u.used >= u.allowance, near = !over && pctUsed >= 80;
-  const st = status === 'paused' ? '<div class="banner"><div class="banner-p">Texting is paused for this account. Email team@dozfi.com.</div></div>'
+  const st = status === 'unavailable' ? '<div class="banner"><div class="banner-p">Text reminders aren\'t available yet, so no texts are sent and nothing is counted. Dozfi will let you know when texting is ready.</div></div>'
+    : status === 'paused' ? '<div class="banner"><div class="banner-p">Texting is paused for this account. Email team@dozfi.com.</div></div>'
     : status === 'pending' ? '<div class="banner"><div class="banner-p">Your texting registration is still being approved by the phone carriers. Texts start once it is. Dozfi will let you know.</div></div>' : '';
   $('usageBox').innerHTML = `${st}<div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px"><strong>${u.used.toLocaleString()} of ${u.allowance.toLocaleString()} segments</strong><span class="muted">${u.remaining.toLocaleString()} left</span></div>
     <div class="bar-t" style="height:10px"><div class="bar-f" style="width:${pctUsed}%;background:${over ? 'var(--red)' : near ? 'var(--amber)' : 'var(--purple)'}"></div></div>
