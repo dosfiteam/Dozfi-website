@@ -407,6 +407,33 @@ textarea.reply:focus{border-color:var(--purple)}
   .hours-head{display:none}
   .hr-lbl{display:block}
 }
+.sms-lock{background:#FFF4E5;border:1.5px solid #F5B451;border-radius:12px;padding:13px 15px;margin:0 0 16px;font-size:.88rem;line-height:1.55;color:var(--ink)}
+.sms-lock strong{display:block;font-size:.98rem;margin-bottom:3px}
+body.sms-off .sms-send{opacity:.45;pointer-events:none}
+.nav-toggle{display:none}
+.imp-guide{background:#F6F5FF;border-radius:10px;padding:11px 14px;font-size:.84rem;line-height:1.6;color:var(--body);margin-bottom:14px}
+.imp-guide strong{color:var(--ink)}
+.next-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.onb-main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.onb-step{border:1.5px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.onb-step.done{border-color:#B9E5C8;background:#F4FBF6}
+.onb-step .onb-n{font-size:.75rem;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.03em}
+.onb-step .onb-t{font-weight:700;font-size:.95rem;color:var(--ink)}
+.onb-step .onb-d{font-size:.82rem;color:var(--body);line-height:1.5;flex:1}
+.onb-step .act-row{margin-top:4px}
+.money-terms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.money-terms > div{border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:.83rem;line-height:1.5;color:var(--body)}
+.money-terms strong{display:block;color:var(--ink);font-size:.9rem;margin-bottom:2px}
+@media(max-width:960px){
+  .side{flex-wrap:wrap;overflow:visible}
+  .nav-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:9px 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer}
+  .side-nav{display:none!important;width:100%;flex-direction:column!important;gap:2px!important;margin-top:10px}
+  .side.open .side-nav{display:flex!important;flex:0 0 100%!important;order:3}
+  .side.open .side-foot{order:4}
+  .side-foot{display:none!important}
+  .side.open .side-foot{display:flex!important;flex:0 0 100%;flex-direction:column!important;margin:4px 0 0!important}
+  .onb-main,.money-terms{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -450,12 +477,13 @@ textarea.reply:focus{border-color:var(--purple)}
 
 <!-- ============ APP ============ -->
 <div class="app" id="appView">
-  <nav class="side">
+  <nav class="side" id="sideNav">
     <div>
       <div class="side-mark"><svg class="dmark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5B4EF5"/><g transform="translate(4.6 4.6) scale(0.95)"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>dozfi</span></div>
       <div class="side-biz" id="sideBiz"></div>
     </div>
-    <div class="side-nav">
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="sideNavList">&#9776; Menu &middot; <span id="navCur">Home</span></button>
+    <div class="side-nav" id="sideNavList">
       <button class="nav-i" data-page="home" aria-current="page">Home <span class="nav-badge" id="reviewBadge" style="display:none">0</span></button>
       <button class="nav-i" data-page="schedule">Schedule</button>
       <button class="nav-i" data-page="customers">Customers</button>
@@ -501,7 +529,8 @@ textarea.reply:focus{border-color:var(--purple)}
       <div class="head head-row">
         <div><h1 class="h1">Schedule</h1>
         <p class="sub">Every appointment, by day, week or month. Click one to see it or change it.</p></div>
-        <div class="act-row"><button class="btn btn-sm" onclick="openAppt()">Add appointment</button></div>
+        <div class="act-row"><button class="btn btn-sm" onclick="openAppt()">Add appointment</button>
+          <button class="btn btn-ghost btn-sm" onclick="startImport('appointments')">Import appointments</button></div>
       </div>
       <div class="subtab-row" data-group="schedule">
         <button class="subtab" data-tab="sched-cal" aria-selected="true">Calendar</button>
@@ -622,12 +651,14 @@ textarea.reply:focus{border-color:var(--purple)}
 
       <div class="subpage" id="tab-cust-import">
         <div class="card" id="connCard" style="display:none">
-          <div class="card-h"><div><div class="card-t">Connect your booking system</div><div class="card-d">Connect once and your appointments stay up to date on their own.</div></div></div>
+          <div class="card-h"><div><div class="card-t">Booking system connections</div><div class="card-d">Any booking system connected to your account shows here. To bring in appointments today, upload a spreadsheet below.</div></div></div>
           <div class="notice" id="connMsg"></div>
           <div id="connList"></div>
         </div>
         <div class="card">
           <div class="imp-steps" id="impSteps"><span class="on">1. Upload</span><span>2. Match Columns</span><span>3. Preview</span><span>4. Confirm Import</span></div>
+          <div class="imp-guide"><strong>Best order:</strong> 1. Services and prices &rarr; 2. Customers and appointments &rarr; 3. Payments and expenses.<br>
+            This is a one-time upload, not a live connection: Dozfi doesn't sync with other apps on its own. Upload a new file whenever you want to add more. Uploading the same file again won't create duplicates.</div>
           <div class="card-t" style="margin-bottom:12px">What are you importing?</div>
           <div class="choice-row" id="impChoice">
             <button class="choice" data-mode="customers" aria-pressed="false"><div class="choice-t">Customers</div><div class="choice-d">Names and phone numbers</div></button>
@@ -637,6 +668,7 @@ textarea.reply:focus{border-color:var(--purple)}
             <button class="choice" data-mode="transactions" aria-pressed="false"><div class="choice-t">Payments and expenses</div><div class="choice-d">From your bank or sales app</div></button>
           </div>
 
+          <div class="hint" id="impNeeds" style="display:none;margin-top:10px;font-size:.84rem"></div>
           <div id="impUpload" style="display:none;margin-top:18px">
             <div class="card-t" style="margin-bottom:12px">Upload your file</div>
             <div class="drop" id="drop">
@@ -691,6 +723,7 @@ textarea.reply:focus{border-color:var(--purple)}
             </div>
           </div>
           <div class="notice" id="importMsg"></div>
+          <div class="next-row" id="impNext"></div>
         </div>
       </div>
     </section>
@@ -721,7 +754,7 @@ textarea.reply:focus{border-color:var(--purple)}
         <div class="cal-bar"><div class="card-d" style="margin:0" id="profRangeLabel"></div>
           <select id="profRange" class="sel-sm" aria-label="Date range"><option value="30">Last 30 days</option><option value="90" selected>Last 3 months</option><option value="180">Last 6 months</option><option value="365">Last 12 months</option></select></div>
         <div class="card"><div class="card-t" style="margin-bottom:4px">Service profitability</div>
-          <div class="card-d" style="margin-bottom:12px">Revenue minus the direct costs of each completed visit, using the costs that applied at the time. Click a service for its history.</div>
+          <div class="card-d" style="margin-bottom:12px">Money received for each service, plus the appointment value of completed visits with no payment recorded (never counted twice), minus the direct costs of each visit. Click a service for its history.</div>
           <div id="profBox"><div class="loading"><span class="spin"></span> Loading…</div></div></div>
         <div class="card"><div class="card-t" style="margin-bottom:12px">Gross profit by service</div><div id="profChart"></div></div>
       </div>
@@ -771,7 +804,7 @@ textarea.reply:focus{border-color:var(--purple)}
           </div>
           <div id="composePickList" style="max-height:200px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:12px"></div>
           <div class="act-row">
-            <button class="btn" id="composeSendBtn">Send</button>
+            <button class="btn sms-send" id="composeSendBtn">Review and send</button>
             <span class="card-d" id="composeCount" style="margin:0">0 customers selected</span>
           </div>
           <div class="notice" id="composeMsg"></div>
@@ -779,7 +812,7 @@ textarea.reply:focus{border-color:var(--purple)}
               <div class="card">
           <div class="card-h">
             <div class="card-t">Every text, across every customer</div>
-            <button class="btn btn-sm" id="newMsgBtn" onclick="toggleCompose(true)">New message</button>
+            <button class="btn btn-sm sms-send" id="newMsgBtn" onclick="toggleCompose(true)">New message</button>
             <div class="act-row">
               <div class="search" style="max-width:220px">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -842,7 +875,7 @@ textarea.reply:focus{border-color:var(--purple)}
             </div>
           </div>
           <div class="act-row">
-            <button class="btn btn-ghost" id="sendTestBtn">Send test</button>
+            <button class="btn btn-ghost sms-send" id="sendTestBtn">Send test</button>
             <button class="btn" id="reminderSaveBtn">Save</button>
           </div>
           <div class="notice" id="reminderMsg"></div>
@@ -894,6 +927,7 @@ textarea.reply:focus{border-color:var(--purple)}
         <div class="act-row">
           <button class="btn btn-sm" onclick="openFin('revenue')">Add Revenue</button>
           <button class="btn btn-ghost btn-sm" onclick="openFin('expense')">Add Expense</button>
+          <button class="btn btn-ghost btn-sm" onclick="startTxImport()">Import from bank</button>
           <select id="finRange" class="sel-sm" aria-label="Date range">
             <option value="7">7 Days</option><option value="30" selected>30 Days</option><option value="90">3 Months</option><option value="180">6 Months</option><option value="365">12 Months</option><option value="custom">Custom</option>
           </select>
@@ -909,6 +943,11 @@ textarea.reply:focus{border-color:var(--purple)}
         <button class="subtab" data-tab="fin-estimates" aria-selected="false">Estimates</button>
       </div>
       <div class="subpage on" id="tab-fin-overview">
+        <div class="money-terms" style="margin-bottom:16px">
+          <div><strong>Money received</strong>Payments you recorded or imported. This is your revenue.</div>
+          <div><strong>Appointment value</strong>What your visits are worth at their price, paid or not. It is not money received.</div>
+          <div><strong>Estimated profit</strong>Money received minus the expenses you recorded. If some expenses are missing, it shows too high.</div>
+        </div>
         <div id="finWarn"></div>
         <div class="metrics" id="finCards"></div>
         <div class="card" style="margin-top:16px">
@@ -992,7 +1031,7 @@ textarea.reply:focus{border-color:var(--purple)}
         <h1 class="h1">Results</h1>
         <p class="sub" id="resultsSub">Every number is counted from your real appointments and replies. Nothing is estimated.</p>
       </div>
-      <div class="sec-h" style="margin-top:0">Reminders this month</div>
+      <div class="sec-h" style="margin-top:0" id="resultsRemHead">Reminders this month</div>
       <div id="resultsBody"><div class="loading"><span class="spin"></span> Loading…</div></div>
       <div class="cal-bar" style="margin:28px 0 12px">
         <div class="sec-h" style="margin:0">Business performance</div>
@@ -1059,7 +1098,7 @@ textarea.reply:focus{border-color:var(--purple)}
 
       <div class="subpage" id="tab-set-costs">
         <div class="card">
-          <div class="card-h"><div><div class="card-t">Costs &amp; tax</div><div class="card-d">Used only in Results → What a service leaves you. Optional.</div></div></div>
+          <div class="card-h"><div><div class="card-t">Costs &amp; tax</div><div class="card-d">Used only in Results → What a service leaves you. Optional.</div><div class="card-d" style="margin-top:6px"><strong>This monthly estimate is not added to Financials.</strong> To include rent and other costs in your profit, record them in Financials → Add Expense (you can make them repeat every month).</div></div></div>
           <div class="two">
             <div class="f"><label for="stExpenses">Monthly expenses</label><input id="stExpenses" type="number" min="0" placeholder="$2,400"/><div class="hint">Rent, software, insurance and other costs you pay every month.</div></div>
             <div class="f"><label for="stTaxMode">Sales tax</label><select id="stTaxMode"><option value="exclusive">Tax is added on top of my prices</option><option value="inclusive">My prices already include tax</option></select></div>
@@ -1132,7 +1171,7 @@ textarea.reply:focus{border-color:var(--purple)}
       <div class="subpage" id="tab-set-support">
         <div class="card">
           <div class="card-t" style="margin-bottom:6px">Questions?</div>
-          <p class="sheet-p" style="margin-bottom:14px">Email <a href="mailto:team@dozfi.com">team@dozfi.com</a>. A person replies the same day.</p>
+          <p class="sheet-p" style="margin-bottom:14px">Email <a href="mailto:team@dozfi.com">team@dozfi.com</a>. A real person replies, usually within 2 business days.</p>
           <div class="kv"><span>Privacy</span><span><a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></div>
           <div class="kv"><span>Terms</span><span><a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></span></div>
           <button class="btn btn-ghost" style="margin-top:16px" onclick="signOut()">Sign out</button>
@@ -1150,7 +1189,7 @@ textarea.reply:focus{border-color:var(--purple)}
 <div class="sheet" id="helpSheet" onclick="if(event.target===this)closeSheet('helpSheet')">
   <div class="sheet-box">
     <div class="sheet-h">Need a hand?</div>
-    <p class="sheet-p">Email <a href="mailto:team@dozfi.com">team@dozfi.com</a> and a person replies the same day.</p>
+    <p class="sheet-p">Email <a href="mailto:team@dozfi.com">team@dozfi.com</a> and a real person replies, usually within 2 business days.</p>
     <div style="font-size:.84rem;color:var(--body);line-height:1.7;margin-bottom:18px">
       <div><strong>When do reminders go out?</strong> Dozfi checks every 10 minutes and texts each appointment once its reminder time arrives (24 hours before, unless you change it).</div>
       <div style="margin-top:9px"><strong>Nothing has sent yet.</strong> Check that Automatic reminders is on (Messages → Reminders) and the customer has an upcoming appointment.</div>
@@ -1405,7 +1444,7 @@ textarea.reply:focus{border-color:var(--purple)}
   <div class="sheet-box wide">
     <div class="sheet-top"><div><div class="sheet-h" id="auTitle">Automation</div><div class="card-d" id="auDesc" style="margin:0"></div></div><button class="link-btn quiet" onclick="closeSheet('autoSheet')">Close</button></div>
     <div id="auBody" style="margin-top:16px"></div>
-    <div class="act-row" style="margin-top:8px"><button class="btn" id="auSave">Save</button><button class="btn btn-ghost" id="auTest">Send test to my phone</button><button class="btn btn-ghost" id="auActivity">View activity</button></div>
+    <div class="act-row" style="margin-top:8px"><button class="btn" id="auSave">Save</button><button class="btn btn-ghost sms-send" id="auTest">Send test to my phone</button><button class="btn btn-ghost" id="auActivity">View activity</button></div>
     <div class="notice" id="auMsg"></div>
   </div>
 </div>
@@ -1423,7 +1462,7 @@ textarea.reply:focus{border-color:var(--purple)}
   <div class="sheet-box wide">
     <div class="sheet-top"><div class="sheet-h">Review reactivation campaign</div><button class="link-btn quiet" onclick="closeSheet('campSheet')">Close</button></div>
     <div id="cpBody" style="margin-top:12px"></div>
-    <div class="act-row" style="margin-top:12px"><button class="btn" id="cpSend">Review and Send</button><button class="btn btn-ghost" id="cpSave">Save draft</button><button class="link-btn quiet" id="cpDiscard" style="margin-left:auto">Discard</button></div>
+    <div class="act-row" style="margin-top:12px"><button class="btn sms-send" id="cpSend">Review and Send</button><button class="btn btn-ghost" id="cpSave">Save draft</button><button class="link-btn quiet" id="cpDiscard" style="margin-left:auto">Discard</button></div>
     <div class="notice" id="cpMsg"></div>
   </div>
 </div>
@@ -1469,7 +1508,7 @@ textarea.reply:focus{border-color:var(--purple)}
 <div class="sheet" id="confirmSheet" onclick="if(event.target===this)closeSheet('confirmSheet')">
   <div class="sheet-box">
     <div class="sheet-h" id="cfTitle">Are you sure?</div>
-    <p class="sheet-p" id="cfBody"></p>
+    <p class="sheet-p" id="cfBody" style="white-space:pre-line"></p>
     <div class="act-row">
       <button class="btn" style="background:var(--red)" id="cfGo">Yes</button>
       <button class="btn btn-ghost" onclick="closeSheet('confirmSheet')" id="cfNo">Keep it</button>
@@ -1503,9 +1542,11 @@ function toast(msg) {
 
 // Every server call. Errors always come back as a sentence a person can act on.
 let signOutCount = 0;
+const SMS_SEND_PATHS = /^\/(messages\/(bulk|send)|reminders\/test|automations\/[^/]+\/test|campaigns\/[^/]+\/send)\b/;
 async function api(path, opts, fallback) {
   let res;
   const gen = signOutCount;
+  if (SMS_SEND_PATHS.test(path) && smsOff() && !(opts && opts.json && opts.json.dryRun)) throw new Error("Text messages aren't available yet. Nothing was sent.");
   try {
     const o = opts || {};
     o.headers = Object.assign({}, o.headers || {});
@@ -1632,6 +1673,7 @@ function reminderLine(a) {
   if (a.reminder_status === 'failed') return `<div class="rem-line bad">Reminder failed: ${esc(a.reminder_error || "the text couldn't be sent.")}</div>`;
   if (a.reminder_status === 'sending') return '<div class="rem-line">Reminder sending now</div>';
   if (a.reminder_status !== 'scheduled') return '';
+  if (smsOff()) return '<div class="rem-line">No reminder text: texting isn\'t available yet</div>';
   if (!remindersOn()) return '<div class="rem-line">Reminders are off</div>';
   const at = new Date(new Date(a.starts_at).getTime() - reminderHours(a) * 3600000);
   return at <= new Date()
@@ -1687,7 +1729,7 @@ function saveBiz() { try { localStorage.setItem('dozfi_biz', JSON.stringify(biz)
 
 function signOut(toReset) {
   try { localStorage.removeItem('dozfi_biz'); localStorage.removeItem('dozfi_token'); } catch (e) {}
-  biz = null; TOKEN = null; S.loaded = false; signOutCount++;
+  biz = null; TOKEN = null; S.loaded = false; S.moneyRecorded = false; S.onboarding = null; signOutCount++;
   $('appView').style.display = 'none'; $('helpFab').style.display = 'none';
   $('authView').style.display = 'flex';
   showPane(toReset === true ? 'forgot' : 'login');
@@ -1729,6 +1771,8 @@ async function refreshAll(first) {
     overview: loadOverview(),
     notifications: loadNotifications(),
     onboarding: api('/onboarding/' + id).then(d => { S.onboarding = d; }),
+    plan: api('/plan').then(d => { S.smsAvailable = !!d.smsAvailable; }),
+    money: S.moneyRecorded || (S.onboarding && S.onboarding.dismissed) ? Promise.resolve() : api('/financials/' + id + '?range=365').then(d => { const s = d.summary || {}; S.moneyRecorded = Number(s.grossRevenue || s.revenue || 0) !== 0 || Number(s.expenses || 0) !== 0; }),
     slots: api('/open-slots/' + id).then(d => { S.slots = d.slots || []; }),
     automations: api('/automations/' + id).then(d => { S.automations = d.automations || []; S.general = d.general || {}; })
   };
@@ -1758,7 +1802,7 @@ async function loadRule() {
 function renderAll() {
   if (!biz) return; // signed out while data was still loading
   const steps = [renderHome, renderClients, renderCalendar, renderSchedAlerts, renderHistory, renderComposeList, renderSegments,
-    renderResults, renderPerf, renderOpps, renderExperiments, renderServices, fillCalcServices, renderSlots, renderAutomations, renderReminderStatus, renderBell];
+    renderResults, renderPerf, renderOpps, renderExperiments, renderServices, fillCalcServices, renderSlots, renderAutomations, renderReminderStatus, renderBell, applySmsLock];
   // One screen failing to draw must never blank the others.
   for (const fn of steps) { try { fn(); } catch (e) { console.error(fn.name, e); } }
   if (S.panelId && $('apptPanel').classList.contains('on')) renderPanel();
@@ -1862,6 +1906,63 @@ function goToPage(page, group, tab) {
   window.scrollTo(0, 0);
 }
 
+/* ---------- Texting availability: nothing looks like it sends while texting is off ---------- */
+function smsOff() {
+  const ms = S.overview && S.overview.automation && S.overview.automation.messagingStatus;
+  return S.smsAvailable !== true || (!!ms && ms !== 'active');
+}
+const SMS_LOCK_HTML = '<strong>No texts are being sent.</strong>Text messages aren\'t available in Dozfi yet. You can read and edit the wording on this page as a preview, but nothing here sends a text. Dozfi will let you know when texting is ready.';
+function applySmsLock() {
+  const off = smsOff();
+  document.body.classList.toggle('sms-off', off);
+  document.querySelectorAll('.sms-off-banner').forEach(x => x.remove());
+  ['page-messages', 'page-automations'].forEach(id => {
+    const pg = $(id); if (!pg) return;
+    let b = pg.querySelector(':scope > .sms-lock');
+    if (off && !b) { b = document.createElement('div'); b.className = 'sms-lock'; b.setAttribute('role', 'status'); b.innerHTML = SMS_LOCK_HTML; const h = pg.querySelector('.head'); if (h) h.after(b); else pg.prepend(b); }
+    if (!off && b) b.remove();
+  });
+  document.querySelectorAll('.sms-send').forEach(el => { el.disabled = off; el.title = off ? "Texting isn't available yet" : ''; });
+  if (off && $('composeCard').style.display !== 'none') toggleCompose(false);
+  if ($('resultsRemHead')) { $('resultsRemHead').style.display = off ? 'none' : ''; $('resultsBody').style.display = off ? 'none' : ''; }
+  if (off) setAutoToggle(false);
+}
+
+/* ---------- Phone-size menu ---------- */
+$('navToggle').onclick = () => {
+  const open = !$('sideNav').classList.contains('open');
+  $('sideNav').classList.toggle('open', open);
+  $('navToggle').setAttribute('aria-expanded', String(open));
+};
+document.querySelectorAll('#sideNav .nav-i').forEach(b => b.addEventListener('click', () => {
+  $('sideNav').classList.remove('open'); $('navToggle').setAttribute('aria-expanded', 'false');
+  if (b.dataset.page) $('navCur').textContent = b.childNodes[0].textContent.trim();
+}));
+
+/* ---------- Import: start from any page, and show where results went ---------- */
+function startImport(mode) {
+  goToPage('customers', 'customers', 'cust-import');
+  const b = document.querySelector(`#impChoice .choice[data-mode="${mode}"]`); if (b) b.click();
+}
+const IMPORT_NEEDS = {
+  customers: 'Your file needs a name and a phone number for each customer. Email and text consent are optional.',
+  appointments: 'Your file needs the customer (name or phone) and the date and time. Service, price and status (completed, cancelled, no-show) are optional, but they make your reports accurate.',
+  both: 'Your file needs a name, phone number, and the date and time of each appointment. Service, price and status (completed, cancelled, no-show) are optional, but they make your reports accurate.',
+  services: 'Your file needs the service name. Price, length and category are optional. Add materials and labor costs on the Services page afterwards.',
+  transactions: 'Your file needs a date and an amount for each payment or expense. A description and a type (income/expense, credit/debit) help Dozfi tell money in from money out.'
+};
+function showImportNext(mode) {
+  const B = (label, js, ghost) => `<button class="btn ${ghost ? 'btn-ghost ' : ''}btn-sm" onclick="${js}">${label}</button>`;
+  const html = {
+    services: B('See your services', "goToPage('services')") + B('Next: customers and appointments', "startImport('both')", true),
+    customers: B('See your customers', "goToPage('customers','customers','cust-list')") + B('Next: payments and expenses', 'startTxImport()', true),
+    appointments: B('See your schedule', "goToPage('schedule')") + B('See service profitability', "goToPage('services','services','svc-profit')", true) + B('Next: payments and expenses', 'startTxImport()', true),
+    both: B('See your schedule', "goToPage('schedule')") + B('See service profitability', "goToPage('services','services','svc-profit')", true) + B('Next: payments and expenses', 'startTxImport()', true),
+    transactions: B('See Financials', "goToPage('financials')") + B('See service profitability', "goToPage('services','services','svc-profit')", true) + B('See opportunities', "goToPage('opportunities')", true)
+  }[mode] || '';
+  $('impNext').innerHTML = html;
+}
+
 /* ---------- CUSTOMERS ---------- */
 function openAddCustomer() {
   goToPage('customers', 'customers', 'cust-list');
@@ -1956,6 +2057,7 @@ $('apServiceSel').addEventListener('change', () => {
 });
 
 function reminderSentence(rem, verb) {
+  if (smsOff()) return `${verb}.`;
   if (!rem || !rem.on) return `${verb}. Reminders are off, so no text will go out. Turn them on in Messages → Reminders.`;
   if (rem.soon) return `${verb}. The reminder will go out within the next 10 minutes.`;
   return `${verb}. Reminder scheduled for ${fmtDay(rem.at)} at ${fmtTime(rem.at)}.`;
@@ -2400,17 +2502,35 @@ document.querySelectorAll('#segRow .seg').forEach(seg => seg.onclick = () => {
 });
 $('composeSendBtn').onclick = async () => {
   clearNote('composeMsg');
+  if (smsOff()) return note('composeMsg', "Text messages aren't available yet. Nothing was sent.");
   const text = $('composeText').value.trim();
   if (!text) return note('composeMsg', 'Write a message first.');
   if (!selectedSegment && !composeSelected.size) return note('composeMsg', 'Pick a group or choose customers to send to.');
+  const purpose = S.purpose || 'appointment';
+  const base = selectedSegment ? { businessId: biz.id, segment: selectedSegment, message: text, purpose } : { businessId: biz.id, clientIds: [...composeSelected], message: text, purpose };
+  let check;
+  try { check = await busy($('composeSendBtn'), () => api('/messages/bulk', { json: Object.assign({ dryRun: true }, base) }, "We couldn't check who this goes to. Please try again."), { doing: 'Checking…', done: 'Review and send' }); }
+  catch (e) { return note('composeMsg', e.message); }
+  if (!check || !check.dryRun) return note('composeMsg', "We couldn't check who this goes to. Nothing was sent. Please try again.");
+  const skipped = [];
+  if (check.skippedNoConsent) skipped.push(`${plural(check.skippedNoConsent, 'customer')} without ${purpose === 'promotion' ? 'consent to offers' : 'consent to texts'}`);
+  if (check.skippedBadNumber) skipped.push(`${plural(check.skippedBadNumber, 'customer')} without a US or Canadian mobile number`);
+  if (!check.count) return note('composeMsg', `Nobody in this selection can get this text.${skipped.length ? ' Skipped: ' + skipped.join(', ') + '.' : ''} Nothing was sent.`);
+  const names = check.recipients.slice(0, 12).map(r => r.name || 'Customer').join(', ') + (check.count > 12 ? ` and ${check.count - 12} more` : '');
+  const sample = text.replace(/\{first_name\}|\{customer_name\}|\{name\}/gi, (check.recipients[0] && String(check.recipients[0].name || '').trim().split(/\s+/)[0]) || 'Maria');
+  const body = `Type: ${purpose === 'promotion' ? 'an offer or promotion' : 'about appointments or the business'}\nGoes to ${plural(check.count, 'customer')}: ${names}.${skipped.length ? `\nSkipped: ${skipped.join(', ')}.` : ''}\nThe first customer will see: “${sample}”`;
+  askConfirm(`Send this text to ${plural(check.count, 'customer')}?`, body, `Yes, send to ${plural(check.count, 'customer')}`, async btn => {
   try {
-    const payload = selectedSegment ? { businessId: biz.id, segment: selectedSegment, message: text, purpose: S.purpose || 'appointment' } : { businessId: biz.id, clientIds: [...composeSelected], message: text, purpose: S.purpose || 'appointment' };
-    const d = await busy($('composeSendBtn'), () => api('/messages/bulk', { json: payload }, "We couldn't send that message. Please try again."), { doing: 'Sending…', done: '✓ Sent' });
+    const payload = { businessId: biz.id, clientIds: check.recipients.map(r => r.id), message: text, purpose };
+    const d = await busy(btn, () => api('/messages/bulk', { json: payload }, "We couldn't send that message. Please try again."), { doing: 'Sending…', done: '✓ Sent' });
+    closeSheet('confirmSheet');
     note('composeMsg', `Sent to ${plural(d.sent, 'customer')}.${d.skippedNoConsent ? ` ${plural(d.skippedNoConsent, 'customer')} skipped because they haven't agreed to receive offers.` : ''}${d.failed ? ` ${plural(d.failed, 'text')} couldn't be delivered.` : ''}`, true);
     $('composeText').value = ''; composeSelected.clear(); clearSegment(); composeCount();
     try { localStorage.setItem('dozfi_test_' + biz.id, '1'); } catch (e) {}
     refreshAll();
-  } catch (e) { note('composeMsg', e.message); }
+  } catch (e) { closeSheet('confirmSheet'); note('composeMsg', e.message); }
+  });
+  $('cfNo').textContent = 'Cancel';
 };
 
 /* ---------- RESULTS ---------- */
@@ -2857,7 +2977,7 @@ function closeSheet(id) {
 }
 function openHelp() { openSheet('helpSheet'); }
 function askConfirm(title, body, yesLabel, fn) {
-  $('cfTitle').textContent = title; $('cfBody').textContent = body;
+  $('cfTitle').textContent = title; $('cfBody').textContent = body; $('cfNo').textContent = 'Keep it';
   $('cfGo').textContent = yesLabel || 'Yes'; $('cfGo').dataset.label = yesLabel || 'Yes';
   $('cfGo').classList.remove('saved'); $('cfGo').disabled = false;
   clearNote('cfMsg');
@@ -2882,18 +3002,25 @@ const signedMoney = n => (Number(n) < 0 ? '−' : '') + money(Math.abs(Number(n)
 
 function renderOnboarding() {
   const o = S.onboarding;
-  if (!o || o.dismissed || o.ready) { $('onbBox').innerHTML = ''; return; }
-  const LABEL = { completed: ['Completed', 'ok'], in_progress: ['In progress', 'wait'], not_started: ['Not started', 'none'], needs_attention: ['Needs attention', 'no'], pending_approval: ['Pending approval', 'rev'], unavailable: ['Coming later', 'none'] };
-  const GO = { profile: "goToPage('settings','settings','set-business')", services: "goToPage('services')", appointments: 'openAppt()',
-    customers: 'openAddCustomer()', automations: "goToPage('automations')", messaging: "goToPage('settings','settings','set-billing')",
-    test: "goToPage('messages','messages','msg-auto')" };
-  $('onbBox').innerHTML = `<div class="onb"><div class="card-h" style="margin:0"><div><div class="card-t">Set up Dozfi · ${o.done} of ${o.total} done</div>
-    <div class="card-d">Leave anytime. Your progress is saved.</div></div><button class="link-btn quiet" onclick="dismissOnboarding()">Hide</button></div>
-    <div class="onb-bar"><i style="width:${Math.round(o.done / o.total * 100)}%"></i></div>
-    ${o.steps.map((s, i) => { const [t, cls] = LABEL[s.status] || LABEL.not_started; return `<div class="onb-row"><div class="step-dot ${s.status === 'completed' ? 'done' : ''}">${s.status === 'completed' ? '✓' : i + 1}</div>
-      <div style="flex:1">${esc(s.title)}${s.optional ? ' <span class="muted small">(optional)</span>' : ''}</div><span class="tag ${cls}">${t}</span>
-      ${s.status !== 'completed' && GO[s.key] ? `<button class="btn btn-ghost btn-sm" onclick="${GO[s.key]}">${s.key === 'messaging' ? 'Details' : 'Open'}</button>` : ''}</div>`; }).join('')}
-    ${o.steps.find(s => s.key === 'messaging' && s.status === 'pending_approval') ? '<div class="card-d" style="margin-top:8px">Your texting registration is being approved by the carriers. You can finish everything else meanwhile.</div>' : ''}</div>`;
+  if (!o || o.dismissed) { $('onbBox').innerHTML = ''; return; }
+  const by = k => (o.steps || []).find(s => s.key === k) || {};
+  const steps = [
+    { n: 1, done: by('services').status === 'completed', t: 'Add your services and prices', d: 'Your service list with prices, and what each visit costs you in materials and labor.',
+      acts: `<button class="btn btn-sm" onclick="startImport('services')">Upload a spreadsheet</button><button class="btn btn-ghost btn-sm" onclick="goToPage('services')">Add by hand</button>` },
+    { n: 2, done: by('customers').status === 'completed' || by('appointments').status === 'completed', t: 'Bring in customers and appointments', d: 'Past and upcoming visits, with their status (completed, cancelled, no-show). Most booking apps can export this.',
+      acts: `<button class="btn btn-sm" onclick="startImport('both')">Upload a spreadsheet</button><button class="btn btn-ghost btn-sm" onclick="openAppt()">Add by hand</button>` },
+    { n: 3, done: !!S.moneyRecorded, t: 'Record money in and out', d: 'Payments and expenses, for example a bank export. This is what Financials and profit are based on.',
+      acts: `<button class="btn btn-sm" onclick="startTxImport()">Upload a bank file</button><button class="btn btn-ghost btn-sm" onclick="openFin('revenue')">Add by hand</button>` }
+  ];
+  const done = steps.filter(s => s.done).length;
+  const next = done === 3
+    ? `<div class="act-row" style="margin-top:12px"><span class="tag ok">Set up</span><button class="btn btn-sm" onclick="goToPage('financials')">See your Financials</button><button class="btn btn-ghost btn-sm" onclick="goToPage('services','services','svc-profit')">See service profitability</button><button class="btn btn-ghost btn-sm" onclick="goToPage('opportunities')">See opportunities</button></div>`
+    : '';
+  $('onbBox').innerHTML = `<div class="onb"><div class="card-h" style="margin:0"><div><div class="card-t">${done === 3 ? 'You\'re set up. Here\'s where your results are.' : `Start here · ${done} of 3 done`}</div>
+    <div class="card-d">${done === 3 ? 'Upload a new file any time to add more.' : 'Do these three in order. Each one takes a few minutes, and your progress is saved.'}</div></div><button class="link-btn quiet" onclick="dismissOnboarding()">Hide</button></div>
+    <div class="onb-bar"><i style="width:${Math.round(done / 3 * 100)}%"></i></div>
+    ${done === 3 ? next : `<div class="onb-main">${steps.map(s => `<div class="onb-step ${s.done ? 'done' : ''}"><div class="onb-n">Step ${s.n}${s.done ? ' · ✓ Done' : ''}</div><div class="onb-t">${s.t}</div><div class="onb-d">${s.d}</div>${s.done ? '' : `<div class="act-row">${s.acts}</div>`}</div>`).join('')}</div>`}
+    ${smsOff() ? '<div class="card-d" style="margin-top:10px"><strong>Coming later:</strong> text reminders. They aren\'t available yet, so they\'re not part of setup and no texts are sent.</div>' : ''}</div>`;
 }
 async function dismissOnboarding() {
   try { await api('/onboarding', { json: { dismissed: true } }); S.onboarding.dismissed = true; renderOnboarding(); } catch (e) { toast(e.message); }
@@ -2913,7 +3040,16 @@ function renderHome() {
   const fin = c.financial.setupIncomplete
     ? `<div class="v" style="font-size:1.05rem;margin-top:10px">Financial setup incomplete</div><div class="n">${esc(c.financial.label)}</div>`
     : `<div class="v ${c.financial.profit < 0 ? 'money-neg' : 'v-purple'}">${signedMoney(c.financial.profit)}</div><div class="n">${esc(c.financial.label)}</div>`;
-  $('ovCards').innerHTML = `
+  const off = smsOff();
+  const topOpp = S.opps && S.opps.top && S.opps.top[0];
+  const oppCard = `<button class="ov-card" onclick="${topOpp ? `goToOpp('${esc(topOpp.id)}')` : "goToPage('opportunities')"}"><div class="l">Next opportunity</div>${topOpp ? `<div class="v" style="font-size:1rem;margin-top:10px">${esc(topOpp.title)}</div><div class="n">See why and what to do</div>` : '<div class="v" style="font-size:1rem;margin-top:10px">None yet</div><div class="n">Import past appointments and costs to see ideas</div>'}</button>`;
+  if (off) {
+    $('ovCards').innerHTML = `
+    <button class="ov-card" onclick="showList('upcoming')"><div class="l">Upcoming Appointments</div><div class="v">${c.upcoming.count}</div><div class="n">${esc(c.upcoming.label)}</div></button>
+    <button class="ov-card" onclick="goToPage('financials')"><div class="l">Financial Performance</div>${fin}</button>
+    ${oppCard}
+    <button class="ov-card" onclick="showList('cancelled')"><div class="l">Cancellations</div><div class="v v-red">${c.cancellations.count}</div><div class="n">${esc(c.cancellations.label)}</div></button>`;
+  } else $('ovCards').innerHTML = `
     <button class="ov-card" onclick="showList('upcoming')"><div class="l">Upcoming Appointments</div><div class="v">${c.upcoming.count}</div><div class="n">${esc(c.upcoming.label)}</div></button>
     <button class="ov-card" onclick="showList('awaiting')"><div class="l">Awaiting Confirmation</div><div class="v v-amber">${c.awaiting.count}</div><div class="n">${esc(c.awaiting.label)}</div></button>
     <button class="ov-card" onclick="showList('cancelled')"><div class="l">Cancellations</div><div class="v v-red">${c.cancellations.count}</div><div class="n">${esc(c.cancellations.label)}</div></button>
@@ -2941,7 +3077,9 @@ function renderHome() {
     ${important.length ? important.map(n => `<div class="notif unread">${esc(n.text)}<div class="t">${esc(ago(n.created_at))}</div></div>`).join('') : '<div class="none-line">You\'re all caught up.</div>'}</div>`;
   const au = o.automation;
   const alerts = scheduleAlerts();
-  right += `<div class="card"><div class="card-h"><div class="card-t">Automation status</div><button class="link-btn" onclick="goToPage('automations')">Automations</button></div>
+  if (off) right += `<div class="card"><div class="card-t" style="margin-bottom:6px">Text reminders</div><div class="sms-lock" style="margin:0"><strong>No texts are being sent.</strong>Text messages aren't available in Dozfi yet. Everything else works now. Dozfi will let you know when texting is ready.</div>
+    ${alerts.length ? `<div class="sec-h">Schedule alerts</div>${alerts.slice(0, 3).map(x => `<div class="alert-row"><span>${esc(x.text)}</span><button class="link-btn" onclick="openPanel('${x.id}')">Open</button></div>`).join('')}` : ''}</div>`;
+  else right += `<div class="card"><div class="card-h"><div class="card-t">Automation status</div><button class="link-btn" onclick="goToPage('automations')">Automations</button></div>
     <div class="kv"><span>Appointment reminders</span><span>${au.remindersOn ? '<span class="tag ok">On</span>' : '<span class="tag none">Off</span>'}</span></div>
     <div class="kv"><span>Last reminder sent</span><span>${au.lastReminderAt ? esc(ago(au.lastReminderAt)) : '—'}</span></div>
     <div class="kv"><span>Other automations on</span><span>${au.otherAutomationsOn}</span></div>
@@ -2951,7 +3089,7 @@ function renderHome() {
   const top = S.opps && S.opps.top ? S.opps.top : [];
   right += `<div class="card"><div class="card-h"><div class="card-t">Suggested opportunities</div><button class="link-btn" onclick="goToPage('opportunities')">See all</button></div>
     ${top.length ? top.map(op => `<div class="line click" onclick="goToOpp('${esc(op.id)}')"><div><div style="font-weight:700">${esc(op.title)}</div><div class="muted small">${esc(op.suggestion)}</div></div></div>`).join('') : '<div class="none-line">Nothing right now.</div>'}</div>`;
-  right += `<div class="card"><div class="card-t" style="margin-bottom:8px">Recent customer replies</div>
+  if (!off) right += `<div class="card"><div class="card-t" style="margin-bottom:8px">Recent customer replies</div>
     ${(o.replies || []).length ? o.replies.map(m => `<div class="rev-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:.86rem">${esc(m.customer || fmtPhone(m.to_phone))}</strong><span class="muted small">${esc(ago(m.created_at))}</span></div>
       <div class="rev-msg">“${esc(m.message)}”</div>${m.status === 'needs_review' ? `<div class="act-row"><span class="tag rev">Needs review</span>${m.client_id ? `<button class="btn btn-sm" onclick="openProfile('${m.client_id}','msgs')">Reply</button>` : ''}<button class="btn btn-ghost btn-sm" onclick="markHandled('${m.id}', this)">Mark handled</button></div>` : ''}</div>`).join('')
       : '<div class="none-line">No replies yet.</div>'}</div>`;
@@ -3229,6 +3367,8 @@ function renderReminderSettings() {
   renderReminderPreview(); renderReminderStatus();
 }
 function setAutoToggle(on) {
+  if (smsOff()) { $('autoToggle').setAttribute('aria-checked', 'false'); $('autoToggleLabel').textContent = 'Not sending'; $('autoToggle').disabled = true; return; }
+  $('autoToggle').disabled = false;
   $('autoToggle').setAttribute('aria-checked', String(on));
   $('autoToggleLabel').textContent = on ? 'On' : 'Off';
 }
@@ -3330,6 +3470,8 @@ document.querySelectorAll('#impChoice .choice').forEach(b => b.onclick = () => {
   importMode = b.dataset.mode;
   document.querySelectorAll('#impChoice .choice').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   $('impUpload').style.display = 'block';
+  $('impNeeds').textContent = IMPORT_NEEDS[importMode] || ''; $('impNeeds').style.display = IMPORT_NEEDS[importMode] ? 'block' : 'none';
+  $('impNext').innerHTML = '';
   clearNote('importMsg');
   if (parsed) buildMapping();
 });
@@ -3473,7 +3615,7 @@ function renderPreview() {
 function resetImport() {
   parsed = null; importMode = null; fileInput.value = ''; lastResults = null;
   document.querySelectorAll('#impChoice .choice').forEach(x => x.setAttribute('aria-pressed', 'false'));
-  $('impUpload').style.display = 'none'; $('mapBox').style.display = 'none'; clearNote('importMsg'); impStep(1);
+  $('impUpload').style.display = 'none'; $('mapBox').style.display = 'none'; clearNote('importMsg'); impStep(1); $('impNeeds').style.display = 'none';
 }
 const STATUS_WORD = { new: ['New', 'ok'], update: ['Will update', 'rev'], duplicate: ['Already in Dozfi', 'none'], review: ['Needs review', 'wait'], error: ['Problem', 'no'], appointment: ['New appointment', 'ok'], added: ['Will add', 'ok'], skipped: ['Skipped', 'none'] };
 $('checkBtn').onclick = async () => {
@@ -3515,7 +3657,8 @@ $('errReportBtn').onclick = () => {
 };
 $('importBtn').onclick = async () => {
   if (!parsed || !importMode) return;
-  clearNote('importMsg');
+  clearNote('importMsg'); $('impNext').innerHTML = '';
+  const doneMode = importMode;
   const { rows, noTime } = buildRows();
   try {
     if (importMode === 'services') {
@@ -3525,7 +3668,7 @@ $('importBtn').onclick = async () => {
       if (d.skips.missingName) why.push(`${d.skips.missingName} missing a name`);
       if (d.skips.missingPrice) why.push(`${d.skips.missingPrice} with a price Dozfi couldn't read`);
       const msg = `Imported ${plural(d.added, 'service')}.${d.skipped ? ` Skipped ${plural(d.skipped, 'row')}: ${why.join(', ')}.` : ''} See them on the Services & Pricing page.`;
-      setTimeout(() => { resetImport(); note('importMsg', msg, true); }, 800);
+      setTimeout(() => { resetImport(); note('importMsg', msg, true); showImportNext(doneMode); }, 800);
       refreshAll(); return;
     }
     if (importMode === 'transactions') {
@@ -3533,8 +3676,8 @@ $('importBtn').onclick = async () => {
       lastResults = d.results;
       const msg = `Imported ${plural(d.added, 'record')} into Financials.${d.duplicates ? ` ${plural(d.duplicates, 'row')} ${d.duplicates === 1 ? 'was' : 'were'} already recorded.` : ''}${d.errors ? ` ${plural(d.errors, 'row')} couldn't be read.` : ''}`;
       impStep(4);
-      setTimeout(() => { const keep = lastResults; resetImport(); lastResults = keep; note('importMsg', msg, true); }, 800);
-      if (S.fin) loadFinancials(true); return;
+      setTimeout(() => { const keep = lastResults; resetImport(); lastResults = keep; note('importMsg', msg, true); showImportNext(doneMode); }, 800);
+      if (S.fin) loadFinancials(true); refreshAll(); return;
     }
     const d = await busy($('importBtn'), () => api('/import', { json: { businessId: biz.id, mode: importMode, rows, duplicates: $('impDup').value, ambiguous: $('impAmb').value, consent: $('impConsent').checked, pastNoStatus: $('impPast').value } }, "The import didn't finish. Please try again, or email team@dozfi.com."), { doing: 'Importing…', done: '✓ Imported' });
     lastResults = d.results;
@@ -3555,12 +3698,12 @@ $('importBtn').onclick = async () => {
     if (noTime && importMode === 'both') msg += ` ${plural(noTime, 'row')} had a date but no time, so no appointment was added for ${noTime === 1 ? 'it' : 'them'}.`;
     impStep(4);
     const hadProblems = d.skipped > 0;
-    setTimeout(() => { const keep = lastResults; resetImport(); lastResults = keep; note('importMsg', msg, true); if (hadProblems) { $('mapBox').style.display = 'none'; } }, 800);
+    setTimeout(() => { const keep = lastResults; resetImport(); lastResults = keep; note('importMsg', msg, true); showImportNext(doneMode); if (hadProblems) { $('mapBox').style.display = 'none'; } }, 800);
     if (hadProblems) setTimeout(() => { $('importMsg').insertAdjacentHTML('beforeend', ' <button class="link-btn" onclick="$(\'errReportBtn\').onclick()">Download the error report</button>'); }, 900);
     refreshAll();
   } catch (e) { note('importMsg', e.message); }
 };
-function startTxImport() { goToPage('customers', 'customers', 'cust-import'); document.querySelector('#impChoice .choice[data-mode="transactions"]').click(); }
+function startTxImport() { startImport('transactions'); }
 
 /* ---------- SERVICES: live profitability preview in the editor ---------- */
 function renderSvcPreview() {
@@ -3667,6 +3810,7 @@ function renderAutomations() {
   if (S.failed.has('automations') || !S.automations) { box.innerHTML = `<div class="card"><div class="empty"><div class="empty-h">We couldn't load your automations.</div><button class="btn btn-ghost btn-sm" onclick="refreshAll()">Try again</button></div></div>`; return; }
   box.innerHTML = S.automations.map(a => {
     const toggle = ['recurring', 'owner_alerts'].includes(a.key) ? `<span class="tag ${a.key === 'recurring' ? 'ok' : 'rev'}">${a.key === 'recurring' ? 'Always available' : 'For you'}</span>`
+      : smsOff() ? '<span class="tag none" title="Texting isn\'t available yet">Not sending</span>'
       : `<button class="toggle" role="switch" aria-checked="${a.enabled}" aria-label="${esc(a.name)}" onclick="toggleAutomation('${a.key}', this)"><span>${a.enabled ? 'On' : 'Off'}</span><span class="track"><span class="knob"></span></span></button>`;
     const consent = a.kind === 'marketing' ? '<div class="auto-meta">Only texts customers who agreed to receive offers.</div>' : a.key === 'post_service' ? '<div class="auto-meta">Review and rebooking texts need offer consent. Thank-yous don\'t.</div>' : '';
     return `<div class="auto-card" id="auto-${a.key}"><div class="auto-top"><div><div class="auto-meta" style="font-weight:800;color:var(--purple)">${AUTO_LETTER[a.key] || ''}</div><div class="auto-name">${esc(a.name)}</div></div>${toggle}</div>
