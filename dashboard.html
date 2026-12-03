@@ -127,7 +127,7 @@ a{color:var(--purple)}
 .search input:focus{border-color:var(--purple)}
 
 /* ===== TABS + SWITCHES ===== */
-.subtab-row{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.subtab-row{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-bottom:20px;overflow-x:auto;overflow-y:hidden}
 .subtab{background:none;border:none;padding:10px 4px;margin-right:20px;font-size:.87rem;font-weight:600;color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
 .subtab[aria-selected="true"]{color:var(--purple);border-bottom-color:var(--purple)}
 .subpage{display:none}
@@ -640,7 +640,7 @@ body:not(.sms-off) .sms-off-only{display:none!important}
     <section class="page" id="page-customers">
       <div class="head head-row">
         <div><h1 class="h1">Customers</h1>
-        <p class="sub">Your customers, their appointments, and what they've replied.</p></div>
+        <p class="sub">Your customers and every appointment they've had or booked.</p></div>
         <div class="act-row">
           <button class="btn btn-sm" onclick="openAddCustomer()">Add customer</button>
           <button class="btn btn-sm" onclick="openAppt()">Add appointment</button>
@@ -1331,7 +1331,7 @@ body:not(.sms-off) .sms-off-only{display:none!important}
       <div class="sheet-h" id="apTitle">Add appointment</div>
       <button class="link-btn quiet" onclick="closeSheet('apptSheet')">Close</button>
     </div>
-    <p class="sheet-p" style="margin:4px 0 16px">Dozfi texts the customer a reminder before it.</p>
+    <p class="sheet-p sms-only" style="margin:4px 0 16px">Dozfi texts the customer a reminder before it, if they agreed to texts.</p>
     <div class="f" id="apCustomerWrap"><label for="apCustomer">Customer</label><select id="apCustomer"></select></div>
     <div id="apNewWrap" style="display:none">
       <div class="two">
@@ -2303,12 +2303,12 @@ function hoursLine(date) {
 // Day/Week time grid: each appointment sits at its real time and is as tall as it is long.
 function minsOf(dt) { const x = new Date(dt); return x.getHours() * 60 + x.getMinutes(); }
 function timeGrid(days) {
-  let lo = 24 * 60, hi = 0;
+  let lo = 24 * 60, hi = 0, hadHours = false;
   days.forEach(d => {
-    const h = hoursOn(d); if (h && !h.closed) { lo = Math.min(lo, h.open); hi = Math.max(hi, h.close); }
+    const h = hoursOn(d); if (h && !h.closed) { hadHours = true; lo = Math.min(lo, h.open); hi = Math.max(hi, h.close); }
     apptsOn(d).forEach(a => { const m = minsOf(a.starts_at); lo = Math.min(lo, m); hi = Math.max(hi, Math.min(24 * 60, m + apptMins(a))); });
   });
-  if (lo >= hi) { lo = 9 * 60; hi = 18 * 60; }
+  if (!hadHours) { lo = Math.min(lo, 9 * 60); hi = Math.max(hi, 17 * 60); } // no hours set yet: still show a normal working day to book into
   lo = Math.max(0, Math.floor(lo / 60) * 60 - 60); hi = Math.min(24 * 60, Math.ceil(hi / 60) * 60 + 60);
   const H = hi - lo, todayK = dayKey(new Date()), now = new Date();
   const colMin = days.length === 1 ? 'minmax(260px,1fr)' : 'minmax(118px,1fr)';
@@ -2795,7 +2795,7 @@ function renderPerf() {
   const maxW = Math.max(1, ...p.byWeekday.map(w => w.count));
   const order = [1, 2, 3, 4, 5, 6, 0];
   box.innerHTML = `<div class="card-d" style="margin:0 0 10px">${esc(span)}</div><div class="metrics">
-    ${card('Booked value', money(p.bookedValue), 'v-purple', `${plural(p.bookings, 'appointment')} that weren't cancelled. This is what was booked, not profit.`)}
+    ${card('Booked value', money(p.bookedValue), 'v-purple', `${plural(p.bookings, 'appointment')} that ${p.bookings === 1 ? "wasn't" : "weren't"} cancelled. This is what was booked, not profit.`)}
     ${card('Completed', money(p.completedValue), 'v-green', `${plural(p.completedCount, 'appointment')} marked completed.`)}
     ${card('Confirmation rate', p.confirmationRate == null ? '—' : p.confirmationRate + '%', 'v-green', p.confirmationRate == null ? 'Shows once reminders go out.' : 'Of reminded appointments, the share confirmed by reply.')}
     ${card('Cancellations', p.cancellations, 'v-red', 'Cancelled by you or the customer.')}
@@ -3231,7 +3231,7 @@ function renderHome() {
     ${pending.length > 6 ? `<div class="card-d" style="margin-top:8px">And ${pending.length - 6} more. <button class="link-btn" onclick="showList('outcome')">See them all</button></div>` : ''}</div>` : '';
   left += `<div class="card"><div class="card-h"><div class="card-t">Business finances</div><button class="link-btn" onclick="goToPage('financials')">Open Money</button></div>
     ${hasMoney ? '<div id="ovChart" class="chart-wrap" style="min-height:180px"></div>' : `<div class="empty" style="padding:20px"><div class="empty-p">Record payments and expenses to see revenue and estimated profit over time.</div><button class="btn btn-ghost btn-sm" onclick="openFin('revenue')">Add Revenue</button></div>`}</div>`;
-  left += `<div class="card"><div class="card-h"><div class="card-t">Upcoming appointments</div><button class="link-btn" onclick="goToPage('schedule')">Schedule</button></div>
+  left += `<div class="card"><div class="card-h"><div class="card-t">Upcoming appointments</div><button class="link-btn" onclick="goToPage('schedule')">Calendar</button></div>
     ${o.upcomingList.length ? o.upcomingList.map(a => `<div class="line click" onclick="openPanel('${a.id}')"><div><span class="time" style="margin-right:8px">${esc(fmtDay(a.starts_at))}, ${esc(fmtTime(a.starts_at))}</span><button class="cust-name">${esc(a.customer)}</button>${a.service ? `<span class="muted"> · ${esc(a.service)}</span>` : ''}</div><div>${apptTag(a)}</div></div>`).join('')
       : '<div class="none-line">Nothing booked yet. <button class="link-btn" onclick="openAppt()">Add an appointment</button></div>'}</div>`;
   const ACT = { 'appointment.created': 'Booked', 'appointment.cancel': 'Cancelled', 'appointment.cancelled': 'Cancelled by text', 'appointment.confirmed': 'Confirmed by text',
@@ -3260,7 +3260,7 @@ function renderHome() {
     ${alerts.length ? `<div class="sec-h">Schedule alerts</div>${alerts.slice(0, 3).map(x => `<div class="alert-row"><span>${esc(x.text)}</span><button class="link-btn" onclick="openPanel('${x.id}')">Open</button></div>`).join('')}` : ''}</div>`;
   const top = homeOpps();
   right += `<div class="card"><div class="card-h"><div class="card-t">Suggested opportunities</div><button class="link-btn" onclick="goToPage('opportunities')">See all</button></div>
-    ${top.length ? top.map(op => `<div class="line click" onclick="goToOpp('${esc(op.id)}')"><div><div style="font-weight:700">${esc(op.title)}</div><div class="muted small">${esc(op.suggestion)}</div></div></div>`).join('') : '<div class="none-line">Nothing right now.</div>'}</div>`;
+    ${top.length ? top.map(op => `<div class="line click" onclick="goToOpp('${esc(op.id)}')"><div><div style="font-weight:700">${esc(op.title)}</div><div class="muted small">${esc(oppSuggest(op))}</div></div></div>`).join('') : '<div class="none-line">Nothing right now.</div>'}</div>`;
   if (!off) right += `<div class="card"><div class="card-t" style="margin-bottom:8px">Recent customer replies</div>
     ${(o.replies || []).length ? o.replies.map(m => `<div class="rev-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:.86rem">${esc(m.customer || fmtPhone(m.to_phone))}</strong><span class="muted small">${esc(ago(m.created_at))}</span></div>
       <div class="rev-msg">“${esc(m.message)}”</div>${m.status === 'needs_review' ? `<div class="act-row"><span class="tag rev">Needs review</span>${m.client_id ? `<button class="btn btn-sm" onclick="openProfile('${m.client_id}','msgs')">Reply</button>` : ''}<button class="btn btn-ghost btn-sm" onclick="markHandled('${m.id}', this)">Mark handled</button></div>` : ''}</div>`).join('')
@@ -4339,6 +4339,8 @@ S.oppCat = 'all'; S.oppById = {};
 const OPP_CATS = [['all', 'All'], ['scheduling', 'Scheduling'], ['revenue', 'Revenue'], ['retention', 'Customer retention'], ['profitability', 'Profitability'], ['messaging', 'Messaging'], ['cancellations', 'Cancellations'], ['saved', 'Saved']];
 const LOCK_TEXT = { hours: 'Set your hours in Calendar → Availability so Dozfi can measure how full your schedule is.', services: 'Add your services and prices on the Services page.' };
 const domId = id => 'opp-' + String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+const SMS_OFF_SUGGEST = { 'Offer them to customers who asked to hear about openings.': 'Call a customer who wanted an earlier time, or leave it open on your booking page.' };
+const oppSuggest = o => (smsOff() && SMS_OFF_SUGGEST[o.suggestion]) || o.suggestion;
 const SMS_OFF_ACTION = { offer: 'Copy the offer text', rebook: 'Copy the message', reactivation: 'See your customers' };
 function oppActionLabel(a) {
   if (a && smsOff() && SMS_OFF_ACTION[a.kind]) return SMS_OFF_ACTION[a.kind];
@@ -4353,7 +4355,7 @@ function oppCard(o) {
   return `<div class="opp compact" id="${domId(o.id)}"><div class="opp-type">${esc(o.type)}${o.state === 'saved' ? ' · <span style="color:var(--body)">Saved</span>' : ''}</div>
     <div class="opp-t">${esc(o.title)}</div>${o.subtitle ? `<div class="card-d" style="margin:0">${esc(o.subtitle)}</div>` : ''}
     ${(o.evidence || []).length ? `<div class="ev">${o.evidence.map(e => `<div><b>${esc(e.value)}</b>${esc(e.label)}</div>`).join('')}</div>` : ''}
-    <div class="opp-s">${esc(o.suggestion)}</div>
+    <div class="opp-s">${esc(oppSuggest(o))}</div>
     <details><summary>Why Dozfi is showing this</summary><div class="opp-why" style="margin-top:6px">${esc(o.why)}</div></details>
     <div class="opp-acts">${label ? `<button class="btn btn-sm" onclick="runOpp('${esc(o.id)}')">${esc(label)}</button>` : (o.type === 'Busy-day pricing' ? '<span class="card-d" style="margin:0">A price test is already running for this service.</span>' : '')}
       <button class="link-btn" onclick="setOppState('${esc(o.id)}', '${o.state === 'saved' ? 'clear' : 'saved'}')">${o.state === 'saved' ? 'Remove from saved' : 'Save for later'}</button>
