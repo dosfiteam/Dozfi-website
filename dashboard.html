@@ -410,6 +410,36 @@ textarea.reply:focus{border-color:var(--purple)}
 .sms-lock{background:#FFF4E5;border:1.5px solid #F5B451;border-radius:12px;padding:13px 15px;margin:0 0 16px;font-size:.88rem;line-height:1.55;color:var(--ink)}
 .sms-lock strong{display:block;font-size:.98rem;margin-bottom:3px}
 body.sms-off .sms-send{opacity:.45;pointer-events:none}
+body.sms-off .nav-sms,body.sms-off .sms-only{display:none!important}
+body:not(.sms-off) .sms-off-only{display:none!important}
+.tg{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:auto;max-height:78vh}
+.tg-in{display:grid;position:relative}
+.tg-h{position:sticky;top:0;background:#FAFAFD;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 10px;font-size:.8rem;font-weight:700;z-index:4;cursor:pointer;color:var(--ink)}
+.tg-h span{display:block;font-weight:500;color:var(--faint);font-size:.72rem}
+.tg-h.today{color:var(--purple);background:#F1EFFF}
+.tg-corner{position:sticky;top:0;left:0;z-index:5;background:#FAFAFD;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.tg-times{position:sticky;left:0;z-index:3;background:#fff;border-right:1px solid var(--line)}
+.tg-t{position:absolute;right:6px;font-size:.7rem;color:var(--faint);transform:translateY(-7px);white-space:nowrap}
+.tg-col{position:relative;border-right:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,#EEEDF3 0,#EEEDF3 1px,transparent 1px,transparent 60px);cursor:copy}
+.tg-col:last-child{border-right:0}
+.tg-off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,#F6F6F9 0,#F6F6F9 6px,#EEEEF3 6px,#EEEEF3 12px);pointer-events:none}
+.tg-ap{position:absolute;border:0;border-left:4px solid var(--purple);background:#ECEAFE;color:#3B2FA0;border-radius:7px;padding:4px 6px;text-align:left;font-size:.72rem;line-height:1.25;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);z-index:2;font-family:inherit}
+.tg-ap b{display:block;font-size:.77rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-ap i{display:block;font-style:normal;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-ap:hover{filter:brightness(.97);z-index:6}
+.tg-ap.ok{background:#E8F6EE;border-color:#1F9D61;color:#17573A}
+.tg-ap.none{background:#F1F1F4;border-color:#9A99AA;color:#4B4A5C}
+.tg-ap.no{background:#FBEDED;border-color:#D25B5B;color:#8E2F2F}
+.tg-ap.cx{opacity:.6} .tg-ap.cx b{text-decoration:line-through}
+.tg-ap.need{background:#FFF3DF;border-color:#E0A030;color:#7A5410}
+.tg-t.first{transform:none;top:3px!important}
+.tg-ap.short{padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-ap.short b,.tg-ap.short i{display:inline}
+.tg-now{position:absolute;left:0;right:0;height:2px;background:#E5484D;z-index:3;pointer-events:none}
+.tg-hint{font-size:.78rem;color:var(--faint);margin-top:8px}
+.tag.need{background:#FFF3DF;color:#8A5A00}
+.page-intro{background:#F6F5FF;border-radius:10px;padding:10px 14px;font-size:.84rem;line-height:1.55;color:var(--body);margin:-6px 0 16px}
+.page-intro strong{color:var(--ink)}
 .nav-toggle{display:none}
 .imp-guide{background:#F6F5FF;border-radius:10px;padding:11px 14px;font-size:.84rem;line-height:1.6;color:var(--body);margin-bottom:14px}
 .imp-guide strong{color:var(--ink)}
@@ -484,15 +514,16 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
     </div>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="sideNavList">&#9776; Menu &middot; <span id="navCur">Home</span></button>
     <div class="side-nav" id="sideNavList">
-      <button class="nav-i" data-page="home" aria-current="page">Home <span class="nav-badge" id="reviewBadge" style="display:none">0</span></button>
-      <button class="nav-i" data-page="schedule">Schedule</button>
+      <button class="nav-i" data-page="home" aria-current="page">Overview <span class="nav-badge" id="reviewBadge" style="display:none">0</span></button>
+      <button class="nav-i" data-page="schedule">Calendar</button>
       <button class="nav-i" data-page="customers">Customers</button>
-      <button class="nav-i" data-page="services">Services &amp; Pricing</button>
-      <button class="nav-i" data-page="messages">Messages</button>
-      <button class="nav-i" data-page="automations">Automations</button>
-      <button class="nav-i" data-page="financials">Financials</button>
-      <button class="nav-i" data-page="opportunities">Opportunities</button>
-      <button class="nav-i" data-page="results">Results</button>
+      <button class="nav-i" data-page="services">Services</button>
+      <button class="nav-i" data-page="financials">Money</button>
+      <button class="nav-i" data-page="insights">Insights</button>
+      <button class="nav-i nav-sms" data-page="messages">Messages</button>
+      <button class="nav-i nav-legacy" data-page="automations" style="display:none">Automations</button>
+      <button class="nav-i nav-legacy" data-page="opportunities" style="display:none">Opportunities</button>
+      <button class="nav-i nav-legacy" data-page="results" style="display:none">Results</button>
       <button class="nav-i" data-page="settings">Settings</button>
     </div>
     <div class="side-foot">
@@ -527,8 +558,8 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
     <!-- ===== SCHEDULE ===== -->
     <section class="page" id="page-schedule">
       <div class="head head-row">
-        <div><h1 class="h1">Schedule</h1>
-        <p class="sub">Every appointment, by day, week or month. Click one to see it or change it.</p></div>
+        <div><h1 class="h1">Calendar</h1>
+        <p class="sub">Everyone's appointments. Click an empty time to book, or an appointment to see or change it.</p></div>
         <div class="act-row"><button class="btn btn-sm" onclick="openAppt()">Add appointment</button>
           <button class="btn btn-ghost btn-sm" onclick="startImport('appointments')">Import appointments</button></div>
       </div>
@@ -542,8 +573,8 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
       <div id="schedAlerts"></div>
       <div class="cal-bar">
         <div class="segctl" id="calSwitch">
-          <button data-view="day" aria-pressed="true">Today</button>
-          <button data-view="week" aria-pressed="false">Week</button>
+          <button data-view="day" aria-pressed="false">Day</button>
+          <button data-view="week" aria-pressed="true">Week</button>
           <button data-view="month" aria-pressed="false">Month</button>
           <button data-view="list" aria-pressed="false">List</button>
         </div>
@@ -559,6 +590,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
         <button class="seg" data-f="awaiting" aria-pressed="false">Awaiting confirmation</button>
         <button class="seg" data-f="confirmed" aria-pressed="false">Confirmed</button>
         <button class="seg" data-f="cancelled" aria-pressed="false">Cancelled</button>
+        <button class="seg" data-f="outcome" aria-pressed="false">Needs outcome</button>
         <button class="seg" data-f="past" aria-pressed="false">Past</button>
       </div>
       <div id="calBox"><div class="loading"><span class="spin"></span> Loading…</div></div>
@@ -708,7 +740,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
             <div id="impOptions" class="imp-opts">
               <div class="f"><label for="impDup">Customers already in Dozfi (same phone)</label><select id="impDup"><option value="skip">Skip them</option><option value="update">Update their name and email</option></select></div>
               <div class="f"><label for="impAmb">Same name, different phone</label><select id="impAmb"><option value="skip">Hold them for me to review</option><option value="add">Add them as new customers</option></select></div>
-              <div class="f" id="impPastBox"><label for="impPast">Past appointments with no status in the file</label><select id="impPast"><option value="">Ask me (hold them)</option><option value="completed">They were completed</option><option value="skip">Don't import those appointments</option></select><div class="hint">Dozfi never assumes a past visit happened.</div></div>
+              <div class="f" id="impPastBox"><label for="impPast">Past appointments with no status in the file</label><select id="impPast"><option value="outcome">Import them, and I'll mark what happened</option><option value="completed">They were all completed</option><option value="skip">Don't import those appointments</option></select><div class="hint">Dozfi never assumes a past visit happened. If you pick the first choice, they show as "Needs outcome" on your Overview.</div></div>
               <div class="f" style="grid-column:1/-1"><label class="inline-check"><input type="checkbox" id="impConsent"/> Everyone in this file agreed to get appointment texts from my business</label>
                 <div class="hint">Dozfi never assumes consent from a phone number. Without this (or a consent column), imported customers won't get reminder texts until you mark it.</div></div>
             </div>
@@ -731,12 +763,12 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
     <!-- ===== SERVICES ===== -->
     <section class="page" id="page-services">
       <div class="head head-row">
-        <div><h1 class="h1">Services &amp; Pricing</h1>
-        <p class="sub">What you offer, what it costs and how long it takes. Pick a service when booking and its price and length fill in.</p></div>
+        <div><h1 class="h1">Services</h1>
+        <p class="sub">What you offer, what it costs you and how long it takes. See what each service earns under Insights → Service margins.</p></div>
         <div class="act-row"><button class="btn" onclick="openService()">+ Add Service</button>
           <button class="btn btn-ghost" onclick="startServiceImport()">Import</button></div>
       </div>
-      <div class="subtab-row" data-group="services">
+      <div class="subtab-row" data-group="services" style="display:none">
         <button class="subtab" data-tab="svc-list" aria-selected="true">Services</button>
         <button class="subtab" data-tab="svc-profit" aria-selected="false">Profitability</button>
       </div>
@@ -887,7 +919,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
           <div class="f"><label for="stConfirmTpl">Reply when a customer confirms (YES)</label><textarea id="stConfirmTpl" style="min-height:58px"></textarea></div>
           <div class="f"><label for="stCancelTpl">Reply when a customer cancels (NO)</label><textarea id="stCancelTpl" style="min-height:58px"></textarea></div>
           <div class="f"><label for="stAlertTpl">Alert sent to you when someone cancels</label><textarea id="stAlertTpl" style="min-height:58px"></textarea><div class="hint">Only goes to your own phone. Use <code>{client}</code> for their name and <code>{when}</code> for the appointment.</div></div>
-          <div class="f"><label for="stFallbackTpl">Reply when a customer texts something else</label><textarea id="stFallbackTpl" style="min-height:70px"></textarea><div class="hint">The message also goes to Needs review on your Home page.</div></div>
+          <div class="f"><label for="stFallbackTpl">Reply when a customer texts something else</label><textarea id="stFallbackTpl" style="min-height:70px"></textarea><div class="hint">The message also goes to Needs review on your Overview.</div></div>
           <p class="card-d" style="margin:0 0 14px">Use <code>{name}</code> for the customer's first name and <code>{business}</code> for your business name.</p>
           <div class="f"><label for="stNoAction">When a customer replies NO</label>
             <select id="stNoAction"><option value="cancel">Cancel the appointment and tell me</option><option value="review">Don't cancel yet: show it to me to approve</option></select></div>
@@ -922,8 +954,8 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
     <!-- ===== FINANCIALS ===== -->
     <section class="page" id="page-financials">
       <div class="head head-row">
-        <div><h1 class="h1">Financials</h1>
-        <p class="sub">Understand your revenue, expenses, and business performance.</p></div>
+        <div><h1 class="h1">Money</h1>
+        <p class="sub">Money that came in and went out. Dozfi doesn't connect to your bank: money comes from files you upload or amounts you add.</p></div>
         <div class="act-row">
           <button class="btn btn-sm" onclick="openFin('revenue')">Add Revenue</button>
           <button class="btn btn-ghost btn-sm" onclick="openFin('expense')">Add Expense</button>
@@ -1025,6 +1057,24 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
       </div>
     </section>
 
+    <!-- ===== INSIGHTS: everything that helps you earn more, in one place ===== -->
+    <section class="page" id="page-insights">
+      <div class="head">
+        <h1 class="h1">Insights</h1>
+        <p class="sub">What's working, what isn't, and what to try next. Every number comes from your own appointments, services and money.</p>
+      </div>
+      <div class="subtab-row" data-group="ins">
+        <button class="subtab" data-tab="ins-opps" aria-selected="true">Opportunities</button>
+        <button class="subtab" data-tab="ins-margins" aria-selected="false">Service margins</button>
+        <button class="subtab" data-tab="ins-report" aria-selected="false">Appointment report</button>
+        <button class="subtab" data-tab="ins-tests" aria-selected="false">Price tests</button>
+      </div>
+      <div class="subpage on" id="tab-ins-opps"><div class="page-intro">Ideas found in your own numbers. Each one shows the evidence and why it's shown. Dozfi never changes a price or contacts a customer on its own.</div></div>
+      <div class="subpage" id="tab-ins-margins"><div class="page-intro">What each service leaves you after its direct costs (materials, labor). Add costs to your services to make this complete.</div></div>
+      <div class="subpage" id="tab-ins-report"><div class="page-intro">Counts from your appointments: what was booked, completed, cancelled or missed. This is <strong>appointment value</strong>, not money received (that's under Money).</div></div>
+      <div class="subpage" id="tab-ins-tests"></div>
+    </section>
+
     <!-- ===== RESULTS ===== -->
     <section class="page" id="page-results">
       <div class="head">
@@ -1064,11 +1114,33 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
         <button class="subtab" data-tab="set-billing" aria-selected="false">Billing</button>
         <button class="subtab" data-tab="set-costs" aria-selected="false">Costs &amp; tax</button>
         <button class="subtab" data-tab="set-bookpage" aria-selected="false">Booking page</button>
+        <button class="subtab" data-tab="set-comms" aria-selected="false">Customer texts</button>
         <button class="subtab" data-tab="set-integrations" aria-selected="false">Integrations</button>
-        <button class="subtab" data-tab="set-autopilot" aria-selected="false">Autopilot</button>
+        <button class="subtab sms-only" data-tab="set-autopilot" aria-selected="false">Autopilot</button>
         <button class="subtab" data-tab="set-support" aria-selected="false">Help &amp; support</button>
       </div>
 
+      <div class="subpage" id="tab-set-comms">
+        <div class="card sms-off-only">
+          <div class="card-t" style="margin-bottom:8px">Text messages to customers</div>
+          <div class="sms-lock" style="margin:0 0 12px"><strong>Not available yet. No texts are being sent.</strong>Dozfi will let you know when texting is ready. Until then, nothing in Dozfi texts your customers, including when you book, move or cancel an appointment.</div>
+          <div class="kv"><span>Appointment reminders</span><span class="tag none">Off until texting is ready</span></div>
+          <div class="kv"><span>Notice when you move an appointment</span><span class="tag none">Off until texting is ready</span></div>
+          <div class="kv"><span>Notice when you cancel an appointment</span><span class="tag none">Off until texting is ready</span></div>
+          <div class="card-d" style="margin-top:10px">You can prepare the reminder and reply wording below now. It's a preview only.</div>
+        </div>
+        <div class="card sms-only">
+          <div class="card-t" style="margin-bottom:4px">What gets texted, and when</div>
+          <div class="card-d" style="margin-bottom:10px">Texts only go to customers who agreed to them. Every text is saved in that customer's record and on the appointment it's about.</div>
+          <div class="kv"><span>Before an appointment</span><span>A reminder, at the timing below</span></div>
+          <div class="kv"><span>You move an appointment</span><span>You choose each time ("Text the customer about the new time")</span></div>
+          <div class="kv"><span>You cancel an appointment</span><span>You choose each time, in the cancel window</span></div>
+          <div class="kv"><span>Customer replies YES or NO</span><span>Confirms, or follows your rule below</span></div>
+          <div class="kv"><span>Customer replies STOP</span><span>No more texts. They can still be booked.</span></div>
+          <div class="card-d" style="margin-top:10px">A text that was already sent can't be changed. If it had a mistake, send a correction from the customer's Messages tab; both stay in their history.</div>
+        </div>
+        <div id="commsMoved"></div>
+      </div>
       <div class="subpage on" id="tab-set-business">
         <div class="card">
           <div class="two">
@@ -1098,7 +1170,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
 
       <div class="subpage" id="tab-set-costs">
         <div class="card">
-          <div class="card-h"><div><div class="card-t">Costs &amp; tax</div><div class="card-d">Used only in Results → What a service leaves you. Optional.</div><div class="card-d" style="margin-top:6px"><strong>This monthly estimate is not added to Financials.</strong> To include rent and other costs in your profit, record them in Financials → Add Expense (you can make them repeat every month).</div></div></div>
+          <div class="card-h"><div><div class="card-t">Costs &amp; tax</div><div class="card-d">Used only in Insights → Service margins. Optional.</div><div class="card-d" style="margin-top:6px"><strong>This monthly estimate is not added to Money.</strong> To include rent and other costs in your profit, record them in Money → Add Expense (you can make them repeat every month).</div></div></div>
           <div class="two">
             <div class="f"><label for="stExpenses">Monthly expenses</label><input id="stExpenses" type="number" min="0" placeholder="$2,400"/><div class="hint">Rent, software, insurance and other costs you pay every month.</div></div>
             <div class="f"><label for="stTaxMode">Sales tax</label><select id="stTaxMode"><option value="exclusive">Tax is added on top of my prices</option><option value="inclusive">My prices already include tax</option></select></div>
@@ -1120,7 +1192,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
             <div class="f"><label for="bpMax">How far ahead customers can book</label><select id="bpMax"><option value="14">2 weeks</option><option value="30">1 month</option><option value="60">2 months</option><option value="90">3 months</option><option value="180">6 months</option></select></div>
           </div>
           <div class="f"><label>Services customers can book</label><div id="bpServices" class="checklist"></div><div class="hint">Only services with a length can be booked online. None checked = all of them.</div></div>
-          <p class="card-d" style="margin:0 0 14px">Customers see your hours, closed dates and breaks from <button class="link-btn" onclick="goToPage('schedule','schedule','sched-hours')">Schedule → Availability</button>. Two people can never book the same time.</p>
+          <p class="card-d" style="margin:0 0 14px">Customers see your hours, closed dates and breaks from <button class="link-btn" onclick="goToPage('schedule','schedule','sched-hours')">Calendar → Availability</button>. Two people can never book the same time.</p>
           <button class="btn" id="bpSaveBtn">Save booking page</button>
           <div class="notice" id="bpMsg"></div>
         </div>
@@ -1191,8 +1263,9 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
     <div class="sheet-h">Need a hand?</div>
     <p class="sheet-p">Email <a href="mailto:team@dozfi.com">team@dozfi.com</a> and a real person replies, usually within 2 business days.</p>
     <div style="font-size:.84rem;color:var(--body);line-height:1.7;margin-bottom:18px">
-      <div><strong>When do reminders go out?</strong> Dozfi checks every 10 minutes and texts each appointment once its reminder time arrives (24 hours before, unless you change it).</div>
-      <div style="margin-top:9px"><strong>Nothing has sent yet.</strong> Check that Automatic reminders is on (Messages → Reminders) and the customer has an upcoming appointment.</div>
+      <div class="sms-off-only" style="margin-bottom:9px"><strong>Are texts sent to my customers?</strong> Not yet. Text messages aren't available in Dozfi yet, so no texts go out: not reminders, not changes, not cancellations. Everything else works.</div>
+      <div class="sms-only"><strong>When do reminders go out?</strong> Dozfi checks every 10 minutes and texts each appointment once its reminder time arrives (24 hours before, unless you change it).</div>
+      <div class="sms-only" style="margin-top:9px"><strong>Nothing has sent yet.</strong> Check that Automatic reminders is on (Settings → Customer texts) and the customer has an upcoming appointment.</div>
       <div style="margin-top:9px"><strong>Can I cancel myself?</strong> Yes: Settings → Billing → Cancel subscription.</div>
     </div>
     <button class="btn btn-full btn-ghost" onclick="closeSheet('helpSheet')">Close</button>
@@ -1207,29 +1280,25 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
     <button class="link-btn quiet" onclick="closeProfile()">Close</button>
   </div>
   <div class="subtab-row" data-group="profile" style="margin-top:14px">
-    <button class="subtab" data-tab="pf-overview" aria-selected="true">Overview</button>
-    <button class="subtab" data-tab="pf-appts" aria-selected="false">Appointments</button>
+    <button class="subtab" data-tab="pf-appts" aria-selected="true">Appointments</button>
     <button class="subtab" data-tab="pf-msgs" aria-selected="false">Messages</button>
-    <button class="subtab" data-tab="pf-money" aria-selected="false">Financial</button>
-    <button class="subtab" data-tab="pf-prefs" aria-selected="false">Preferences</button>
-    <button class="subtab" data-tab="pf-notes" aria-selected="false">Notes</button>
+    <button class="subtab" data-tab="pf-money" aria-selected="false">Payments</button>
+    <button class="subtab" data-tab="pf-prefs" aria-selected="false">Notes &amp; preferences</button>
   </div>
-  <div class="subpage on" id="tab-pf-overview">
-    <div class="sec-h" style="margin-top:0">Upcoming appointment</div>
-    <div id="pfAppt"></div>
-    <div class="sec-h">Contact</div>
-    <div id="pfContact"></div>
-    <div class="sec-h">Summary</div>
+  <div class="subpage on" id="tab-pf-appts">
+    <div class="act-row" style="margin:0 0 12px"><button class="btn btn-sm" id="pfBookBtn">+ Book appointment</button></div>
     <div id="pfStats"></div>
-    <div style="margin-top:22px;text-align:right"><button class="link-btn quiet" id="pfRemoveBtn">Remove customer</button></div>
+    <div id="pfAppt" style="display:none"></div>
+    <div id="pfHistory"></div>
   </div>
-  <div class="subpage" id="tab-pf-appts"><div id="pfHistory"></div></div>
   <div class="subpage" id="tab-pf-msgs">
+    <div class="sms-lock sms-off-only" style="margin:0 0 10px"><strong>No texts are being sent.</strong>Texting isn't available in Dozfi yet. Any texts with this customer will appear here, and only theirs.</div>
+    <div id="pfOlderWrap" style="text-align:center;margin-bottom:8px"></div>
     <div class="convo" id="pfConvo"></div>
     <div id="pfReplyWrap" style="margin-top:12px">
       <textarea class="reply" id="pfReply" placeholder="Type a message to this customer…"></textarea>
       <div class="act-row" style="margin-top:8px">
-        <button class="btn btn-sm" id="pfSendBtn">Send message</button>
+        <button class="btn btn-sm sms-send" id="pfSendBtn">Send message</button>
         <button class="btn btn-ghost btn-sm" id="pfChangeBtn">Change appointment</button>
         <button class="btn btn-danger btn-sm" id="pfCancelBtn">Cancel appointment</button>
       </div>
@@ -1246,10 +1315,11 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
       <div class="f"><label for="pfEditEmail">Email</label><input id="pfEditEmail" type="email"/></div>
     </div>
     <button class="btn" id="pfPrefsSave">Save</button>
-  </div>
-  <div class="subpage" id="tab-pf-notes">
-    <div class="f"><label for="pfNotes">Internal notes</label><textarea id="pfNotes" style="min-height:140px" placeholder="Only you see these."></textarea></div>
+    <div class="sec-h">Notes</div>
+    <div class="f"><label for="pfNotes">Internal notes</label><textarea id="pfNotes" style="min-height:120px" placeholder="Only you see these."></textarea></div>
     <button class="btn" id="pfNotesSave">Save notes</button>
+    <div id="pfContact" style="margin-top:18px"></div>
+    <div style="margin-top:18px;text-align:right"><button class="link-btn quiet" id="pfRemoveBtn">Remove customer</button></div>
   </div>
   <div class="notice" id="pfMsg"></div>
 </aside>
@@ -1277,7 +1347,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
       <div class="f" id="apServiceWrap"><label for="apService">Service, optional</label><input id="apService" placeholder="Haircut"/></div>
       <div class="f"><label for="apValue">Price, optional</label><input id="apValue" type="number" min="0" placeholder="$60"/><div class="hint" id="apPriceHint"></div></div>
       <div class="f"><label for="apDuration">Duration, optional</label><input id="apDuration" type="number" min="5" max="720" placeholder="Minutes"/></div>
-      <div class="f"><label for="apTiming">Reminder timing</label>
+      <div class="f sms-only"><label for="apTiming">Reminder timing</label>
         <select id="apTiming">
           <option value="default">Use default</option>
           <option value="2">2 hours before</option>
@@ -1287,6 +1357,8 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
         </select>
       </div>
     </div>
+    <div class="f sms-only" id="apNotifyWrap" style="display:none"><label class="inline-check"><input type="checkbox" id="apNotify" checked/> Text the customer about the new time (only if they agreed to texts)</label></div>
+    <div class="card-d sms-off-only" id="apNoText" style="margin:0 0 10px">No text is sent to the customer when you book or change an appointment. Texting isn't available in Dozfi yet.</div>
     <div class="f" id="apCustomWrap" style="display:none"><label for="apCustomHours">Send reminder this many hours before</label><input id="apCustomHours" type="number" min="1" max="336" placeholder="6"/></div>
     <div id="apRepeatWrap">
       <div class="two">
@@ -1320,6 +1392,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
   <div class="sheet-box">
     <div class="sheet-h" id="scTitle">Cancel a repeating appointment</div>
     <p class="sheet-p" id="scBody">This appointment is part of a series.</p>
+    <label class="inline-check sms-only" id="scNotifyWrap" style="margin:-4px 0 16px"><input type="checkbox" id="scNotify" checked/> Text the customer that it's cancelled (only if they agreed to texts)</label>
     <div class="act-row">
       <button class="btn" id="scOne">Only this one</button>
       <button class="btn btn-ghost" id="scAll">This and later ones</button>
@@ -1433,7 +1506,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
       <div class="f"><label for="esIssued">Date issued</label><input id="esIssued" type="date"/></div>
       <div class="f"><label for="esExpires">Expires</label><input id="esExpires" type="date"/></div>
     </div>
-    <div class="f"><label class="inline-check"><input type="checkbox" id="esFollow" checked/> Follow up automatically while it's waiting</label><div class="hint">Only if Estimate follow-ups is on in Automations.</div></div>
+    <div class="f"><label class="inline-check"><input type="checkbox" id="esFollow" checked/> Follow up automatically while it's waiting</label><div class="hint">Only if Estimate follow-ups is on in Settings → Customer texts.</div></div>
     <div class="act-row"><button class="btn" id="esSave">Save</button><button class="btn btn-ghost" onclick="closeSheet('estSheet')">Cancel</button></div>
     <div class="notice" id="esMsg"></div>
   </div>
@@ -1509,6 +1582,7 @@ body.sms-off .sms-send{opacity:.45;pointer-events:none}
   <div class="sheet-box">
     <div class="sheet-h" id="cfTitle">Are you sure?</div>
     <p class="sheet-p" id="cfBody" style="white-space:pre-line"></p>
+    <label class="inline-check" id="cfCheckWrap" style="display:none;margin:-4px 0 16px"><input type="checkbox" id="cfCheck" checked/> <span id="cfCheckLbl"></span></label>
     <div class="act-row">
       <button class="btn" style="background:var(--red)" id="cfGo">Yes</button>
       <button class="btn btn-ghost" onclick="closeSheet('confirmSheet')" id="cfNo">Keep it</button>
@@ -1655,7 +1729,9 @@ const STATUS = {
   scheduled: ['Scheduled', 'wait'], confirmed: ['Confirmed', 'ok'], cancelled: ['Cancelled', 'no'],
   completed: ['Completed', 'none'], needs_review: ['Needs review', 'rev'], no_show: ['No-show', 'no']
 };
+const needsOutcome = a => OPEN.includes(a.status) && apptEnd(a) <= new Date();
 function apptStatus(a) {
+  if (needsOutcome(a)) return ['Needs outcome', 'need'];
   if (a.status === 'scheduled' && a.reminder_sent_at && !a.confirmed_at) return ['Awaiting confirmation', 'await'];
   return STATUS[a.status] || ['Scheduled', 'wait'];
 }
@@ -1874,11 +1950,13 @@ function onPageShow(page, quiet) {
   if (page === 'automations') loadCampaigns();
   if (page === 'services' && currentTab('services') === 'svc-profit') loadProfit();
   if (page === 'opportunities' && currentTab('opps') === 'opp-autopilot') loadAutopilot();
+  if (page === 'insights' && currentTab('ins') === 'ins-margins') loadProfit();
   if (page === 'settings') {
     // A background refresh never resets a form the owner may be editing.
     const t = currentTab('settings');
     if (t === 'set-integrations') loadIntegrationsPage();
     if (t === 'set-billing') loadBilling();
+    if (t === 'set-comms' && !smsOff()) loadCampaigns();
     if (!quiet && t === 'set-bookpage') renderBookingSettings();
     if (!quiet && t === 'set-autopilot') renderAutopilotSettings();
   }
@@ -1892,15 +1970,26 @@ function switchSubtab(group, tab) {
   row.querySelectorAll('.subtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   row.parentElement.querySelectorAll(':scope > .subpage').forEach(p => p.classList.toggle('on', p.id === 'tab-' + tab));
   if (tab === 'cust-import') loadIntegrations();
-  const hooks = { 'svc-profit': loadProfit, 'opp-autopilot': loadAutopilot, 'set-integrations': loadIntegrationsPage, 'set-bookpage': renderBookingSettings,
-    'set-autopilot': renderAutopilotSettings, 'set-billing': loadBilling, 'sched-slots': renderSlots, 'fin-expenses': loadRecurring, 'fin-estimates': loadEstimates };
+  const hooks = { 'svc-profit': loadProfit, 'ins-margins': loadProfit, 'opp-autopilot': loadAutopilot, 'set-integrations': loadIntegrationsPage, 'set-bookpage': renderBookingSettings,
+    'set-autopilot': renderAutopilotSettings, 'set-comms': () => { if (!smsOff()) loadCampaigns(); }, 'set-billing': loadBilling, 'sched-slots': renderSlots, 'fin-expenses': loadRecurring, 'fin-estimates': loadEstimates };
   if (hooks[tab] && biz) hooks[tab]();
 }
 function closePanelIfOpen() { if ($('apptPanel').classList.contains('on')) closePanel(); }
 document.querySelectorAll('.subtab-row').forEach(row => row.querySelectorAll('.subtab').forEach(btn => {
   btn.onclick = () => switchSubtab(row.dataset.group, btn.dataset.tab);
 }));
+function routeAlias(page, group, tab) {
+  if (page === 'opportunities' && tab === 'opp-autopilot') return ['settings', 'settings', 'set-autopilot'];
+  if (page === 'opportunities') return ['insights', 'ins', tab === 'opp-tests' ? 'ins-tests' : 'ins-opps'];
+  if (page === 'automations') return ['settings', 'settings', 'set-comms'];
+  if (page === 'results') return ['insights', 'ins', 'ins-report'];
+  if (page === 'services' && tab === 'svc-profit') return ['insights', 'ins', 'ins-margins'];
+  if (page === 'messages' && (tab === 'msg-auto' || tab === 'msg-templates')) return ['settings', 'settings', 'set-comms'];
+  if ((page === 'messages' || page === 'automations') && smsOff()) return ['settings', 'settings', 'set-comms'];
+  return [page, group, tab];
+}
 function goToPage(page, group, tab) {
+  [page, group, tab] = routeAlias(page, group, tab);
   document.querySelector(`.nav-i[data-page="${page}"]`).click();
   if (group && tab) switchSubtab(group, tab);
   window.scrollTo(0, 0);
@@ -1923,10 +2012,26 @@ function applySmsLock() {
     if (!off && b) b.remove();
   });
   document.querySelectorAll('.sms-send').forEach(el => { el.disabled = off; el.title = off ? "Texting isn't available yet" : ''; });
+  if ($('pfReply')) { $('pfReply').disabled = off; $('pfReply').placeholder = off ? "Texting isn't available yet, so messages can't be sent from Dozfi." : 'Type a message to this customer…'; }
   if (off && $('composeCard').style.display !== 'none') toggleCompose(false);
   if ($('resultsRemHead')) { $('resultsRemHead').style.display = off ? 'none' : ''; $('resultsBody').style.display = off ? 'none' : ''; }
   if (off) setAutoToggle(false);
 }
+
+/* ---------- Insights and Settings → Customer texts: the existing sections, gathered into one place ---------- */
+(function gatherSections() {
+  const take = (to, nodes) => nodes.forEach(n => n && to.appendChild(n));
+  take($('tab-ins-opps'), ['oppLocked', 'oppCats', 'oppList'].map(id => $(id)));
+  take($('tab-ins-margins'), [...$('tab-svc-profit').children]);
+  take($('tab-ins-report'), [...$('page-results').children].filter(n => !n.classList.contains('head')));
+  take($('tab-ins-tests'), [...$('tab-opp-tests').children]);
+  take($('commsMoved'), [...$('tab-msg-auto').children, ...$('tab-msg-templates').children]);
+  // Automatic texts (follow-ups, open-slot offers, campaigns) also live in Settings → Customer texts.
+  const h = document.createElement('div'); h.className = 'sms-only'; h.innerHTML = '<div class="card-t" style="margin:22px 0 6px">Other automatic texts</div><p class="card-d" style="margin:0 0 12px">Follow-ups and offers. Nothing here sends a promotion without your approval, and every text respects opt-outs and consent.</p>';
+  take($('commsMoved'), [h, ...[...$('page-automations').children].filter(n => !n.classList.contains('head')).map(n => { n.classList.add('sms-only'); return n; })]);
+  // Messages keeps only the inbox (shown once texting is on); its settings now live in Settings → Customer texts.
+  document.querySelectorAll('.subtab-row[data-group="messages"] .subtab:not([data-tab="msg-history"])').forEach(b => b.style.display = 'none');
+})();
 
 /* ---------- Phone-size menu ---------- */
 $('navToggle').onclick = () => {
@@ -1956,9 +2061,9 @@ function showImportNext(mode) {
   const html = {
     services: B('See your services', "goToPage('services')") + B('Next: customers and appointments', "startImport('both')", true),
     customers: B('See your customers', "goToPage('customers','customers','cust-list')") + B('Next: payments and expenses', 'startTxImport()', true),
-    appointments: B('See your schedule', "goToPage('schedule')") + B('See service profitability', "goToPage('services','services','svc-profit')", true) + B('Next: payments and expenses', 'startTxImport()', true),
-    both: B('See your schedule', "goToPage('schedule')") + B('See service profitability', "goToPage('services','services','svc-profit')", true) + B('Next: payments and expenses', 'startTxImport()', true),
-    transactions: B('See Financials', "goToPage('financials')") + B('See service profitability', "goToPage('services','services','svc-profit')", true) + B('See opportunities', "goToPage('opportunities')", true)
+    appointments: B('See your calendar', "goToPage('schedule')") + B('See service margins', "goToPage('insights','ins','ins-margins')", true) + B('Next: payments and expenses', 'startTxImport()', true),
+    both: B('See your calendar', "goToPage('schedule')") + B('See service margins', "goToPage('insights','ins','ins-margins')", true) + B('Next: payments and expenses', 'startTxImport()', true),
+    transactions: B('See Money', "goToPage('financials')") + B('See service margins', "goToPage('insights','ins','ins-margins')", true) + B('See Insights', "goToPage('insights','ins','ins-opps')", true)
   }[mode] || '';
   $('impNext').innerHTML = html;
 }
@@ -1980,9 +2085,9 @@ function openAppt(clientId, apptId, opts) {
   closePanelIfOpen();
   editingAppt = apptId ? S.appts.find(a => a.id === apptId) : null;
   const sel = $('apCustomer');
-  const list = S.clients.filter(c => c.status !== 'opted_out').sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  const list = S.clients.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   sel.innerHTML = `<option value="">Choose a customer…</option>` +
-    list.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(fmtPhone(c.phone))}</option>`).join('') +
+    list.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(fmtPhone(c.phone))}${c.status === 'opted_out' ? ' · no texts' : ''}</option>`).join('') +
     `<option value="__new">+ Add a new customer</option>`;
   sel.value = clientId || (list.length ? '' : '__new');
   ['apNewName', 'apNewPhone', 'apDate', 'apTime', 'apService', 'apValue', 'apDuration', 'apCustomHours', 'apNotes', 'apEvery'].forEach(id => $(id).value = '');
@@ -1990,6 +2095,7 @@ function openAppt(clientId, apptId, opts) {
   $('apCount').value = 8; $('apRepeat').value = 'none';
   $('apTiming').value = 'default';
   $('apTitle').textContent = editingAppt ? (opts.reschedule ? 'Reschedule appointment' : 'Change appointment') : 'Add appointment';
+  $('apNotifyWrap').style.display = editingAppt ? '' : 'none'; $('apNotify').checked = true;
   $('apCustomerWrap').style.display = editingAppt ? 'none' : 'block';
   // Services list (if the business has any).
   const svcs = activeServices();
@@ -2011,6 +2117,7 @@ function openAppt(clientId, apptId, opts) {
     if (h > 0) { if ([2, 24, 48].includes(h)) $('apTiming').value = String(h); else { $('apTiming').value = 'custom'; $('apCustomHours').value = h; } }
   } else if (opts.date) {
     $('apDate').value = ymd(opts.date);
+    if (opts.time) $('apTime').value = opts.time;
   }
   setScope('one');
   $('apPriceHint').textContent = '';
@@ -2058,7 +2165,7 @@ $('apServiceSel').addEventListener('change', () => {
 
 function reminderSentence(rem, verb) {
   if (smsOff()) return `${verb}.`;
-  if (!rem || !rem.on) return `${verb}. Reminders are off, so no text will go out. Turn them on in Messages → Reminders.`;
+  if (!rem || !rem.on) return `${verb}. Reminders are off, so no text will go out. Turn them on in Settings → Customer texts.`;
   if (rem.soon) return `${verb}. The reminder will go out within the next 10 minutes.`;
   return `${verb}. Reminder scheduled for ${fmtDay(rem.at)} at ${fmtTime(rem.at)}.`;
 }
@@ -2085,6 +2192,7 @@ function apptBody() {
     durationMinutes: $('apDuration').value === '' ? null : $('apDuration').value,
     reminderHours: hours, notes: $('apNotes').value.trim()
   };
+  if (editingAppt && !smsOff()) body.notify = $('apNotify').checked;
   if (!editingAppt && $('apRepeat').value !== 'none') {
     const count = parseInt($('apCount').value, 10);
     if (!(count >= 2 && count <= 52)) throw new Error('Choose between 2 and 52 appointments.');
@@ -2130,7 +2238,8 @@ async function saveAppt(override) {
     const d = await busy($('apSaveBtn'), () => apptRequest(body));
     const n = d.appointments ? d.appointments.length : 1;
     const verb = editingAppt ? (n > 1 ? `${n} appointments changed` : 'Appointment changed') : (n > 1 ? `${n} repeating appointments added` : 'Appointment added');
-    const msg = reminderSentence(d.reminder, verb);
+    const moved = editingAppt && new Date(d.appointment.starts_at).getTime() !== new Date(editingAppt.starts_at).getTime();
+    const msg = d.notice ? `${verb}. ${d.notice.sent ? 'The customer was texted the new time.' : d.notice.reason}` : smsOff() ? `${verb}. No text was sent to the customer${moved ? ' about the new time' : ''} (texting isn't available yet).` : reminderSentence(d.reminder, verb);
     setTimeout(() => { closeSheet('apptSheet'); toast(msg); }, 700);
     if (d.client && !clientById(d.client.id)) S.clients.push(d.client);
     (d.appointments || [d.appointment]).forEach(ap => {
@@ -2153,7 +2262,7 @@ function apptRequest(body) {
 $('apSaveBtn').onclick = () => saveAppt(false);
 
 /* ---------- SCHEDULE (calendar) ---------- */
-let calView = 'day', calDate = startOfDay(0);
+let calView = window.innerWidth < 700 ? 'day' : 'week', calDate = startOfDay(0);
 document.querySelectorAll('#calSwitch button').forEach(b => b.onclick = () => setCalView(b.dataset.view));
 document.querySelectorAll('#listFilters .seg').forEach(b => b.onclick = () => { S.listFilter = b.dataset.f; renderCalendar(); });
 // Open the list already filtered (used by the Home cards).
@@ -2162,7 +2271,6 @@ function setCalView(v, date) {
   calView = v; if (date) calDate = new Date(date);
   if (!$('tab-sched-cal').classList.contains('on')) switchSubtab('schedule', 'sched-cal');
   document.querySelectorAll('#calSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === v)));
-  $('calSwitch').querySelector('[data-view="day"]').textContent = v === 'day' && dayKey(calDate) !== dayKey(new Date()) ? 'Day' : 'Today';
   renderCalendar();
 }
 $('calPrev').onclick = () => moveCal(-1);
@@ -2192,11 +2300,61 @@ function hoursLine(date) {
   if (h.closed) return h.closure ? 'Closed (closed date)' : 'Closed';
   return `Open ${fmtMins(h.open)} – ${fmtMins(h.close)}${h.breaks.length ? ` · break ${fmtMins(h.breaks[0].start)} – ${fmtMins(h.breaks[0].end)}` : ''}`;
 }
+// Day/Week time grid: each appointment sits at its real time and is as tall as it is long.
+function minsOf(dt) { const x = new Date(dt); return x.getHours() * 60 + x.getMinutes(); }
+function timeGrid(days) {
+  let lo = 24 * 60, hi = 0;
+  days.forEach(d => {
+    const h = hoursOn(d); if (h && !h.closed) { lo = Math.min(lo, h.open); hi = Math.max(hi, h.close); }
+    apptsOn(d).forEach(a => { const m = minsOf(a.starts_at); lo = Math.min(lo, m); hi = Math.max(hi, Math.min(24 * 60, m + apptMins(a))); });
+  });
+  if (lo >= hi) { lo = 9 * 60; hi = 18 * 60; }
+  lo = Math.max(0, Math.floor(lo / 60) * 60 - 60); hi = Math.min(24 * 60, Math.ceil(hi / 60) * 60 + 60);
+  const H = hi - lo, todayK = dayKey(new Date()), now = new Date();
+  const colMin = days.length === 1 ? 'minmax(260px,1fr)' : 'minmax(118px,1fr)';
+  let html = `<div class="tg"><div class="tg-in" style="grid-template-columns:58px repeat(${days.length},${colMin})"><div class="tg-corner"></div>`;
+  days.forEach(d => {
+    const n = apptsOn(d).filter(a => a.status !== 'cancelled').length, h = hoursOn(d);
+    html += `<div class="tg-h ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))" title="Open this day">${esc(d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }))}<span>${h && h.closed ? 'Closed' : plural(n, 'appointment')}</span></div>`;
+  });
+  html += `<div class="tg-times" style="height:${H}px">`;
+  for (let m = lo; m < hi; m += 60) html += `<div class="tg-t${m === lo ? ' first' : ''}" style="top:${m - lo}px">${esc(fmtMins(m))}</div>`;
+  html += '</div>';
+  days.forEach(d => {
+    const h = hoursOn(d); let off = '';
+    const band = (a, b) => { a = Math.max(a, lo); b = Math.min(b, hi); if (b > a) off += `<div class="tg-off" style="top:${a - lo}px;height:${b - a}px"></div>`; };
+    if (h) { if (h.closed) band(lo, hi); else { band(lo, h.open); band(h.close, hi); h.breaks.forEach(b => band(b.start, b.end)); } }
+    // Side by side when appointments overlap.
+    const list = apptsOn(d).map(a => ({ a, s: minsOf(a.starts_at), e: Math.min(24 * 60, minsOf(a.starts_at) + apptMins(a)) })).sort((x, y) => x.s - y.s || y.e - x.e);
+    let cluster = [], clusterEnd = -1; const placed = [];
+    const flush = () => { const lanes = []; cluster.forEach(it => { let i = lanes.findIndex(end => end <= it.s); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = it.e; it.lane = i; }); cluster.forEach(it => { it.lanes = lanes.length; placed.push(it); }); cluster = []; };
+    list.forEach(it => { if (it.s >= clusterEnd && cluster.length) flush(); cluster.push(it); clusterEnd = Math.max(clusterEnd, it.e); });
+    if (cluster.length) flush();
+    const blocks = placed.map(({ a, s, e, lane, lanes }) => {
+      const c = clientById(a.client_id), [label, cls] = apptStatus(a);
+      const kind = a.status === 'cancelled' ? 'no cx' : cls === 'need' ? 'need' : cls === 'ok' ? 'ok' : (a.status === 'completed' ? 'none' : a.status === 'no_show' ? 'no' : '');
+      const top = s - lo, ht = Math.max(22, e - s - 2), w = 100 / lanes;
+      const short = ht < 40;
+      return `<button class="tg-ap ${kind}${short ? ' short' : ''}" style="top:${top}px;height:${ht}px;left:calc(${lane * w}% + 3px);width:calc(${w}% - 6px)" onclick="event.stopPropagation();openPanel('${a.id}')" title="${esc(`${fmtTime(a.starts_at)} ${c ? c.name : 'Customer'}${a.service ? ' · ' + a.service : ''} · ${label}`)}">
+        <b>${esc(c ? c.name : 'Customer')}</b>${short ? ` <i>${esc(fmtTime(a.starts_at).replace(':00', '').replace(/\s?AM/i, 'am').replace(/\s?PM/i, 'pm'))}${a.service ? ' · ' + esc(a.service) : ''}</i>` : `<i>${esc(fmtTime(a.starts_at))}${a.service ? ' · ' + esc(a.service) : ''}</i>`}${ht >= 48 ? `<i>${esc(label)}</i>` : ''}</button>`;
+    }).join('');
+    const nowLine = dayKey(d) === todayK && minsOf(now) >= lo && minsOf(now) <= hi ? `<div class="tg-now" style="top:${minsOf(now) - lo}px"></div>` : '';
+    html += `<div class="tg-col" style="height:${H}px" data-day="${d.getTime()}" data-lo="${lo}" onclick="gridBook(event, this)">${off}${blocks}${nowLine}</div>`;
+  });
+  return html + '</div></div>';
+}
+function gridBook(ev, col) {
+  const r = col.getBoundingClientRect();
+  const m = Number(col.dataset.lo) + Math.floor((ev.clientY - r.top) / 15) * 15;
+  const t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  openAppt(null, null, { date: new Date(Number(col.dataset.day)), time: t });
+}
 function renderCalendar() {
   if (!S.loaded) return;
   const box = $('calBox');
   if (S.failed.has('appts')) { box.innerHTML = `<div class="card"><div class="empty"><div class="empty-h">We couldn't load your schedule.</div><div class="empty-p">Please refresh the page.</div><button class="btn btn-ghost btn-sm" onclick="refreshAll()">Try again</button></div></div>`; return; }
   const todayK = dayKey(new Date());
+  document.querySelectorAll('#calSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === calView)));
   $('listFilters').style.display = calView === 'list' ? '' : 'none';
   document.querySelector('#page-schedule .cal-nav').style.visibility = calView === 'list' ? 'hidden' : '';
   if (calView === 'list') {
@@ -2205,9 +2363,10 @@ function renderCalendar() {
     document.querySelectorAll('#listFilters .seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
     const pick = {
       upcoming: a => OPEN.includes(a.status) && new Date(a.starts_at) > now,
-      awaiting: a => OPEN.includes(a.status) && a.status !== 'confirmed' && new Date(a.starts_at) > now,
+      awaiting: a => OPEN.includes(a.status) && a.status !== 'confirmed' && new Date(a.starts_at) > now && !smsOff(),
       confirmed: a => a.status === 'confirmed' && new Date(a.starts_at) > now,
       cancelled: a => a.status === 'cancelled',
+      outcome: a => needsOutcome(a),
       past: a => new Date(a.starts_at) <= now
     }[f];
     const list = S.appts.filter(pick).sort((a, b) => (f === 'past' || f === 'cancelled' ? -1 : 1) * (new Date(a.starts_at) - new Date(b.starts_at))).slice(0, 300);
@@ -2217,36 +2376,22 @@ function renderCalendar() {
       : `<div class="empty"><div class="empty-h">Nothing here.</div><div class="empty-p">No ${f === 'awaiting' ? 'appointments are waiting for a reply' : f + ' appointments'} right now.</div></div>`}</div>`;
     return;
   }
-  if (calView === 'day') {
-    $('calLabel').textContent = calDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-    const list = apptsOn(calDate);
-    const hl = hoursLine(calDate);
-    const live = list.filter(a => a.status !== 'cancelled');
-    const summary = `${plural(live.length, 'appointment')}${live.length ? ' · ' + money(live.reduce((t, a) => t + apptValue(a), 0)) + ' booked' : ''}${hl ? ' · ' + hl : ''}`;
-    box.innerHTML = `<div class="card"><div class="card-d" style="margin:0 0 6px">${esc(summary)}</div>${list.length ? list.map(a => {
-      const c = clientById(a.client_id);
-      return `<div class="day-line ${a.status === 'cancelled' ? 'cx' : ''}" onclick="openPanel('${a.id}')">
-        <div class="tm">${esc(fmtTime(a.starts_at))}<span>to ${esc(fmtTime(apptEnd(a)))}</span></div>
-        <div style="flex:1;min-width:0"><button class="cust-name">${esc(c ? c.name : 'Customer')}</button>
-          <div class="muted small">${[a.service ? esc(a.service) : '', apptMins(a) + ' min', a.value != null ? money(a.value) : ''].filter(Boolean).join(' · ')}${a.series_id ? ' · repeats' : ''}</div></div>
-        <div>${apptTag(a)}</div></div>`;
-    }).join('') : `<div class="empty"><div class="empty-h">Nothing booked${dayKey(calDate) === todayK ? ' today' : ' this day'}.</div><button class="btn btn-sm" onclick="openAppt(null,null,{date:calDate})">Add appointment</button></div>`}</div>`;
-    return;
-  }
-  if (calView === 'week') {
-    const ws = weekStart(calDate);
-    const we = new Date(ws); we.setDate(we.getDate() + 6);
-    $('calLabel').textContent = `${fmtDay(ws)} – ${fmtDay(we)}`;
-    let html = '<div class="wk">';
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(ws); d.setDate(d.getDate() + i);
-      const list = apptsOn(d), h = hoursOn(d);
-      const live = list.filter(a => a.status !== 'cancelled').length;
-      html += `<div class="wk-day ${dayKey(d) === todayK ? 'today' : ''} ${h && h.closed ? 'closed' : ''}">
-        <div class="wk-h" onclick="setCalView('day', new Date(${d.getTime()}))"><span><b>${esc(d.toLocaleDateString([], { weekday: 'short' }))}</b> ${d.getDate()}</span><span>${live || ''}</span></div>
-        ${list.map(chip).join('') || `<div class="muted small">${h && h.closed ? 'Closed' : ''}</div>`}</div>`;
+  if (calView === 'day' || calView === 'week') {
+    let days;
+    if (calView === 'day') {
+      days = [new Date(calDate)];
+      $('calLabel').textContent = calDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    } else {
+      const ws = weekStart(calDate), we = new Date(ws); we.setDate(we.getDate() + 6);
+      days = Array.from({ length: 7 }, (_, i) => { const x = new Date(ws); x.setDate(x.getDate() + i); return x; });
+      $('calLabel').textContent = `${fmtDay(ws)} – ${fmtDay(we)}`;
     }
-    box.innerHTML = html + '</div>';
+    const live = days.flatMap(apptsOn).filter(a => a.status !== 'cancelled');
+    const hl = calView === 'day' ? hoursLine(calDate) : '';
+    const summary = `${plural(live.length, 'appointment')}${live.length ? ' · ' + money(live.reduce((t, a) => t + apptValue(a), 0)) + ' booked' : ''}${hl ? ' · ' + hl : ''}`;
+    box.innerHTML = `<div class="card-d" style="margin:0 0 8px">${esc(summary)}</div>${timeGrid(days)}<div class="tg-hint">Click an empty time to book it. Click an appointment to see or change it. Striped times are outside your business hours${hoursSet() ? '' : ' (set them under Calendar → Availability)'}.</div>`;
+    const sc = box.querySelector('.tg'); const first = box.querySelector('.tg-ap');
+    if (sc) sc.scrollTop = first ? Math.max(0, parseFloat(first.style.top) - 40) : 0;
     return;
   }
   // month
@@ -2318,11 +2463,12 @@ function renderPanel() {
     acts = `${a.status !== 'completed' ? `<button class="btn" onclick="showDone('${a.id}')">Mark Complete</button>` : `<button class="btn btn-ghost" onclick="recordPaymentFor('${a.id}')">Record payment</button>`}
       ${a.status !== 'no_show' ? `<button class="btn btn-ghost" onclick="panelAction('${a.id}','no_show',this)">Mark no-show</button>` : ''}`;
   } else if (a.status === 'cancelled') {
-    acts = c && c.status !== 'opted_out' ? `<button class="btn btn-ghost" onclick="openAppt('${a.client_id}')">Book again</button>` : '';
+    acts = c ? `<button class="btn btn-ghost" onclick="openAppt('${a.client_id}')">Book again</button>` : '';
   }
+  const outcomeAsk = needsOutcome(a) ? `<div class="sms-lock" style="background:#FFF7EA;margin:4px 0 12px"><strong>Did this appointment happen?</strong>Its time has passed. Dozfi doesn't assume it happened: mark it Completed or No-show so your reports stay accurate.</div>` : '';
   if (c) acts += `<button class="btn btn-ghost" onclick="closePanel();openProfile('${c.id}')">Open ${esc(firstName(c.name))}'s profile</button>`;
   $('apPanelTitle').textContent = a.service || 'Appointment';
-  $('apPanelBody').innerHTML = `<div style="margin:6px 0 14px">${apptTag(a)}${a.series_id ? ' <span class="tag none">Repeats</span>' : ''}${a.experiment_id ? ' <span class="tag rev">Price test</span>' : ''}</div>
+  $('apPanelBody').innerHTML = `${outcomeAsk}<div style="margin:6px 0 14px">${apptTag(a)}${a.series_id ? ' <span class="tag none">Repeats</span>' : ''}${a.experiment_id ? ' <span class="tag rev">Price test</span>' : ''}</div>
     ${kv('Customer', c ? `<button class="link-btn" onclick="closePanel();openProfile('${c.id}')">${esc(c.name)}</button>` : 'Customer')}
     ${c ? kv('Contact', esc(fmtPhone(c.phone)) + (c.email ? '<br>' + esc(c.email) : '')) : ''}
     ${kv('Service', esc(a.service || '—'))}
@@ -2333,16 +2479,29 @@ function renderPanel() {
     ${kv('Price', a.value != null ? money(a.value) : '—')}
     ${a.notes ? kv('Notes', esc(a.notes)) : ''}
     ${kv('Status', apptStatus(a)[0])}
-    ${kv('Reminder', reminderWord(a))}
-    ${reminderLine(a)}
+    ${smsOff() ? kv('Texts to customer', 'None: texting isn\'t available yet') : kv('Reminder', reminderWord(a)) + reminderLine(a)}
     ${a.reminder_status === 'failed' && open && !started ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="retryReminder('${a.id}', this)">Send reminder again</button>` : ''}
     <div class="panel-acts">${acts}</div><div class="notice" id="panelMsg"></div>
-    <div class="sec-h">Message history</div><div id="panelMsgs"><div class="loading"><span class="spin"></span></div></div>`;
-  if (c) api('/conversation/' + c.id).then(d => {
+    <div class="sec-h">History of this appointment</div><div id="panelHist"><div class="loading"><span class="spin"></span></div></div>
+    <div class="sec-h">Texts about this appointment</div><div id="panelMsgs"><div class="loading"><span class="spin"></span></div></div>`;
+  api('/appointment-detail/' + a.id).then(d => {
     if (S.panelId !== a.id || !$('panelMsgs')) return;
-    const msgs = (d.messages || []).filter(m => m.appointment_id === a.id || Math.abs(new Date(m.created_at) - new Date(a.starts_at)) < 14 * 86400000).slice(-12);
-    $('panelMsgs').innerHTML = msgs.length ? `<div class="convo" style="max-height:240px">${msgs.map(m => `<div class="bub ${m.type === 'incoming' ? 'bub-in' : 'bub-out'}">${esc(m.message)}<div class="bub-time">${esc(fmtWhen(m.created_at))}${m.delivery_status ? ' · ' + esc(deliveryWord(m.delivery_status)) : ''}</div></div>`).join('')}</div>` : '<div class="none-line">No texts about this appointment yet.</div>';
-  }).catch(() => { if ($('panelMsgs')) $('panelMsgs').innerHTML = '<div class="none-line">Couldn\'t load messages.</div>'; });
+    const EV = { 'appointment.created': 'Booked', 'appointment.edited': 'Details changed', 'appointment.rescheduled': 'Moved', 'appointment.cancel': 'Cancelled', 'appointment.complete': 'Marked completed',
+      'appointment.no_show': 'Marked no-show', 'appointment.notice_sent': 'Customer texted', 'appointment.notice_failed': 'Text to customer failed', 'appointment.cancelled': 'Cancelled by the customer', 'appointment.confirmed': 'Confirmed by the customer' };
+    const evs = (d.events || []).map(e => {
+      const x = e.details || {};
+      const extra = e.action === 'appointment.rescheduled' && x.from ? ` from ${fmtWhen(x.from)} to ${fmtWhen(x.to)}` : e.action === 'appointment.notice_failed' && x.reason ? `: ${x.reason}` : '';
+      const noText = (e.action === 'appointment.rescheduled' || e.action === 'appointment.cancel') && !(d.events || []).some(n => n.action === 'appointment.notice_sent' && new Date(n.created_at) >= new Date(e.created_at) && new Date(n.created_at) - new Date(e.created_at) < 120000) ? ' · customer not texted' : '';
+      return `<div class="hist-row"><div>${esc((EV[e.action] || e.action.replace('appointment.', '')) + extra + noText)}</div><span class="muted small">${esc(fmtWhen(e.created_at))}</span></div>`;
+    });
+    if (!(d.events || []).some(e => e.action === 'appointment.created')) {
+      const how = a.source === 'import' ? 'Imported from a spreadsheet' : a.source === 'booking_page' ? 'Booked online by the customer' : a.source === 'recovery' ? 'Booked from an open-slot offer' : a.source === 'recurring' ? 'Booked as part of a repeating series' : ['square', 'google', 'acuity'].includes(a.source) ? 'Synced from ' + a.source[0].toUpperCase() + a.source.slice(1) : 'Booked';
+      evs.unshift(`<div class="hist-row"><div>${esc(how)}</div><span class="muted small">${a.created_at ? esc(fmtWhen(a.created_at)) : ''}</span></div>`);
+    }
+    $('panelHist').innerHTML = evs.length ? evs.join('') : '<div class="none-line">No changes recorded.</div>';
+    const msgs = d.messages || [];
+    $('panelMsgs').innerHTML = msgs.length ? `<div class="convo" style="max-height:240px">${msgs.map(m => `<div class="bub ${m.type === 'incoming' ? 'bub-in' : 'bub-out'}">${esc(m.message)}<div class="bub-time">${esc(fmtWhen(m.created_at))}${m.delivery_status ? ' · ' + esc(deliveryWord(m.delivery_status)) : ''}</div></div>`).join('')}</div>` : (smsOff() ? '<div class="none-line">None. Texting isn\'t available yet, so no texts were sent.</div>' : '<div class="none-line">No texts about this appointment yet.</div>');
+  }).catch(() => { if ($('panelMsgs')) { $('panelMsgs').innerHTML = '<div class="none-line">Couldn\'t load this history. Please refresh.</div>'; $('panelHist').innerHTML = ''; } });
 }
 function reminderWord(a) {
   if (!OPEN.includes(a.status)) return a.reminder_sent_at ? 'Sent' : '—';
@@ -2371,7 +2530,7 @@ function showDone(id) {
     try {
       const d = await busy($('dnSave'), () => api('/appointments/' + id, { method: 'PATCH', json: Object.assign({ action: 'complete' }, extra) }, "We couldn't save that. Please try again."));
       (d.appointments || [d.appointment]).forEach(ap => { const i = S.appts.findIndex(x => x.id === ap.id); if (i >= 0) S.appts[i] = ap; });
-      setTimeout(() => { closeSheet('doneSheet'); toast(d.payment ? (d.payment.duplicate ? 'Completed. A payment was already recorded for this appointment.' : `Completed. ${money(d.payment.amount)} recorded in Financials.`) : 'Marked completed.'); renderAll(); refreshAll(); }, 500);
+      setTimeout(() => { closeSheet('doneSheet'); toast(d.payment ? (d.payment.duplicate ? 'Completed. A payment was already recorded for this appointment.' : `Completed. ${money(d.payment.amount)} recorded in Money.`) : 'Marked completed.'); renderAll(); refreshAll(); }, 500);
     } catch (e) { note('dnMsg', e.message); }
   };
   openSheet('doneSheet');
@@ -2394,13 +2553,13 @@ function panelCancel(id) {
   if (!a.series_id) return cancelAppointment(a, c || { name: 'this customer' });
   const later = S.appts.filter(x => x.series_id === a.series_id && OPEN.includes(x.status) && new Date(x.starts_at) >= new Date(a.starts_at)).length;
   $('scTitle').textContent = `Cancel ${firstName(c ? c.name : '')}'s repeating appointment?`.replace('  ', ' ');
-  $('scBody').textContent = `This one is on ${fmtWhen(a.starts_at)}. ${later > 1 ? `There are ${later - 1} more after it in the series.` : ''} They won't get reminders for cancelled appointments.`;
+  $('scBody').textContent = `This one is on ${fmtWhen(a.starts_at)}. ${later > 1 ? `There are ${later - 1} more after it in the series.` : ''} ${smsOff() ? "They will NOT be texted (texting isn't available yet), so let them know yourself." : ""}`;
   clearNote('scMsg');
   const go = async (scope, btn) => {
     try {
-      const d = await busy(btn, () => api('/appointments/' + id, { method: 'PATCH', json: { action: 'cancel', scope } }, "We couldn't cancel that. Please try again."), { doing: 'Cancelling…', done: '✓ Cancelled' });
+      const d = await busy(btn, () => api('/appointments/' + id, { method: 'PATCH', json: { action: 'cancel', scope, notify: !smsOff() && $('scNotify').checked } }, "We couldn't cancel that. Please try again."), { doing: 'Cancelling…', done: '✓ Cancelled' });
       (d.appointments || []).forEach(ap => { const i = S.appts.findIndex(x => x.id === ap.id); if (i >= 0) S.appts[i] = ap; });
-      setTimeout(() => { closeSheet('scopeSheet'); toast(`${plural(d.updated || 1, 'appointment')} cancelled.`); renderAll(); refreshAll(); }, 600);
+      setTimeout(() => { closeSheet('scopeSheet'); toast(`${plural(d.updated || 1, 'appointment')} cancelled. ${d.notice && d.notice.sent ? 'The customer was texted.' : (d.notice ? d.notice.reason : '')}`); renderAll(); refreshAll(); }, 600);
     } catch (e) { note('scMsg', e.message); }
   };
   $('scOne').onclick = () => go('one', $('scOne'));
@@ -2976,8 +3135,9 @@ function closeSheet(id) {
   $(id).classList.remove('on');
 }
 function openHelp() { openSheet('helpSheet'); }
-function askConfirm(title, body, yesLabel, fn) {
+function askConfirm(title, body, yesLabel, fn, checkLabel) {
   $('cfTitle').textContent = title; $('cfBody').textContent = body; $('cfNo').textContent = 'Keep it';
+  $('cfCheckWrap').style.display = checkLabel ? '' : 'none'; $('cfCheckLbl').textContent = checkLabel || ''; $('cfCheck').checked = true;
   $('cfGo').textContent = yesLabel || 'Yes'; $('cfGo').dataset.label = yesLabel || 'Yes';
   $('cfGo').classList.remove('saved'); $('cfGo').disabled = false;
   clearNote('cfMsg');
@@ -3000,6 +3160,10 @@ $('ovRange').onchange = async () => { S.ovRange = $('ovRange').value; try { awai
 function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 const signedMoney = n => (Number(n) < 0 ? '−' : '') + money(Math.abs(Number(n) || 0));
 
+function homeOpps() {
+  const top = S.opps && S.opps.top ? S.opps.top : [];
+  return smsOff() ? top.filter(x => x.category !== 'messaging') : top;
+}
 function renderOnboarding() {
   const o = S.onboarding;
   if (!o || o.dismissed) { $('onbBox').innerHTML = ''; return; }
@@ -3009,12 +3173,13 @@ function renderOnboarding() {
       acts: `<button class="btn btn-sm" onclick="startImport('services')">Upload a spreadsheet</button><button class="btn btn-ghost btn-sm" onclick="goToPage('services')">Add by hand</button>` },
     { n: 2, done: by('customers').status === 'completed' || by('appointments').status === 'completed', t: 'Bring in customers and appointments', d: 'Past and upcoming visits, with their status (completed, cancelled, no-show). Most booking apps can export this.',
       acts: `<button class="btn btn-sm" onclick="startImport('both')">Upload a spreadsheet</button><button class="btn btn-ghost btn-sm" onclick="openAppt()">Add by hand</button>` },
-    { n: 3, done: !!S.moneyRecorded, t: 'Record money in and out', d: 'Payments and expenses, for example a bank export. This is what Financials and profit are based on.',
+    { n: 3, done: !!S.moneyRecorded, t: 'Record money in and out', d: 'Payments and expenses, for example a bank export. This is what Money and profit are based on.',
       acts: `<button class="btn btn-sm" onclick="startTxImport()">Upload a bank file</button><button class="btn btn-ghost btn-sm" onclick="openFin('revenue')">Add by hand</button>` }
   ];
   const done = steps.filter(s => s.done).length;
+  if (done === 3 && $('welcomeBanner')) $('welcomeBanner').innerHTML = '';
   const next = done === 3
-    ? `<div class="act-row" style="margin-top:12px"><span class="tag ok">Set up</span><button class="btn btn-sm" onclick="goToPage('financials')">See your Financials</button><button class="btn btn-ghost btn-sm" onclick="goToPage('services','services','svc-profit')">See service profitability</button><button class="btn btn-ghost btn-sm" onclick="goToPage('opportunities')">See opportunities</button></div>`
+    ? `<div class="act-row" style="margin-top:12px"><span class="tag ok">Set up</span><button class="btn btn-sm" onclick="goToPage('financials')">See Money</button><button class="btn btn-ghost btn-sm" onclick="goToPage('insights','ins','ins-margins')">See service margins</button><button class="btn btn-ghost btn-sm" onclick="goToPage('insights','ins','ins-opps')">See Insights</button></div>`
     : '';
   $('onbBox').innerHTML = `<div class="onb"><div class="card-h" style="margin:0"><div><div class="card-t">${done === 3 ? 'You\'re set up. Here\'s where your results are.' : `Start here · ${done} of 3 done`}</div>
     <div class="card-d">${done === 3 ? 'Upload a new file any time to add more.' : 'Do these three in order. Each one takes a few minutes, and your progress is saved.'}</div></div><button class="link-btn quiet" onclick="dismissOnboarding()">Hide</button></div>
@@ -3041,7 +3206,7 @@ function renderHome() {
     ? `<div class="v" style="font-size:1.05rem;margin-top:10px">Financial setup incomplete</div><div class="n">${esc(c.financial.label)}</div>`
     : `<div class="v ${c.financial.profit < 0 ? 'money-neg' : 'v-purple'}">${signedMoney(c.financial.profit)}</div><div class="n">${esc(c.financial.label)}</div>`;
   const off = smsOff();
-  const topOpp = S.opps && S.opps.top && S.opps.top[0];
+  const topOpp = homeOpps()[0];
   const oppCard = `<button class="ov-card" onclick="${topOpp ? `goToOpp('${esc(topOpp.id)}')` : "goToPage('opportunities')"}"><div class="l">Next opportunity</div>${topOpp ? `<div class="v" style="font-size:1rem;margin-top:10px">${esc(topOpp.title)}</div><div class="n">See why and what to do</div>` : '<div class="v" style="font-size:1rem;margin-top:10px">None yet</div><div class="n">Import past appointments and costs to see ideas</div>'}</button>`;
   if (off) {
     $('ovCards').innerHTML = `
@@ -3055,9 +3220,16 @@ function renderHome() {
     <button class="ov-card" onclick="showList('cancelled')"><div class="l">Cancellations</div><div class="v v-red">${c.cancellations.count}</div><div class="n">${esc(c.cancellations.label)}</div></button>
     <button class="ov-card" onclick="goToPage('financials')"><div class="l">Financial Performance</div>${fin}</button>`;
 
-  // Left column: graph, upcoming, activity
+  // Left column: outcomes to record, graph, upcoming, activity
   const hasMoney = o.series.some(p => p.revenue || p.expenses);
-  let left = `<div class="card"><div class="card-h"><div class="card-t">Business finances</div><button class="link-btn" onclick="goToPage('financials')">Open Financials</button></div>
+  const pending = S.appts.filter(needsOutcome).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
+  let left = pending.length ? `<div class="card" id="outcomeCard" style="border-color:#F0D29A"><div class="card-h"><div><div class="card-t">${plural(pending.length, 'past appointment')} need${pending.length === 1 ? 's' : ''} an outcome</div>
+      <div class="card-d">Dozfi doesn't assume a booking happened. Mark each one so your reports and profit stay accurate.</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="markAllCompleted(this)">Mark all ${pending.length} completed</button></div>
+    ${pending.slice(0, 6).map(a => { const c = clientById(a.client_id); return `<div class="line"><div><button class="cust-name" onclick="openPanel('${a.id}')">${esc(c ? c.name : 'Customer')}</button><span class="muted"> · ${esc(fmtWhen(a.starts_at))}${a.service ? ' · ' + esc(a.service) : ''}</span></div>
+      <div class="act-row"><button class="btn btn-sm" onclick="quickOutcome('${a.id}','complete',this)">Completed</button><button class="btn btn-ghost btn-sm" onclick="quickOutcome('${a.id}','no_show',this)">No-show</button></div></div>`; }).join('')}
+    ${pending.length > 6 ? `<div class="card-d" style="margin-top:8px">And ${pending.length - 6} more. <button class="link-btn" onclick="showList('outcome')">See them all</button></div>` : ''}</div>` : '';
+  left += `<div class="card"><div class="card-h"><div class="card-t">Business finances</div><button class="link-btn" onclick="goToPage('financials')">Open Money</button></div>
     ${hasMoney ? '<div id="ovChart" class="chart-wrap" style="min-height:180px"></div>' : `<div class="empty" style="padding:20px"><div class="empty-p">Record payments and expenses to see revenue and estimated profit over time.</div><button class="btn btn-ghost btn-sm" onclick="openFin('revenue')">Add Revenue</button></div>`}</div>`;
   left += `<div class="card"><div class="card-h"><div class="card-t">Upcoming appointments</div><button class="link-btn" onclick="goToPage('schedule')">Schedule</button></div>
     ${o.upcomingList.length ? o.upcomingList.map(a => `<div class="line click" onclick="openPanel('${a.id}')"><div><span class="time" style="margin-right:8px">${esc(fmtDay(a.starts_at))}, ${esc(fmtTime(a.starts_at))}</span><button class="cust-name">${esc(a.customer)}</button>${a.service ? `<span class="muted"> · ${esc(a.service)}</span>` : ''}</div><div>${apptTag(a)}</div></div>`).join('')
@@ -3086,7 +3258,7 @@ function renderHome() {
     ${au.failedRecently ? `<div class="kv"><span>Failed texts (${S.ovRange} days)</span><span class="v-red">${au.failedRecently}</span></div>` : ''}
     ${au.messagingStatus === 'unavailable' ? `<div class="notice" style="display:block">Text reminders aren't available yet. Dozfi will let you know when texting is ready. Everything else works now.</div>` : au.messagingStatus !== 'active' ? `<div class="notice err" style="display:block">${au.messagingStatus === 'pending' ? 'Texting registration pending approval. Texts start once approved.' : 'Texting is paused. Email team@dozfi.com.'}</div>` : ''}
     ${alerts.length ? `<div class="sec-h">Schedule alerts</div>${alerts.slice(0, 3).map(x => `<div class="alert-row"><span>${esc(x.text)}</span><button class="link-btn" onclick="openPanel('${x.id}')">Open</button></div>`).join('')}` : ''}</div>`;
-  const top = S.opps && S.opps.top ? S.opps.top : [];
+  const top = homeOpps();
   right += `<div class="card"><div class="card-h"><div class="card-t">Suggested opportunities</div><button class="link-btn" onclick="goToPage('opportunities')">See all</button></div>
     ${top.length ? top.map(op => `<div class="line click" onclick="goToOpp('${esc(op.id)}')"><div><div style="font-weight:700">${esc(op.title)}</div><div class="muted small">${esc(op.suggestion)}</div></div></div>`).join('') : '<div class="none-line">Nothing right now.</div>'}</div>`;
   if (!off) right += `<div class="card"><div class="card-t" style="margin-bottom:8px">Recent customer replies</div>
@@ -3096,6 +3268,26 @@ function renderHome() {
   $('ovRight').innerHTML = right;
 }
 
+async function quickOutcome(id, action, btn) {
+  try {
+    const d = await busy(btn, () => api('/appointments/' + id, { method: 'PATCH', json: { action } }, "We couldn't save that. Please try again."), { doing: 'Saving…', done: '✓ Saved' });
+    (d.appointments || [d.appointment]).forEach(ap => { const i = S.appts.findIndex(x => x.id === ap.id); if (i >= 0) S.appts[i] = ap; });
+    setTimeout(() => { renderAll(); }, 400);
+  } catch (e) { toast(e.message); }
+}
+async function markAllCompleted(btn) {
+  const list = S.appts.filter(needsOutcome);
+  askConfirm(`Mark ${plural(list.length, 'past appointment')} as completed?`, 'Only do this if every one of them actually happened. You can change any single one afterwards by opening it.', 'Yes, they all happened', async go => {
+    let done = 0;
+    await busy(go, async () => {
+      for (const a of list) {
+        const d = await api('/appointments/' + a.id, { method: 'PATCH', json: { action: 'complete' } });
+        const i = S.appts.findIndex(x => x.id === a.id); if (i >= 0) S.appts[i] = d.appointment; done++;
+      }
+    }, { doing: 'Saving…', done: '✓ Saved' });
+    setTimeout(() => { closeSheet('confirmSheet'); toast(`${plural(done, 'appointment')} marked completed.`); renderAll(); refreshAll(); }, 500);
+  });
+}
 async function markHandled(id, btn) {
   try {
     await busy(btn, () => api('/messages/' + id + '/reviewed', { method: 'POST' }), { doing: 'Saving…', done: '✓ Handled' });
@@ -3153,23 +3345,25 @@ function renderClients() {
   const rows = list.map(c => {
     const mine = apptsOf(c.id);
     const past = mine.filter(a => new Date(a.starts_at) <= now && a.status !== 'cancelled').sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at))[0];
-    return { c, next: shownAppt(c.id), last: past, count: mine.filter(a => a.status !== 'cancelled').length };
+    const upcoming = mine.filter(a => OPEN.includes(a.status) && new Date(a.starts_at) > now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+    return { c, next: upcoming[0], last: past, count: mine.filter(a => a.status !== 'cancelled').length, upcoming: upcoming.length };
   }).sort((x, y) => {
     if (x.next && y.next) return new Date(x.next.starts_at) - new Date(y.next.starts_at);
     if (x.next) return -1; if (y.next) return 1;
     return (x.c.name || '').localeCompare(y.c.name || '');
   });
-  box.innerHTML = `<table class="tbl stack"><thead><tr><th>Customer</th><th>Last appointment</th><th>Next appointment</th><th>Appointments</th><th>Texts</th><th></th></tr></thead><tbody>
-    ${rows.map(({ c, next, last, count }) => { const [st, cls] = commStatus(c); return `<tr>
-      <td><button class="cust-name" onclick="openProfile('${c.id}')">${esc(c.name)}</button><div class="cust-phone">${esc(fmtPhone(c.phone))}${c.email ? ' · ' + esc(c.email) : ''}</div></td>
+  const off = smsOff();
+  box.innerHTML = `<div class="card-d" style="margin:0 0 8px">Click a customer to see every appointment they've had and booked.</div><table class="tbl stack"><thead><tr><th>Customer</th><th>Next visit</th><th>Upcoming</th><th>Last visit</th><th>All visits</th>${off ? '' : '<th>Texts</th>'}<th></th></tr></thead><tbody>
+    ${rows.map(({ c, next, last, count, upcoming }) => { const [st, cls] = commStatus(c); return `<tr class="click-row" onclick="openProfile('${c.id}')">
+      <td><button class="cust-name">${esc(c.name)}</button><div class="cust-phone">${esc(fmtPhone(c.phone))}${c.email ? ' · ' + esc(c.email) : ''}</div></td>
+      <td>${next ? `<div>${esc(fmtWhen(next.starts_at))}</div>${apptTag(next)}` : '<span class="muted">None</span>'}</td>
+      <td>${upcoming}</td>
       <td>${last ? esc(fmtDay(last.starts_at)) : '<span class="muted">—</span>'}</td>
-      <td>${next ? `<div>${esc(fmtWhen(next.starts_at))}</div>${apptTag(next)}${reminderLine(next)}` : '<span class="muted">None</span>'}</td>
       <td>${count}</td>
-      <td><span class="tag ${cls}">${st}</span></td>
+      ${off ? '' : `<td><span class="tag ${cls}">${st}</span></td>`}
       <td><div class="row-acts">
-        <button class="link-btn" onclick="openProfile('${c.id}')">View</button>
-        <button class="link-btn" onclick="openProfile('${c.id}', 'msgs')">Message</button>
-        ${c.status === 'opted_out' ? '' : `<button class="link-btn" onclick="openAppt('${c.id}')">Add appointment</button>`}
+        <button class="link-btn" onclick="event.stopPropagation();openProfile('${c.id}')">Appointments</button>
+        <button class="link-btn" onclick="event.stopPropagation();openAppt('${c.id}')">Book</button>
       </div></td></tr>`; }).join('')}</tbody></table>`;
 }
 $('clientSearchBox').addEventListener('input', renderClients);
@@ -3201,7 +3395,8 @@ async function openProfile(clientId, tab) {
   $('pfName').textContent = c ? c.name : 'Customer';
   $('pfPhone').textContent = c ? fmtPhone(c.phone) : '';
   ['pfAppt', 'pfContact', 'pfStats', 'pfHistory', 'pfConvo', 'pfMoney'].forEach(id => $(id).innerHTML = '<div class="loading"><span class="spin"></span></div>');
-  switchSubtab('profile', tab === true || tab === 'msgs' ? 'pf-msgs' : 'pf-' + (tab || 'overview'));
+  const PF = { overview: 'pf-appts', appts: 'pf-appts', msgs: 'pf-msgs', money: 'pf-money', prefs: 'pf-prefs', notes: 'pf-prefs' };
+  switchSubtab('profile', tab === true ? 'pf-msgs' : PF[tab || 'appts'] || 'pf-appts');
   $('custBg').classList.add('on'); $('profileSheet').classList.add('on');
   if (c) renderProfileFrom({ client: c, appointments: apptsOf(c.id), messages: [], financial: [], stats: null }, true);
   await loadProfile(clientId);
@@ -3228,17 +3423,26 @@ function renderProfileFrom(d, partial) {
       <div><div class="appt-when">${esc(fmtWhen(a.starts_at))}</div><div class="appt-meta">${[apptMeta(a), apptMins(a) + ' min'].filter(Boolean).join(' · ')}</div></div>${apptTag(a)}</div>${reminderLine(a)}
       ${a.reminder_status === 'failed' && !optedOut ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="event.stopPropagation();retryReminder('${a.id}', this)">Send again</button>` : ''}</div>`
     : `<div class="appt-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted">No appointment scheduled</span>
-      ${optedOut ? '' : `<button class="btn btn-sm" onclick="closeProfile();openAppt('${c.id}')">Add appointment</button>`}</div>`;
+      <button class="btn btn-sm" onclick="closeProfile();openAppt('${c.id}')">Add appointment</button></div>`;
   $('pfContact').innerHTML = `<div class="kv"><span>Mobile</span><span>${esc(fmtPhone(c.phone))}</span></div><div class="kv"><span>Email</span><span>${esc(c.email || '—')}</span></div>
     <div class="kv"><span>Customer since</span><span>${c.created_at ? esc(fmtDay(c.created_at)) : '—'}</span></div>`;
   const s = d.stats;
-  $('pfStats').innerHTML = s ? `<div class="kv"><span>Completed visits</span><span>${s.visits}</span></div><div class="kv"><span>Last visit</span><span>${s.lastVisit ? esc(fmtDay(s.lastVisit)) : '—'}</span></div>
-    <div class="kv"><span>Cancellations · No-shows</span><span>${s.cancellations} · ${s.noShows}</span></div><div class="kv"><span>Recorded revenue</span><span>${money(s.recordedRevenue)}</span></div>` : '';
-  const hist = (d.appointments || []).slice().sort((x, y) => new Date(y.starts_at) - new Date(x.starts_at));
-  $('pfHistory').innerHTML = hist.length ? hist.map(x => `<div class="hist-row click-row" onclick="openPanel('${x.id}')"><div>${esc(fmtWhen(x.starts_at))}${apptMeta(x) ? `<span class="muted"> · ${apptMeta(x)}</span>` : ''}</div>${apptTag(x)}</div>`).join('')
+  $('pfStats').innerHTML = s ? `<div class="metrics four" style="margin-bottom:6px">
+      <div class="metric"><div class="l">Completed visits</div><div class="v">${s.visits}</div></div>
+      <div class="metric"><div class="l">Last visit</div><div class="v" style="font-size:1rem">${s.lastVisit ? esc(fmtDay(s.lastVisit)) : '—'}</div></div>
+      <div class="metric"><div class="l">Cancelled · No-show</div><div class="v">${s.cancellations} · ${s.noShows}</div></div>
+      <div class="metric"><div class="l">Money received</div><div class="v">${money(s.recordedRevenue)}</div></div></div>` : '';
+  const all = d.appointments || [];
+  const upcoming = all.filter(x => OPEN.includes(x.status) && !needsOutcome(x)).sort((x, y) => new Date(x.starts_at) - new Date(y.starts_at));
+  const past = all.filter(x => !upcoming.includes(x)).sort((x, y) => new Date(y.starts_at) - new Date(x.starts_at));
+  const row = x => `<div class="hist-row click-row" onclick="closeProfile();openPanel('${x.id}')"><div><b style="font-weight:600">${esc(fmtWhen(x.starts_at))}</b>${apptMeta(x) ? `<span class="muted"> · ${apptMeta(x)}</span>` : ''}</div><div style="display:flex;gap:8px;align-items:center">${apptTag(x)}<span class="link-btn">Open</span></div></div>`;
+  $('pfHistory').innerHTML = all.length
+    ? `<div class="sec-h">Upcoming · ${upcoming.length}</div>${upcoming.length ? upcoming.map(row).join('') : '<div class="none-line">Nothing booked.</div>'}
+       <div class="sec-h">Past · ${past.length}</div>${past.length ? past.map(row).join('') : '<div class="none-line">No past appointments.</div>'}`
     : '<div class="none-line">No appointments yet.</div>';
+  $('pfBookBtn').onclick = () => { closeProfile(); openAppt(c.id); };
   if (!partial) {
-    S.profileMsgs = d.messages || []; S.profileMsgsFor = c.id; renderConvo();
+    S.profileMsgs = d.messages || []; S.profileMsgsFor = c.id; S.profileMoreMsgs = !!d.moreMessages; renderConvo();
     $('pfMoney').innerHTML = (d.financial || []).length ? `<table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead><tbody>
       ${d.financial.map(r => `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.description || '')}</td><td class="muted">${r.type === 'refund' ? 'Refund' : r.payment_status === 'unpaid' ? 'Not paid yet' : 'Paid'}</td><td style="text-align:right" class="${r.type === 'refund' ? 'money-neg' : ''}">${r.type === 'refund' ? '−' : ''}${money(r.amount)}</td></tr>`).join('')}</tbody></table>`
       : `<div class="none-line">No payments recorded for ${esc(firstName(c.name))} yet.</div><button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openFin('revenue', null, { clientId: '${c.id}' })">Record a payment</button>`;
@@ -3254,7 +3458,7 @@ function renderProfileFrom(d, partial) {
     $('pfReplyWrap').innerHTML = `<div class="appt-box" style="background:var(--red-soft);border-color:#F3CFCC;color:var(--red);font-size:.86rem">${esc(c.name)} opted out by replying STOP. You can't text them.</div>`;
   } else if (!$('pfReply')) {
     $('pfReplyWrap').innerHTML = `<textarea class="reply" id="pfReply" placeholder="Type a message to this customer…"></textarea>
-      <div class="act-row" style="margin-top:8px"><button class="btn btn-sm" id="pfSendBtn">Send message</button>
+      <div class="act-row" style="margin-top:8px"><button class="btn btn-sm sms-send" id="pfSendBtn">Send message</button>
       <button class="btn btn-ghost btn-sm" id="pfChangeBtn">Change appointment</button>
       <button class="btn btn-danger btn-sm" id="pfCancelBtn">Cancel appointment</button></div>`;
   }
@@ -3263,12 +3467,24 @@ function renderProfileFrom(d, partial) {
     $('pfChangeBtn').style.display = a ? '' : 'none';
     $('pfCancelBtn').style.display = a ? '' : 'none';
     if (a) { $('pfChangeBtn').onclick = () => { closeProfile(); openAppt(c.id, a.id); }; $('pfCancelBtn').onclick = () => panelCancel(a.id); }
+    applySmsLock();
   }
   $('pfRemoveBtn').onclick = () => removeClient(c);
 }
-function renderConvo() {
+async function loadOlderMessages(btn) {
+  const id = S.profileMsgsFor, first = (S.profileMsgs || [])[0];
+  if (!id || !first) return;
+  try {
+    const d = await busy(btn, () => api('/client-messages/' + id + '?before=' + encodeURIComponent(first.created_at)), { doing: 'Loading…', done: 'Loaded' });
+    if (S.profileMsgsFor !== id) return;
+    S.profileMsgs = (d.messages || []).concat(S.profileMsgs); S.profileMoreMsgs = !!d.more;
+    const box = $('pfConvo'), keep = box.scrollHeight - box.scrollTop; renderConvo(true); box.scrollTop = box.scrollHeight - keep;
+  } catch (e) { toast(e.message); }
+}
+function renderConvo(keepScroll) {
   const msgs = S.profileMsgs || [];
-  if (!msgs.length) { $('pfConvo').innerHTML = '<div class="none-line">No messages yet.</div>'; return; }
+  $('pfOlderWrap').innerHTML = S.profileMoreMsgs ? '<button class="btn btn-ghost btn-sm" onclick="loadOlderMessages(this)">Show older messages</button>' : '';
+  if (!msgs.length) { $('pfConvo').innerHTML = `<div class="none-line">No messages with this customer${smsOff() ? '' : ' yet'}.</div>`; return; }
   $('pfConvo').innerHTML = msgs.map(m => {
     const incoming = m.type === 'incoming';
     const review = incoming && m.status === 'needs_review'
@@ -3276,7 +3492,7 @@ function renderConvo() {
     const ds = !incoming && m.delivery_status ? ' · ' + deliveryWord(m.delivery_status) : '';
     return `<div class="bub ${incoming ? 'bub-in' : 'bub-out'}">${esc(m.message)}<div class="bub-time">${esc(fmtWhen(m.created_at))}${esc(ds)}</div>${review}</div>`;
   }).join('');
-  $('pfConvo').scrollTop = $('pfConvo').scrollHeight;
+  if (!keepScroll) $('pfConvo').scrollTop = $('pfConvo').scrollHeight;
 }
 async function markHandledInProfile(id) {
   try {
@@ -3317,11 +3533,12 @@ $('pfNotesSave').onclick = async () => {
 };
 function cancelAppointment(a, c) {
   askConfirm(`Cancel ${firstName(c.name)}'s appointment on ${fmtDay(a.starts_at)}?`,
-    "They won't get a reminder. Dozfi doesn't text them about the cancellation. The appointment stays in their history.", 'Yes, cancel it', async btn => {
-      await busy(btn, () => api('/appointments/' + a.id, { method: 'PATCH', json: { action: 'cancel' } }, "We couldn't cancel that appointment. Please try again."), { doing: 'Cancelling…', done: '✓ Cancelled' });
+    smsOff() ? `${firstName(c.name) || 'The customer'} will NOT be texted: texting isn't available in Dozfi yet, so let them know yourself. The appointment stays in their history as Cancelled and the time opens up.`
+      : `The appointment stays in their history as Cancelled and the time opens up.`, 'Yes, cancel it', async btn => {
+      const d = await busy(btn, () => api('/appointments/' + a.id, { method: 'PATCH', json: { action: 'cancel', notify: !smsOff() && $('cfCheck').checked } }, "We couldn't cancel that appointment. Please try again."), { doing: 'Cancelling…', done: '✓ Cancelled' });
       const i = S.appts.findIndex(x => x.id === a.id); if (i >= 0) S.appts[i].status = 'cancelled';
-      setTimeout(() => { closeSheet('confirmSheet'); renderAll(); refreshAll(); if (S.profileId) loadProfile(S.profileId); }, 600);
-    });
+      setTimeout(() => { closeSheet('confirmSheet'); toast(`Cancelled. ${d.notice && d.notice.sent ? 'The customer was texted.' : (d.notice ? d.notice.reason : '')}`); renderAll(); refreshAll(); if (S.profileId) loadProfile(S.profileId); if (S.panelId === a.id) renderPanel(); }, 600);
+    }, smsOff() ? null : `Text ${firstName(c.name) || 'the customer'} that it's cancelled (only if they agreed to texts)`);
 }
 async function retryReminder(id, btn) {
   try {
@@ -3488,10 +3705,13 @@ function readFile(file) {
   reader.onerror = () => note('importMsg', "We couldn't read that file. Save it as CSV or Excel and try again.");
   reader.onload = e => {
     try {
-      const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
+      // CSV cells are read exactly as written (no guessing), so a date like 2026-10-31 never shifts by time zone.
+      const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true, raw: /\.csv$/i.test(file.name) });
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      // The same rows as the file shows them (dates exactly as written), used for date columns.
+      const text = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
       if (!rows.length) return note('importMsg', "That file looks empty. Check that the first sheet has your rows.");
-      parsed = { rows, cols: Object.keys(rows[0]) };
+      parsed = { rows, text: text.length === rows.length ? text : null, cols: Object.keys(rows[0]) };
       buildMapping();
     } catch (err) { note('importMsg', "We couldn't read that file. Save it as CSV or Excel and try again."); }
   };
@@ -3551,26 +3771,45 @@ function parseTime(v) {
   if (h > 23 || min > 59) return null;
   return [h, min];
 }
-function rowStart(r) {
+// Reads a date cell as the calendar day written in the file, never shifted by time zone.
+// Handles 2026-10-31, 10/31/2026, 10/31/26 (with or without a time) and written dates like "Oct 31, 2026".
+function dateParts(text, raw) {
+  const t = String(text ?? '').trim();
+  let m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*([ap])?\.?m?\.?)?/i), y, mo, dd, h, mi, ap;
+  if (m) [, y, mo, dd, h, mi, ap] = m;
+  else if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:,?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])?\.?m?\.?)?/i))) { [, mo, dd, y, h, mi, ap] = m; if (y.length === 2) y = '20' + y; }
+  else {
+    const x = raw instanceof Date && !isNaN(raw) ? raw : new Date(t);
+    if (!t && !(raw instanceof Date)) return null;
+    if (isNaN(x)) return null;
+    return { y: x.getFullYear(), mo: x.getMonth() + 1, d: x.getDate(), h: x.getHours(), mi: x.getMinutes(), hasTime: !!(x.getHours() || x.getMinutes()) };
+  }
+  y = +y; mo = +mo; dd = +dd;
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31) return null;
+  let H = h == null ? null : +h;
+  if (H != null && ap) { const pm = ap.toLowerCase() === 'p'; if (H === 12) H = pm ? 12 : 0; else if (pm) H += 12; }
+  return { y, mo, d: dd, h: H == null ? 0 : H, mi: +mi || 0, hasTime: H != null };
+}
+function rowStart(r, tr) {
   const dc = $('mapDate').value, tc = $('mapTime').value;
   if (!dc || r[dc] === '' || r[dc] == null) return { ok: false, why: 'date' };
-  const d = r[dc] instanceof Date ? new Date(r[dc]) : new Date(String(r[dc]));
+  const p = dateParts(tr && tr[dc] !== undefined ? tr[dc] : (r[dc] instanceof Date ? '' : r[dc]), r[dc]);
+  if (!p) return { ok: false, why: 'date', bad: true };
+  const d = new Date(p.y, p.mo - 1, p.d, p.h, p.mi, 0, 0);
   if (isNaN(d)) return { ok: false, why: 'date', bad: true };
   if (tc) {
-    const t = parseTime(r[tc]);
+    const t = parseTime(tr && tr[tc] !== undefined && !(r[tc] instanceof Date) ? tr[tc] : r[tc]);
     if (!t) return { ok: false, why: 'time' };
     d.setHours(t[0], t[1], 0, 0);
-  } else if (d.getHours() === 0 && d.getMinutes() === 0) {
+  } else if (!p.hasTime) {
     return { ok: false, why: 'time' };
   }
   return { ok: true, d };
 }
-function toKey(v) {
-  if (v instanceof Date && !isNaN(v)) return ymd(v);
-  const t = String(v || '').trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
-  const d = new Date(t);
-  return isNaN(d) ? t : ymd(d);
+function toKey(v, text) {
+  const p = dateParts(text !== undefined && text !== '' ? text : (v instanceof Date ? '' : v), v);
+  if (!p) return String(v || '').trim();
+  return `${p.y}-${String(p.mo).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
 }
 function buildRows() {
   const v = k => $(MAP_IDS[k]).value;
@@ -3580,17 +3819,17 @@ function buildRows() {
       duration: v('duration') ? String(r[v('duration')] ?? '').replace(/[^0-9.]/g, '') : '', category: v('category') ? String(r[v('category')] || '').trim() : '' })), noTime: 0 };
   }
   if (importMode === 'transactions') {
-    return { rows: parsed.rows.map(r => ({ date: toKey(r[v('txdate')]), amount: String(r[v('txamount')] ?? '').trim(),
+    return { rows: parsed.rows.map((r, i) => ({ date: toKey(r[v('txdate')], parsed.text ? parsed.text[i][v('txdate')] : undefined), amount: String(r[v('txamount')] ?? '').trim(),
       description: v('txdesc') ? String(r[v('txdesc')] || '').trim() : '', type: v('txtype') ? String(r[v('txtype')] || '').trim() : '',
       reference: v('txref') ? String(r[v('txref')] ?? '').trim() : '',
       category: v('category') ? String(r[v('category')] || '').trim() : '' })), noTime: 0 };
   }
-  const rows = parsed.rows.map(r => {
+  const rows = parsed.rows.map((r, i) => {
     const row = { name: v('name') ? String(r[v('name')] || '').trim() : '', phone: String(r[v('phone')] || '').trim() };
     if (v('email')) row.email = String(r[v('email')] || '').trim();
     if (v('consent')) row.consent = String(r[v('consent')] ?? '').trim();
     if (importMode !== 'customers') {
-      const s = rowStart(r);
+      const s = rowStart(r, parsed.text ? parsed.text[i] : null);
       if (s.ok) row.startsAt = s.d.toISOString(); else if (s.why === 'time') noTime++; else if (s.bad) row.startsAt = 'invalid';
       if (v('service')) row.service = String(r[v('service')] || '').trim();
       if (v('value')) row.value = String(r[v('value')] ?? '').trim();
@@ -3635,7 +3874,11 @@ $('checkBtn').onclick = async () => {
     }
     lastResults = results;
     const count = k => results.filter(r => r.status === k).length;
-    const parts = Object.keys(STATUS_WORD).filter(k => count(k)).map(k => `<span class="tag ${STATUS_WORD[k][1]}">${count(k)} ${STATUS_WORD[k][0].toLowerCase()}</span>`).join(' ');
+    const withAppts = ['both', 'appointments'].includes(importMode);
+    const apptsToAdd = withAppts ? results.filter(r => ['new', 'appointment'].includes(r.status) && rows[r.row - 2] && rows[r.row - 2].startsAt && rows[r.row - 2].startsAt !== 'invalid').length : 0;
+    const NOUN = { services: 'service', customers: 'customer', both: 'customer', appointments: 'customer' }[importMode];
+    const parts = (withAppts ? `<span class="tag ok">${plural(count('new'), 'new customer')}</span> <span class="tag ok">${plural(apptsToAdd, 'appointment')} to add</span> ` : '')
+      + Object.keys(STATUS_WORD).filter(k => count(k) && !(withAppts && ['new', 'appointment'].includes(k))).map(k => `<span class="tag ${STATUS_WORD[k][1]}">${k === 'new' && NOUN ? plural(count(k), 'new ' + NOUN) : count(k) + ' ' + STATUS_WORD[k][0].toLowerCase()}</span>`).join(' ');
     const isTx = importMode === 'transactions';
     const KIND = { revenue: 'Income', expense: 'Expense', refund: 'Refund' };
     const shown = (isTx ? results : results.filter(r => (r.status !== 'new' && r.status !== 'added') || r.note)).slice(0, isTx ? 200 : 50);
@@ -3667,14 +3910,14 @@ $('importBtn').onclick = async () => {
       if (d.skips.duplicate) why.push(`${d.skips.duplicate} already in your services`);
       if (d.skips.missingName) why.push(`${d.skips.missingName} missing a name`);
       if (d.skips.missingPrice) why.push(`${d.skips.missingPrice} with a price Dozfi couldn't read`);
-      const msg = `Imported ${plural(d.added, 'service')}.${d.skipped ? ` Skipped ${plural(d.skipped, 'row')}: ${why.join(', ')}.` : ''} See them on the Services & Pricing page.`;
+      const msg = `Imported ${plural(d.added, 'service')}.${d.skipped ? ` Skipped ${plural(d.skipped, 'row')}: ${why.join(', ')}.` : ''} See them on the Services page.`;
       setTimeout(() => { resetImport(); note('importMsg', msg, true); showImportNext(doneMode); }, 800);
       refreshAll(); return;
     }
     if (importMode === 'transactions') {
       const d = await busy($('importBtn'), () => api('/financial-records/import', { json: { rows } }, "The import didn't finish. Please try again."), { doing: 'Importing…', done: '✓ Imported' });
       lastResults = d.results;
-      const msg = `Imported ${plural(d.added, 'record')} into Financials.${d.duplicates ? ` ${plural(d.duplicates, 'row')} ${d.duplicates === 1 ? 'was' : 'were'} already recorded.` : ''}${d.errors ? ` ${plural(d.errors, 'row')} couldn't be read.` : ''}`;
+      const msg = `Imported ${plural(d.added, 'record')} into Money.${d.duplicates ? ` ${plural(d.duplicates, 'row')} ${d.duplicates === 1 ? 'was' : 'were'} already recorded.` : ''}${d.errors ? ` ${plural(d.errors, 'row')} couldn't be read.` : ''}`;
       impStep(4);
       setTimeout(() => { const keep = lastResults; resetImport(); lastResults = keep; note('importMsg', msg, true); showImportNext(doneMode); }, 800);
       if (S.fin) loadFinancials(true); refreshAll(); return;
@@ -3853,7 +4096,7 @@ function svcF(ids) {
 function commonF(c) {
   return `<div class="two">${numF('auLimit', 'Most texts per day', c.daily_limit || 100, 1, 5000, 'A safety limit. Extra texts wait until tomorrow.')}
     <div class="f"><label>&nbsp;</label><label class="inline-check"><input type="checkbox" id="auTestMode" ${c.test_mode ? 'checked' : ''}/> Test mode: send these to my phone instead of customers</label></div></div>
-    <div class="hint">No automated text goes out during your quiet hours (${esc((S.general && S.general.quiet_start) || '21:00')}–${esc((S.general && S.general.quiet_end) || '08:00')}). Change them in Messages → Reminders.</div>`;
+    <div class="hint">No automated text goes out during your quiet hours (${esc((S.general && S.general.quiet_start) || '21:00')}–${esc((S.general && S.general.quiet_end) || '08:00')}). Change them in Settings → Customer texts.</div>`;
 }
 function openAutoSettings(key) {
   if (key === 'reminders') return goToPage('messages', 'messages', 'msg-auto');
@@ -3865,9 +4108,9 @@ function openAutoSettings(key) {
   if (key === 'followup') html = `<div class="three">${numF('auAfter', 'Wait this many hours after the reminder', c.after_hours, 1, 168)}${numF('auMinBefore', "Don't send if the appointment is less than this many hours away", c.min_hours_before, 0, 72)}${numF('auMax', 'Follow-ups per appointment, at most', c.max_followups, 1, 3)}</div>
     ${msgF('auMsgMain', 'Message', c.message, key)}${svcF(c.service_ids)}`;
   if (key === 'reactivation') html = `${numF('auInactive', "Customers who haven't visited in this many days", c.inactive_days, 14, 730, 'Only customers with a past visit, nothing booked, and who agreed to offers.')}
-    ${msgF('auMsgMain', 'Message', c.message, key)}<div class="card-d">Dozfi prepares a list. Nothing is sent until you review it and press Send on the Automations page.</div>`;
+    ${msgF('auMsgMain', 'Message', c.message, key)}<div class="card-d">Dozfi prepares a list. Nothing is sent until you review it and press Send in Settings → Customer texts.</div>`;
   if (key === 'estimates') html = `<div class="three">${numF('auFirst', 'First follow-up after (days)', c.first_after_days, 1, 60)}${numF('auEvery', 'Then every (days)', c.every_days, 1, 60)}${numF('auMax', 'Follow-ups, at most', c.max_followups, 1, 5)}</div>
-    ${msgF('auMsgMain', 'Message', c.message, key)}<div class="card-d">Stops when you mark the estimate accepted, declined or expired. Manage estimates in Financials → Estimates.</div>`;
+    ${msgF('auMsgMain', 'Message', c.message, key)}<div class="card-d">Stops when you mark the estimate accepted, declined or expired. Manage estimates in Money → Estimates.</div>`;
   if (key === 'post_service') html = `${numF('auDelay', 'Hours after you mark it completed', c.delay_hours, 0, 168)}
     <label class="inline-check" style="margin:6px 0"><input type="checkbox" id="auThanks" ${c.thank_you ? 'checked' : ''}/> <strong>Send a thank-you</strong></label>${msgF('auMsgThanks', 'Thank-you message', c.thank_you_message, key)}
     <label class="inline-check" style="margin:6px 0"><input type="checkbox" id="auReview" ${c.review ? 'checked' : ''}/> <strong>Ask for a review</strong></label>
@@ -3876,8 +4119,8 @@ function openAutoSettings(key) {
     <label class="inline-check" style="margin:6px 0"><input type="checkbox" id="auRebook" ${c.rebook ? 'checked' : ''}/> <strong>Remind them to book again</strong></label>
     ${numF('auRebookDays', 'Days after the visit', c.rebook_after_days, 7, 365, "Only if they haven't booked again.")}${msgF('auMsgRebook', 'Rebooking message', c.rebook_message, key)}
     <label class="inline-check" style="margin:6px 0"><input type="checkbox" id="auAutoDone" ${c.include_auto_completed ? 'checked' : ''}/> Also for appointments Dozfi marked completed on its own</label>${svcF(c.service_ids)}`;
-  if (key === 'recovery') html = `${msgF('auMsgMain', 'Offer message', c.message, key)}<div class="card-d">When someone cancels ahead of time, the free slot shows in Schedule → Open slots. You choose who gets the offer. Only customers who agreed to offers can be chosen.</div>`;
-  if (key === 'owner_alerts') html = `<div class="card-d" style="margin-bottom:10px">These texts go to you at ${biz.owner_phone ? esc(fmtPhone(biz.owner_phone)) : 'your mobile number (add it in Settings → Business)'}. Everything also shows in the bell on Home.</div>
+  if (key === 'recovery') html = `${msgF('auMsgMain', 'Offer message', c.message, key)}<div class="card-d">When someone cancels ahead of time, the free slot shows in Calendar → Open slots. You choose who gets the offer. Only customers who agreed to offers can be chosen.</div>`;
+  if (key === 'owner_alerts') html = `<div class="card-d" style="margin-bottom:10px">These texts go to you at ${biz.owner_phone ? esc(fmtPhone(biz.owner_phone)) : 'your mobile number (add it in Settings → Business)'}. Everything also shows in the bell on Overview.</div>
     <div class="checklist" style="flex-direction:column;gap:8px">${OWNER_ALERTS.map(([k, label]) => `<label><input type="checkbox" class="au-alert" value="${k}" ${c.alerts && c.alerts[k] ? 'checked' : ''}/> ${esc(label)}</label>`).join('')}</div>
     ${numF('auThreshold', 'High-value means at least ($)', c.high_value_threshold || 150, 1, 100000)}
     <label class="inline-check" style="margin-top:6px"><input type="checkbox" id="auEmail" ${biz.notify_email ? 'checked' : ''}/> Also email me at ${esc(biz.owner_email || 'my account email')}</label>`;
@@ -4094,11 +4337,13 @@ async function openSlot(id) {
 /* ---------- OPPORTUNITIES ---------- */
 S.oppCat = 'all'; S.oppById = {};
 const OPP_CATS = [['all', 'All'], ['scheduling', 'Scheduling'], ['revenue', 'Revenue'], ['retention', 'Customer retention'], ['profitability', 'Profitability'], ['messaging', 'Messaging'], ['cancellations', 'Cancellations'], ['saved', 'Saved']];
-const LOCK_TEXT = { hours: 'Set your hours in Schedule → Availability so Dozfi can measure how full your schedule is.', services: 'Add your services and prices on the Services & Pricing page.' };
+const LOCK_TEXT = { hours: 'Set your hours in Calendar → Availability so Dozfi can measure how full your schedule is.', services: 'Add your services and prices on the Services page.' };
 const domId = id => 'opp-' + String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+const SMS_OFF_ACTION = { offer: 'Copy the offer text', rebook: 'Copy the message', reactivation: 'See your customers' };
 function oppActionLabel(a) {
+  if (a && smsOff() && SMS_OFF_ACTION[a.kind]) return SMS_OFF_ACTION[a.kind];
   if (!a) return '';
-  return { experiment: 'Start a price test', offer: 'Write an offer', rebook: 'Send a rebooking text', services: 'Open Services & Pricing', service: 'Open this service',
+  return { experiment: 'Start a price test', offer: 'Write an offer', rebook: 'Send a rebooking text', services: 'Open Services', service: 'Open this service',
     reminders: 'Change reminder settings', availability: 'Review your hours', review_awaiting: 'See who hasn\'t confirmed', review_failed: 'See failed reminders',
     customers: 'Review customers', open_slots: 'See open slots', estimates: 'See estimates', reactivation: 'Prepare a reactivation list' }[a.kind] || '';
 }
@@ -4125,9 +4370,10 @@ function renderOpps() {
   const lockBtn = { hours: `<button class="btn btn-sm" onclick="goToPage('schedule','schedule','sched-hours')">Set your hours</button>`, services: `<button class="btn btn-sm" onclick="goToPage('services')">Add services</button>`, history: '' };
   $('oppLocked').innerHTML = o.locked && o.locked.length ? `<div class="banner"><div class="banner-t">More ideas unlock as Dozfi learns your business</div>
     ${o.locked.map(l => `<div class="alert-row" style="border-color:#D9D4FC"><span class="banner-p">${esc(LOCK_TEXT[l.kind] || l.text)}</span>${lockBtn[l.kind] || ''}</div>`).join('')}</div>` : '';
-  const items = o.items || [];
-  const counts = o.counts || {};
-  $('oppCats').innerHTML = OPP_CATS.map(([k, label]) => {
+  const items = (o.items || []).filter(x => !(smsOff() && x.category === 'messaging'));
+  const counts = Object.assign({}, o.counts || {}, smsOff() ? { messaging: 0 } : {});
+  if (smsOff() && S.oppCat === 'messaging') S.oppCat = 'all';
+  $('oppCats').innerHTML = OPP_CATS.filter(([k]) => !(smsOff() && k === 'messaging')).map(([k, label]) => {
     const n = k === 'all' ? items.length : counts[k] || 0;
     return `<button class="seg" data-cat="${k}" aria-pressed="${S.oppCat === k}">${label}<span class="cnt">${n}</span></button>`;
   }).join('');
@@ -4167,6 +4413,12 @@ async function runOpp(id) {
   const o = S.oppById[id] || ((S.opps && S.opps.items) || []).find(x => x.id === id);
   if (!o || !o.action) return;
   const a = o.action;
+  if (smsOff() && SMS_OFF_ACTION[a.kind]) {
+    if (a.kind === 'reactivation') { goToPage('customers', 'customers', 'cust-list'); return toast("Texting isn't available yet. Contact these customers yourself, by phone, email or your own messages."); }
+    try { await navigator.clipboard.writeText(a.text || ''); toast("Copied. Texting isn't available in Dozfi yet, so paste it into your own messages, email or social media."); }
+    catch (e) { toast("Texting isn't available yet. Here's the text to send yourself: " + (a.text || '')); }
+    return;
+  }
   if (a.kind === 'experiment') return openExperiment({ serviceId: a.serviceId, testPrice: a.testPrice, weekdays: a.weekdays });
   if (a.kind === 'offer') {
     goToPage('messages', 'messages', 'msg-history'); toggleCompose(true);
@@ -4713,7 +4965,7 @@ function renderBookingSettings() {
   $('bpServices').innerHTML = svcs.length ? svcs.map(s => {
     const ok = Number(s.duration_minutes) > 0;
     return `<label style="${ok ? '' : 'opacity:.5'}"><input type="checkbox" value="${s.id}" ${ok ? '' : 'disabled'} ${chosen.has(String(s.id)) && ok ? 'checked' : ''}/> ${esc(s.name)}${ok ? '' : ' (add a length)'}</label>`;
-  }).join('') : '<span class="muted small">Add services first on the Services & Pricing page.</span>';
+  }).join('') : '<span class="muted small">Add services first on the Services page.</span>';
   clearNote('bpMsg');
 }
 function syncBookLink() {
@@ -4731,7 +4983,7 @@ $('bpSaveBtn').onclick = () => {
   clearNote('bpMsg');
   const slug = slugify($('bpSlug').value);
   if (slug.length < 3) return note('bpMsg', 'Choose a link name with at least 3 letters or numbers.');
-  if (bpOn && !hoursSet()) return note('bpMsg', 'Set your hours in Schedule → Availability first, so customers only see times you are open.');
+  if (bpOn && !hoursSet()) return note('bpMsg', 'Set your hours in Calendar → Availability first, so customers only see times you are open.');
   if (bpOn && !activeServices().some(s => Number(s.duration_minutes) > 0)) return note('bpMsg', 'Add at least one service with a length first, so Dozfi knows how long each booking takes.');
   saveBusiness($('bpSaveBtn'), { booking_enabled: bpOn, booking_slug: slug, booking_min_notice_hours: Number($('bpNotice').value), booking_max_days: Number($('bpMax').value),
     booking_service_ids: [...document.querySelectorAll('#bpServices input:checked')].map(i => i.value) }, 'bpMsg')
