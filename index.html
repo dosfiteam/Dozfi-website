@@ -58,6 +58,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-f
 .nav-r{display:flex;align-items:center;gap:22px}
 .nav-l{font-size:.87rem;font-weight:500;color:var(--body);text-decoration:none}
 .nav-l:hover{color:var(--ink)}
+.demo-l{font-size:.95rem;font-weight:700;color:var(--purple);text-decoration:none}.demo-l:hover{text-decoration:underline}
 .btn{background:var(--purple);color:#fff;border:none;border-radius:9px;padding:11px 20px;font-size:.88rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover{background:var(--purple-dark)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -252,31 +253,29 @@ footer p{font-size:.79rem;color:var(--faint)}
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Run your business smarter. Make more from every appointment.</h1>
-      <p class="hero-p">Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue—all in one simple platform.</p>
+      <h1>Find the money hiding in your appointment book.</h1>
+      <p class="hero-p">Upload the schedule, customer list and payments you already have. Dozfi organizes them, shows which services, times and customers make or lose you money, and measures what changes after you act.</p>
       <div class="hero-cta">
         <button class="btn btn-lg" onclick="openModal()">Start free</button>
-        <a href="#how" class="nav-l" style="font-weight:600">See how it works</a>
+        <a href="/dashboard.html?demo=1" class="demo-l">Explore the demo salon</a>
       </div>
       <div class="hero-fine"><span>Setup in minutes</span><span>No contract</span><span>Cancel yourself anytime</span></div>
     </div>
 
     <div class="demo" aria-label="Example of what Dozfi shows you">
-      <div class="demo-top">Today's schedule</div>
+      <div class="demo-top">What Dozfi found</div>
       <div class="opp-demo">
-        <div class="sd-row"><span class="sd-t">10:00 AM</span><span class="sd-n">Sarah Miller · Haircut</span><span class="sd-tag ok">Confirmed</span></div>
-        <div class="sd-row"><span class="sd-t">12:30 PM</span><span class="sd-n">Emma Jones · Color</span><span class="sd-tag wait">Scheduled</span></div>
-        <div class="sd-row"><span class="sd-t">3:00 PM</span><span class="sd-n">Olivia Smith · Trim</span><span class="sd-tag ok">Confirmed</span></div>
+        <div class="od-cat">1 · Losses</div>
+        <div class="od-v"><strong>No-shows and last-minute cancellations cost about $390 a month.</strong> 9% of bookings in the last 90 days.</div>
+        <div class="od-chip"><span class="l">Act: deposits on long services · measured: missed bookings %</span></div>
       </div>
       <div class="opp-demo">
-        <div class="od-cat">Opportunity</div>
-        <div class="od-v"><strong>Saturdays are consistently busy.</strong> They were at least 80% booked in 5 of the last 6 weeks.</div>
-        <div class="od-chip"><span class="l">Idea: test a higher Saturday price</span></div>
+        <div class="od-cat">2 · Pricing</div>
+        <div class="od-v"><strong>Deep conditioning leaves only 25% after materials and labor.</strong> A $5 increase is about $65 a month (estimate).</div>
       </div>
       <div class="opp-demo">
-        <div class="od-cat">This month</div>
-        <div class="sd-row"><span class="sd-n">Booked value</span><span class="sd-t" style="width:auto">$4,280</span></div>
-        <div class="sd-row"><span class="sd-n">Appointments</span><span class="sd-t" style="width:auto">38</span></div>
+        <div class="od-cat">Result you measured</div>
+        <div class="sd-row"><span class="sd-n">Men's haircut, average price on completed appointments</span><span class="sd-t" style="width:auto">$35 → $40</span></div>
       </div>
       <div class="demo-note">Example business and numbers, for illustration only. Not real customer results.</div>
     </div>
@@ -287,25 +286,26 @@ footer p{font-size:.79rem;color:var(--faint)}
 <section id="how" class="band">
   <div class="wrap">
     <h2>How it works</h2>
-    <p class="lede">Dozfi brings your appointments, customers, prices and results into one place, and works alongside the tools you already use.</p>
+    <p class="lede">Bring what you already have. Dozfi turns it into a short list of things worth fixing, and tells you whether fixing them worked.</p>
     <div class="steps">
       <div class="step">
-        <h3>Set up your business</h3>
-        <p>Add your services, prices, availability, and appointments. Dozfi works with different types of service businesses.</p>
+        <h3>Upload your records</h3>
+        <p>A schedule or booking-app export, a customer list, your price list, a bank export or a calendar file (.ics). In any order.</p>
       </div>
       <div class="step">
-        <h3>Manage your operations</h3>
-        <p>Organize appointments, keep track of customers, and keep your schedule in one place. Automatic text reminders are coming soon.</p>
+        <h3>Dozfi organizes them</h3>
+        <p>It reads the columns, skips duplicates, links visits to your services and keeps money received apart from what appointments were worth.</p>
       </div>
       <div class="step">
-        <h3>Discover opportunities</h3>
-        <p>Use your business data to identify busy periods, scheduling gaps, and potential improvements to your pricing and operations.</p>
+        <h3>See what's worth fixing</h3>
+        <p>Three to five findings from your own numbers: services that leave little after costs, missed bookings, empty times, customers drifting away. Each shows its evidence and assumptions.</p>
       </div>
       <div class="step">
-        <h3>Understand your results</h3>
-        <p>Track appointment activity and business performance so you can make more informed decisions.</p>
+        <h3>Act, then measure</h3>
+        <p>Change a price, ask for deposits or reach out to regulars. Dozfi records the number before and compares it after two weeks.</p>
       </div>
     </div>
+    <p style="margin-top:18px"><a href="/dashboard.html?demo=1" class="demo-l">Explore the demo salon</a> <span style="color:#6B6A7B">(made-up data, nothing to sign up for)</span></p>
   </div>
 </section>
 
@@ -316,12 +316,12 @@ footer p{font-size:.79rem;color:var(--faint)}
       <h2>You know your craft. Dozfi helps with the business.</h2>
       <p class="lede" style="margin-bottom:24px">Running a successful service business takes more than providing a great service. Dozfi brings your scheduling, pricing, customer activity, and business insights together so you can spend less time figuring things out and more time growing.</p>
       <ul class="plist">
-        <li>Appointment scheduling and availability</li>
-        <li>Customer management</li>
-        <li>Services, pricing, and optional cost tracking</li>
-        <li>Opportunities to grow revenue, backed by your own numbers</li>
+        <li>Findings about profit, pricing and missed bookings, backed by your own numbers</li>
+        <li>Results measured before and after each change</li>
+        <li>Services, prices and costs, with what each service really leaves you</li>
+        <li>Money received kept separate from booked and completed appointment value</li>
+        <li>Calendar, customers and every appointment's history</li>
         <li>Text reminders and confirmations <em>(coming soon)</em></li>
-        <li>Performance tracking and business insights</li>
       </ul>
     </div>
     <div class="thread">
@@ -460,6 +460,7 @@ footer p{font-size:.79rem;color:var(--faint)}
         <div class="f"><label for="oEmail">Your email</label><input id="oEmail" type="email" placeholder="you@business.com"/></div>
         <div class="f"><label for="oPhone">Your mobile</label><input id="oPhone" type="tel" placeholder="+1 314 555 0100"/></div>
       </div>
+      <div class="f"><label for="bTz">Your business's time zone</label><select id="bTz"></select><div class="hint">Where your appointments happen. Every appointment time and reminder uses it, wherever you sign in from. You can change it later in Settings.</div></div>
       <div class="f"><label for="oPass">Choose a password</label><input id="oPass" type="password" placeholder="At least 10 characters"/><div class="hint">You'll use this and your email to log in.</div></div>
       <div class="mrow"><button class="btn" onclick="toStep2()">Next: start your free trial</button></div>
       <div class="notice" id="e1"></div>
@@ -578,6 +579,16 @@ async function initStripe() {
   card.on('change', e => { $('cardErr').textContent = e.error ? e.error.message : ''; });
 }
 
+/* business time zone: the owner picks it; this device's zone is listed first but never chosen for them */
+(function fillTz() {
+  const el = $('bTz'); if (!el) return;
+  let dev = ''; try { dev = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const zones = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu', 'America/Puerto_Rico', 'America/Halifax', 'America/Toronto', 'America/Winnipeg', 'America/Edmonton', 'America/Vancouver', 'America/St_Johns'];
+  const name = z => { try { return new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'long' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName').value + ' (' + z.split('/').pop().replace(/_/g, ' ') + ')'; } catch (e) { return z; } };
+  const list = dev && zones.includes(dev) ? [dev, ...zones.filter(z => z !== dev)] : dev ? [dev, ...zones] : zones;
+  el.innerHTML = '<option value="">Choose a time zone</option>' + list.map(z => `<option value="${z}">${name(z)}${z === dev ? ' — this device' : ''}</option>`).join('');
+})();
+
 /* step 1 */
 function toStep2() {
   clearNote('e1');
@@ -585,13 +596,14 @@ function toStep2() {
     ownerName: $('oName').value.trim(), businessName: $('bName').value.trim(),
     businessType: $('bType').value.trim(), ownerEmail: $('oEmail').value.trim(),
     pricingMethods: [...document.querySelectorAll('#bCharge input:checked')].map(cb => cb.value),
-    ownerPhone: $('oPhone').value.trim(), password: $('oPass').value
+    ownerPhone: $('oPhone').value.trim(), password: $('oPass').value, timezone: $('bTz').value
   };
   if (!v.ownerName || !v.businessName || !v.ownerEmail || !v.ownerPhone) {
     return note('e1', 'Fill in your name, business name, email and mobile number.');
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.ownerEmail)) return note('e1', "That email doesn't look right. Check it and try again.");
   if (v.password.length < 10) return note('e1', 'Your password needs at least 10 characters.');
+  if (!v.timezone) return note('e1', "Choose your business's time zone.");
   form = v;
   go(2);
 }

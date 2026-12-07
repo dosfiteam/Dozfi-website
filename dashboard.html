@@ -34,7 +34,11 @@ a{color:var(--purple)}
 .auth-demo-p{font-size:.78rem;color:var(--body);line-height:1.5;margin-bottom:10px}
 .demo-bar{position:sticky;top:0;z-index:30;background:#FFF4D6;border:1px solid #F1D48A;color:#5C4200;border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.82rem;line-height:1.45;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .demo-bar b{font-weight:800}
+.tz-note{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:.8rem;color:var(--body)}
 .demo-bar span{flex:1 1 380px}
+.demo-steps{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.78rem}
+.demo-steps button{border:1px solid #E7C873;background:#fff;color:#5C4200;border-radius:999px;padding:4px 10px;font-size:.76rem;font-weight:700;cursor:pointer}
+.demo-steps button i{font-style:normal;font-weight:500}
 .demo-bar button{flex:0 0 auto}
 .plain-list{margin:4px 0 6px 18px;padding:0;font-size:.84rem;color:var(--body);line-height:1.55}
 .plain-list li{margin-bottom:4px}
@@ -293,6 +297,20 @@ textarea.reply:focus{border-color:var(--purple)}
 .opp-why{font-size:.8rem;color:var(--body);line-height:1.55}
 .opp details{margin-top:6px}
 .opp summary{font-size:.8rem;font-weight:700;color:var(--purple);cursor:pointer}
+.finding{border-top:1px solid var(--line);padding:16px 0 4px}
+.finding:first-of-type{border-top:0;padding-top:6px}
+.finding-h{display:flex;gap:12px;align-items:flex-start}
+.finding-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--purple);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.impact{display:inline-block;margin-top:4px;background:#EAF7EF;color:#1D6B3D;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700}
+.impact i{font-style:normal;font-weight:500;opacity:.8}
+.impact.none{background:var(--bg);color:var(--body)}
+.finding details{margin-top:8px}
+.finding summary{font-size:.8rem;font-weight:700;color:var(--purple);cursor:pointer}
+.measure-line{font-size:.8rem;color:var(--body);background:var(--bg);border-radius:8px;padding:8px 10px;margin:10px 0}
+.result-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.86rem;flex-wrap:wrap}
+.result-v{text-align:right;min-width:140px}
+.link-row{display:flex;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center;font-size:.86rem}.link-row>div:first-child{flex:1 1 100%}
+.v-green{color:#1D7A44}
 
 /* ===== RESULTS EXTRAS ===== */
 .bars{display:flex;flex-direction:column;gap:7px}
@@ -398,6 +416,8 @@ textarea.reply:focus{border-color:var(--purple)}
   .side-nav{flex-direction:row;gap:4px} .nav-i{white-space:nowrap;padding:8px 11px}
   .side-foot{border:none;padding:0;margin-left:auto;flex-direction:row}
   .main{margin-left:0;padding:20px 16px 90px}
+  .side{flex-wrap:wrap;overflow-x:visible} .side-nav{flex-wrap:wrap}
+  .subtab-row{flex-wrap:wrap;overflow:visible} .subtab{white-space:nowrap}
   .metrics,.metrics.four{grid-template-columns:1fr 1fr} .two,.three,.map-grid,.choice-row{grid-template-columns:1fr}
 }
 @media(max-width:700px){
@@ -549,6 +569,7 @@ body:not(.sms-off) .sms-off-only{display:none!important}
 
   <main class="main">
     <div id="demoBar"></div>
+    <div id="tzNote"></div>
 
     <!-- ===== HOME ===== -->
     <section class="page on" id="page-home">
@@ -608,6 +629,7 @@ body:not(.sms-off) .sms-off-only{display:none!important}
         <button class="seg" data-f="cancelled" aria-pressed="false">Cancelled</button>
         <button class="seg" data-f="outcome" aria-pressed="false">Needs outcome</button>
         <button class="seg" data-f="past" aria-pressed="false">Past</button>
+        <button class="seg" data-f="missed" aria-pressed="false">Missed</button>
       </div>
       <div id="calBox"><div class="loading"><span class="spin"></span> Loading…</div></div>
       </div>
@@ -710,13 +732,18 @@ body:not(.sms-off) .sms-off-only{display:none!important}
           <div id="impDone"></div>
           <div class="notice" id="importMsg"></div>
           <div class="next-row" id="impNext" style="margin-bottom:14px"></div>
-          <div class="imp-guide">Upload the spreadsheet you already have: a customer list, an export from your booking app, a price list or a bank export. Dozfi reads the column headings, works out what's in the file and shows you exactly what it will add before anything is saved. Uploading the same file twice never creates duplicates.</div>
+          <div class="imp-guide">Upload the file you already have: a customer list, an export from your booking app, a price list or a bank export. Dozfi reads the column headings, works out what's in the file and shows you exactly what it will add before anything is saved. Uploading the same file twice never creates duplicates.
+            <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">Which files work?</summary><ul class="plain-list" style="margin-top:6px">
+              <li><b>Spreadsheets:</b> CSV, .xlsx or .xls with a heading row. Most booking and point-of-sale apps can export customers or appointments as CSV or Excel. Look for "Export" in their reports or client list.</li>
+              <li><b>Calendar files (.ics):</b> exported from Google Calendar (Settings, Import &amp; export), Apple Calendar (File, Export) or Outlook (Save calendar), or a booking app's calendar feed. Each event becomes an appointment; repeating events are expanded and all-day events are skipped.</li>
+              <li><b>Bank or sales exports</b> (CSV) for payments and expenses.</li>
+              <li>PDFs, screenshots and live calendar links can't be read. Dozfi doesn't sync with other apps on its own: upload a new file whenever you want to add more.</li></ul></details></div>
           <div id="impUpload">
             <div class="card-t" style="margin-bottom:12px">1. Upload your file</div>
             <div class="drop" id="drop">
               <div class="drop-h">Choose a file or drag it here</div>
-              <div class="drop-p">CSV, XLSX or XLS, up to about 5,000 rows</div>
-              <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden/>
+              <div class="drop-p">CSV or Excel (.xlsx, .xls) up to about 5,000 rows, or a calendar file (.ics)</div>
+              <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.ics" hidden/>
             </div>
             <div class="small muted" id="impFileName" style="margin-top:6px"></div>
           </div>
@@ -791,7 +818,7 @@ body:not(.sms-off) .sms-off-only{display:none!important}
         <button class="subtab" data-tab="svc-profit" aria-selected="false">Profitability</button>
       </div>
       <div class="subpage on" id="tab-svc-list">
-
+        <div id="linkBox"></div>
         <div class="card">
           <div class="card-h">
             <div><div class="card-t">Your services</div><div class="card-d">Changing a price here never changes appointments already booked.</div></div>
@@ -1058,6 +1085,9 @@ body:not(.sms-off) .sms-off-only{display:none!important}
         <button class="subtab" data-tab="opp-autopilot" aria-selected="false">Autopilot</button>
       </div>
       <div class="subpage on" id="tab-opp-ideas">
+        <div id="oppFindings"></div>
+        <div id="oppResults"></div>
+        <div class="sec-h" id="oppMoreH" style="margin-top:6px">More ideas</div>
         <div class="seg-row" id="oppCats"></div>
         <div id="oppList"></div>
       </div>
@@ -1180,6 +1210,7 @@ body:not(.sms-off) .sms-off-only{display:none!important}
             <div class="f"><label for="stPhone">Your mobile number</label><input id="stPhone" type="tel"/><div class="hint">Cancellation alerts and test reminders go here.</div></div>
             <div class="f"><label for="stValue">Default appointment value, optional</label><input id="stValue" type="number" min="0" placeholder="60"/><div class="hint">Used when an appointment has no value of its own.</div></div>
           </div>
+          <div class="f"><label for="stTz">Business time zone</label><select id="stTz"></select><div class="hint">Every appointment time, reminder and report uses this, wherever you sign in from.</div></div>
           <div class="f"><label for="stAddress">Business address, optional</label><input id="stAddress" placeholder="e.g. 123 Main St, Ballwin, MO 63011"/></div>
           <div class="f"><label for="stType">Type of business</label><input id="stType" list="bizTypes" placeholder="Type anything, like Mobile dog grooming" maxlength="120"/>
             <datalist id="bizTypes"><option>Hair salon</option><option>Barbershop</option><option>Nail salon</option><option>Spa</option><option>Massage</option><option>Dental office</option><option>Medical clinic</option><option>Chiropractor</option><option>Physical therapy</option><option>Personal trainer</option><option>Tutoring</option><option>Pet grooming</option><option>Auto repair</option><option>Cleaning service</option><option>Photography</option><option>Tattoo studio</option><option>Consulting</option></datalist></div>
@@ -1719,17 +1750,41 @@ async function busy(btn, fn, words) {
 /* ---------- dates ---------- */
 // A date with no time (2026-12-07) means that calendar day where the owner is. new Date('2026-12-07') would
 // read it as midnight UTC, which is the evening before in the US, so plain dates are read as local noon.
-const asDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? new Date(v.trim() + 'T12:00:00') : new Date(v);
-const dayKey = d => { d = asDate(d); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
-const startOfDay = (offset = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return d; };
-const fmtTime = iso => asDate(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-const fmtDay = iso => asDate(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+// ---- The business's own clock. Every date and time on screen, every calendar day and every time typed into
+// a form is in the BUSINESS's time zone, whatever time zone the owner's device is in (travelling, another office).
+const deviceTZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago'; } catch (e) { return 'America/Chicago'; } })();
+const BTZ = () => (typeof biz !== 'undefined' && biz && biz.timezone) || deviceTZ;
+const _zf = {};
+// The business-clock parts of an instant: year, month (1-12), day, hour, minute, weekday (0 = Sunday).
+function zp(d, tzIn) {
+  d = d instanceof Date ? d : new Date(d);
+  const tz = tzIn || BTZ();
+  const f = _zf[tz] || (_zf[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' }));
+  const o = {}; for (const p of f.formatToParts(d)) o[p.type] = p.value;
+  return { y: +o.year, m: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday) };
+}
+// The instant at which the business's clock reads y-m-d h:mi.
+function zdate(y, m, d, h = 12, mi = 0, tz) {
+  const want = Date.UTC(y, m - 1, d, h, mi); let t = want;
+  for (let i = 0; i < 3; i++) { const p = zp(new Date(t), tz); t += want - Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi); }
+  return new Date(t);
+}
+const zAddDays = (d, n) => { const p = zp(d), u = new Date(Date.UTC(p.y, p.m - 1, p.d + n)); return zdate(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate(), 12, 0); };
+const zDayStart = d => { const p = zp(d); return zdate(p.y, p.m, p.d, 0, 0); };
+const zFromInputs = (dateStr, timeStr) => { const [y, m, d] = String(dateStr).split('-').map(Number), [h, mi] = String(timeStr || '00:00').split(':').map(Number); return zdate(y, m, d, h, mi); };
+const zFmt = (d, opts) => asDate(d).toLocaleString([], Object.assign({ timeZone: BTZ() }, opts));
+// A plain date (2026-12-07) is that calendar day for the business, never the day before.
+const asDate = v => { if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim())) { const [y, m, d] = v.trim().split('-').map(Number); return zdate(y, m, d, 12, 0); } return new Date(v); };
+const dayKey = d => { const p = zp(asDate(d)); return `${p.y}-${p.m - 1}-${p.d}`; };
+const startOfDay = (offset = 0) => zDayStart(zAddDays(new Date(), offset));
+const fmtTime = iso => zFmt(iso, { hour: 'numeric', minute: '2-digit' });
+const fmtDay = iso => zFmt(iso, { weekday: 'short', month: 'short', day: 'numeric' });
 const fmtWhen = iso => `${fmtDay(iso)} · ${fmtTime(iso)}`;
 function dayLabel(iso) {
   const k = dayKey(iso);
   if (k === dayKey(startOfDay(0))) return 'Today';
   if (k === dayKey(startOfDay(1))) return 'Tomorrow';
-  return asDate(iso).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+  return zFmt(iso, { weekday: 'long', month: 'short', day: 'numeric' });
 }
 function ago(iso) {
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -1827,6 +1882,20 @@ $('demoBtn').onclick = async () => {
   b.disabled = false; b.textContent = 'Explore the demo business';
 };
 const isDemo = () => !!biz && biz.status === 'demo';
+// A small made-up schedule to try the upload step in the demo: new customers, a new service name and a completed visit.
+function demoSample() {
+  const d = n => ymd(zAddDays(new Date(), n));
+  const csv = ['Client,Mobile,Email,Date,Time,Service,Price,Status',
+    `Mia Hartley,(314) 555-0171,,${d(-12)},10:00 AM,Women's haircut,$65,Completed`,
+    `Mia Hartley,(314) 555-0171,,${d(9)},10:00 AM,Women's haircut,$65,Booked`,
+    `Jonah Price,(314) 555-0172,,${d(-5)},2:30 PM,Scalp treatment,$40,Completed`,
+    `Jonah Price,(314) 555-0172,,${d(16)},2:30 PM,Scalp treatment,$40,Booked`,
+    `Ruth Alder,,ruth.alder@example.com,${d(-3)},11:00 AM,Blowout,$45,`,
+    `Ruth Alder,,ruth.alder@example.com,${d(11)},11:00 AM,Blowout,$45,Booked`].join('\n') + '\n';
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'sample-schedule.csv'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+  startImport();
+  toast('A sample schedule (made up) was downloaded as sample-schedule.csv. Drop it into the upload box to see how Dozfi reads it.');
+}
 $('liEmail').onkeydown = e => { if (e.key === 'Enter') $('liBtn').click(); };
 
 $('fpBtn').onclick = async () => {
@@ -1868,7 +1937,13 @@ function boot() {
   $('appView').style.display = 'block';
   $('helpFab').style.display = 'block';
   $('sideBiz').textContent = biz.business_name || '';
-  $('demoBar').innerHTML = isDemo() ? `<div class="demo-bar"><span><b>Demo business.</b> Every customer, appointment and dollar here is made up. It isn't connected to any real account, never texts or emails anyone, and is deleted after 24 hours. Change anything you like.</span><button class="btn btn-sm btn-ghost" onclick="signOut()">Leave the demo</button></div>` : '';
+  $('demoBar').innerHTML = isDemo() ? `<div class="demo-bar"><span><b>Demo salon with made-up data.</b> It isn't connected to any real account, never texts, emails or charges anyone, and is deleted after 24 hours. Change anything you like.</span><button class="btn btn-sm btn-ghost" onclick="signOut()">Leave the demo</button>
+    <div class="demo-steps"><b>How Dozfi works, step by step:</b>
+      <button onclick="demoSample()">1. Upload records <i>(try a sample schedule)</i></button>
+      <button onclick="goToPage('services');setTimeout(()=>{const e=$('linkBox');if(e)e.scrollIntoView({block:'start'})},150)">2. Organized: link service names</button>
+      <button onclick="goToPage('insights','ins','ins-opps')">3. What Dozfi found</button>
+      <button onclick="goToPage('insights','ins','ins-opps');setTimeout(()=>{const e=document.querySelector('.finding');if(e)e.scrollIntoView({block:'center'})},200)">4. Act: “I did this”</button>
+      <button onclick="goToPage('insights','ins','ins-opps');setTimeout(()=>{const e=$('oppResults');if(e)e.scrollIntoView({block:'start'})},200)">5. Measured results</button></div></div>` : '';
   const billTab = document.querySelector('.subtab[data-tab="set-billing"]'); if (billTab) billTab.style.display = isDemo() ? 'none' : '';
   let isNew = false;
   $('welcomeBanner').innerHTML = '';
@@ -1878,7 +1953,8 @@ function boot() {
       <div class="banner-p">Start by adding your customers: upload the list or schedule you already have, or add them one at a time. Services and money are optional next steps.</div></div>`;
   }
   fillSettings();
-  ensureTimezone();
+  calDate = startOfDay(0); calView = window.innerWidth < 700 ? 'day' : 'week';
+  ensureTimezone(); renderTzNote();
   refreshAll(true);
   loadBilling();
 }
@@ -1896,6 +1972,7 @@ async function refreshAll(first) {
     segments: api('/segments/' + id).then(d => { S.segments = d.segments || {}; }),
     services: api('/services/' + id).then(d => { S.services = d.services || []; }),
     opps: api('/opportunities/' + id).then(d => { S.opps = d; }),
+    links: api('/service-links/' + id).then(d => { S.links = d; }),
     exps: api('/experiments/' + id).then(d => { S.exps = d.experiments || []; }),
     perf: loadPerf(),
     overview: loadOverview(),
@@ -1918,6 +1995,7 @@ async function refreshAll(first) {
   if (!first) onPageShow(currentPage(), true);
 }
 
+async function loadOpps() { S.opps = await api('/opportunities/' + biz.id); }
 async function loadRule() {
   let d = await api('/automation-rules/' + biz.id);
   let rule = (d.rules || []).find(r => r.builtin_key === 'reminder');
@@ -1932,7 +2010,7 @@ async function loadRule() {
 function renderAll() {
   if (!biz) return; // signed out while data was still loading
   const steps = [renderHome, renderClients, renderCalendar, renderSchedAlerts, renderHistory, renderComposeList, renderSegments,
-    renderResults, renderPerf, renderOpps, renderExperiments, renderServices, fillCalcServices, renderSlots, renderAutomations, renderReminderStatus, renderBell, applySmsLock];
+    renderResults, renderPerf, renderOpps, renderExperiments, renderServices, renderServiceLinks, fillCalcServices, renderSlots, renderAutomations, renderReminderStatus, renderBell, applySmsLock];
   // One screen failing to draw must never blank the others.
   for (const fn of steps) { try { fn(); } catch (e) { console.error(fn.name, e); } }
   if (S.panelId && $('apptPanel').classList.contains('on')) renderPanel();
@@ -1960,26 +2038,45 @@ function apptMins(a) {
   return s && Number(s.duration_minutes) > 0 ? Number(s.duration_minutes) : 60;
 }
 const apptEnd = a => new Date(new Date(a.starts_at).getTime() + apptMins(a) * 60000);
-const ymd = d => { d = asDate(d); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const hhmm = d => { d = new Date(d); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const ymd = d => { const p = zp(asDate(d)); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };
+const hhmm = d => { const p = zp(asDate(d)); return `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`; };
 const toMins = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
-const fmtMins = m => { const d = new Date(2000, 0, 1, Math.floor(m / 60), m % 60); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+const fmtMins = m => new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60), m % 60)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 function hoursSet() { return !!(biz.hours && Object.keys(biz.hours).length); }
 // Hours for a local date, or null if hours aren't set up. { closed } or { open, close, breaks }.
 function hoursOn(date) {
   if (!hoursSet()) return null;
   if ((biz.closures || []).includes(ymd(date))) return { closed: true, closure: true };
-  const h = biz.hours[String(new Date(date).getDay())];
+  const h = biz.hours[String(zp(asDate(date)).wd)];
   if (!h || h.closed) return { closed: true };
   return { open: toMins(h.open), close: toMins(h.close), breaks: (h.breaks || []).map(b => ({ start: toMins(b.start), end: toMins(b.end) })).filter(b => b.start != null && b.end > b.start) };
 }
 
-function ensureTimezone() {
+// The business keeps its own time zone. Signing in from another time zone never changes it; it is only
+// filled in once if an old account has none, and the owner can change it on purpose in Settings → Business.
+// The business time zone is never set or changed from the device automatically: an account without one is
+// asked to confirm it (renderTzNote), and it changes only when the owner saves it.
+function ensureTimezone() {}
+async function confirmTz(btn) {
+  const tz = $('tzConfirmSel').value;
   try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (!tz || biz.timezone === tz) return;
-    api('/business/' + biz.id, { method: 'PATCH', json: { timezone: tz } }).then(d => { biz = d.business; saveBiz(); }).catch(() => {});
+    const d = await busy(btn, () => api('/business/' + biz.id, { method: 'PATCH', json: { timezone: tz } }, "We couldn't save the time zone. Please try again."), { doing: 'Saving…', done: '✓ Saved' });
+    biz = d.business; saveBiz(); calDate = startOfDay(0); fillSettings(); renderTzNote(); renderAll();
   } catch (e) {}
+}
+function tzName(tz) { try { return new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'long' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName').value; } catch (e) { return tz; } }
+function renderTzNote() {
+  const el = $('tzNote'); if (!el) return;
+  if (biz && !biz.timezone && !isDemo()) {
+    const zones = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu', 'America/Puerto_Rico', 'America/Halifax', 'America/Toronto', 'America/Winnipeg', 'America/Edmonton', 'America/Vancouver', 'America/St_Johns'];
+    const list = zones.includes(deviceTZ) ? zones : [deviceTZ, ...zones];
+    el.innerHTML = `<div class="tz-note"><b>Confirm your business's time zone.</b> Appointment times, reminders and reports use it, wherever you sign in from. Until you save it, times show in this device's time zone.
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="tzConfirmSel" style="max-width:100%">${list.map(z => `<option value="${esc(z)}" ${z === deviceTZ ? 'selected' : ''}>${esc(tzName(z))} (${esc(z.split('/').pop().replace(/_/g, ' '))})</option>`).join('')}</select>
+      <button class="btn btn-sm" onclick="confirmTz(this)">Save time zone</button></div></div>`;
+    return;
+  }
+  el.innerHTML = biz && biz.timezone && biz.timezone !== deviceTZ
+    ? `<div class="tz-note">Times are shown in your business's time zone, <b>${esc(tzName(biz.timezone))}</b>. Your device is set to ${esc(tzName(deviceTZ))}. <button class="link-btn" onclick="goToPage('settings','settings','set-business')">Change the business time zone</button></div>` : '';
 }
 
 /* ---------- navigation ---------- */
@@ -2075,7 +2172,7 @@ function applySmsLock() {
 /* ---------- Insights and Settings → Customer texts: the existing sections, gathered into one place ---------- */
 (function gatherSections() {
   const take = (to, nodes) => nodes.forEach(n => n && to.appendChild(n));
-  take($('tab-ins-opps'), ['oppLocked', 'oppCats', 'oppList'].map(id => $(id)));
+  take($('tab-ins-opps'), ['oppFindings', 'oppResults', 'oppLocked', 'oppMoreH', 'oppCats', 'oppList'].map(id => $(id)));
   take($('tab-ins-margins'), [...$('tab-svc-profit').children]);
   take($('tab-ins-report'), [...$('page-results').children].filter(n => !n.classList.contains('head')));
   take($('tab-ins-tests'), [...$('tab-opp-tests').children]);
@@ -2229,7 +2326,7 @@ function apptBody() {
   const who = $('apCustomer').value;
   if (!editingAppt && !who) throw new Error('Choose a customer, or pick “Add a new customer”.');
   if (!$('apDate').value || !$('apTime').value) throw new Error('Pick a date and a time.');
-  const when = new Date(`${$('apDate').value}T${$('apTime').value}`);
+  const when = zFromInputs($('apDate').value, $('apTime').value);
   if (isNaN(when)) throw new Error('Pick a date and a time.');
   const sameTime = editingAppt && when.getTime() === new Date(editingAppt.starts_at).getTime();
   if (!sameTime && when <= new Date()) throw new Error('That time has already passed. Pick a future date and time.');
@@ -2335,13 +2432,13 @@ $('calPrev').onclick = () => moveCal(-1);
 $('calNext').onclick = () => moveCal(1);
 $('calToday').onclick = () => setCalView(calView, startOfDay(0));
 function moveCal(dir) {
-  const d = new Date(calDate);
-  if (calView === 'day') d.setDate(d.getDate() + dir);
-  else if (calView === 'week') d.setDate(d.getDate() + 7 * dir);
-  else { d.setDate(1); d.setMonth(d.getMonth() + dir); }
+  let d;
+  if (calView === 'day') d = zAddDays(calDate, dir);
+  else if (calView === 'week') d = zAddDays(calDate, 7 * dir);
+  else { const p = zp(calDate), u = new Date(Date.UTC(p.y, p.m - 1 + dir, 1)); d = zdate(u.getUTCFullYear(), u.getUTCMonth() + 1, 1); }
   setCalView(calView, d);
 }
-const weekStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; };
+const weekStart = d => zAddDays(d, -zp(asDate(d)).wd);
 function apptsOn(date) {
   const k = dayKey(date);
   return S.appts.filter(a => dayKey(a.starts_at) === k).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
@@ -2359,7 +2456,7 @@ function hoursLine(date) {
   return `Open ${fmtMins(h.open)} – ${fmtMins(h.close)}${h.breaks.length ? ` · break ${fmtMins(h.breaks[0].start)} – ${fmtMins(h.breaks[0].end)}` : ''}`;
 }
 // Day/Week time grid: each appointment sits at its real time and is as tall as it is long.
-function minsOf(dt) { const x = new Date(dt); return x.getHours() * 60 + x.getMinutes(); }
+function minsOf(dt) { const p = zp(dt); return p.h * 60 + p.mi; }
 function timeGrid(days) {
   let lo = 24 * 60, hi = 0, hadHours = false;
   days.forEach(d => {
@@ -2373,7 +2470,7 @@ function timeGrid(days) {
   let html = `<div class="tg"><div class="tg-in" style="grid-template-columns:58px repeat(${days.length},${colMin})"><div class="tg-corner"></div>`;
   days.forEach(d => {
     const n = apptsOn(d).filter(a => a.status !== 'cancelled').length, h = hoursOn(d);
-    html += `<div class="tg-h ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))" title="Open this day">${esc(d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }))}<span>${h && h.closed ? 'Closed' : plural(n, 'appointment')}</span></div>`;
+    html += `<div class="tg-h ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))" title="Open this day">${esc(zFmt(d, { weekday: 'short', month: 'short', day: 'numeric' }))}<span>${h && h.closed ? 'Closed' : plural(n, 'appointment')}</span></div>`;
   });
   html += `<div class="tg-times" style="height:${H}px">`;
   for (let m = lo; m < hi; m += 60) html += `<div class="tg-t${m === lo ? ' first' : ''}" style="top:${m - lo}px">${esc(fmtMins(m))}</div>`;
@@ -2425,9 +2522,10 @@ function renderCalendar() {
       confirmed: a => a.status === 'confirmed' && new Date(a.starts_at) > now,
       cancelled: a => a.status === 'cancelled',
       outcome: a => needsOutcome(a),
-      past: a => new Date(a.starts_at) <= now
+      past: a => new Date(a.starts_at) <= now,
+      missed: a => a.status === 'no_show' || (a.status === 'cancelled' && a.cancelled_by === 'customer' && a.cancelled_at && new Date(a.starts_at) - new Date(a.cancelled_at) < 86400000)
     }[f];
-    const list = S.appts.filter(pick).sort((a, b) => (f === 'past' || f === 'cancelled' ? -1 : 1) * (new Date(a.starts_at) - new Date(b.starts_at))).slice(0, 300);
+    const list = S.appts.filter(pick).sort((a, b) => (f === 'past' || f === 'cancelled' || f === 'missed' ? -1 : 1) * (new Date(a.starts_at) - new Date(b.starts_at))).slice(0, 300);
     $('calLabel').textContent = '';
     box.innerHTML = `<div class="card">${list.length ? `<table class="tbl stack"><thead><tr><th>When</th><th>Customer</th><th>Service</th><th>Price</th><th>Status</th></tr></thead><tbody>
       ${list.map(a => { const c = clientById(a.client_id); return `<tr class="click-row" onclick="openPanel('${a.id}')"><td>${esc(fmtWhen(a.starts_at))}</td><td><button class="cust-name">${esc(c ? c.name : 'Customer')}</button></td><td>${esc(a.service || '—')}</td><td>${a.value != null ? money(a.value) : '—'}</td><td>${apptTag(a)}</td></tr>`; }).join('')}</tbody></table>`
@@ -2438,10 +2536,10 @@ function renderCalendar() {
     let days;
     if (calView === 'day') {
       days = [new Date(calDate)];
-      $('calLabel').textContent = calDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+      $('calLabel').textContent = zFmt(calDate, { weekday: 'long', month: 'long', day: 'numeric' });
     } else {
-      const ws = weekStart(calDate), we = new Date(ws); we.setDate(we.getDate() + 6);
-      days = Array.from({ length: 7 }, (_, i) => { const x = new Date(ws); x.setDate(x.getDate() + i); return x; });
+      const ws = weekStart(calDate), we = zAddDays(ws, 6);
+      days = Array.from({ length: 7 }, (_, i) => zAddDays(ws, i));
       $('calLabel').textContent = `${fmtDay(ws)} – ${fmtDay(we)}`;
     }
     const live = days.flatMap(apptsOn).filter(a => a.status !== 'cancelled');
@@ -2453,17 +2551,16 @@ function renderCalendar() {
     return;
   }
   // month
-  const first = new Date(calDate.getFullYear(), calDate.getMonth(), 1);
-  $('calLabel').textContent = first.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  const cp = zp(calDate), first = zdate(cp.y, cp.m, 1);
+  $('calLabel').textContent = zFmt(first, { month: 'long', year: 'numeric' });
   const start = weekStart(first);
   let html = '<div class="mo">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="mo-h">${d}</div>`).join('');
-  const d = new Date(start);
   for (let i = 0; i < 42; i++) {
-    if (i === 35 && d.getMonth() !== first.getMonth()) break;
+    const d = zAddDays(start, i), dp = zp(d);
+    if (i === 35 && dp.m !== cp.m) break;
     const list = apptsOn(d).filter(a => a.status !== 'cancelled');
-    html += `<div class="mo-c ${d.getMonth() !== first.getMonth() ? 'out' : ''} ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))">
-      <span class="mo-d">${d.getDate()}</span>${list.slice(0, 3).map(chip).join('')}${list.length > 3 ? `<div class="mo-more">+${list.length - 3} more</div>` : ''}</div>`;
-    d.setDate(d.getDate() + 1);
+    html += `<div class="mo-c ${dp.m !== cp.m ? 'out' : ''} ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))">
+      <span class="mo-d">${dp.d}</span>${list.slice(0, 3).map(chip).join('')}${list.length > 3 ? `<div class="mo-more">+${list.length - 3} more</div>` : ''}</div>`;
   }
   box.innerHTML = html + '</div>';
 }
@@ -2531,7 +2628,7 @@ function renderPanel() {
     ${kv('Customer', c ? `<button class="link-btn" onclick="closePanel();openProfile('${c.id}')">${esc(c.name)}</button>` : 'Customer')}
     ${c ? kv('Contact', [esc(fmtPhone(c.phone)), esc(c.email || '')].filter(Boolean).join('<br>') || '—') : ''}
     ${kv('Service', esc(a.service || '—'))}
-    ${kv('Date', esc(new Date(a.starts_at).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })))}
+    ${kv('Date', esc(zFmt(a.starts_at, { weekday: 'long', month: 'long', day: 'numeric' })))}
     ${kv('Time', `${esc(fmtTime(a.starts_at))} – ${esc(fmtTime(apptEnd(a)))}`)}
     ${kv('Length', apptMins(a) + ' min' + (a.duration_minutes ? '' : ' (estimated)'))}
     ${a.actual_minutes ? kv('Actually took', a.actual_minutes + ' min') : ''}
@@ -2662,7 +2759,7 @@ function renderHistory() {
     if (m.type === 'cancellation') return false;
     const who = (clientById(m.client_id)?.name || '').toLowerCase();
     if (q && !(m.message || '').toLowerCase().includes(q) && !who.includes(q)) return false;
-    if (day) { const d = new Date(m.created_at); if (`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` !== day) return false; }
+    if (day) { if (ymd(m.created_at) !== day) return false; }
     return true;
   }).sort((a, b) => (new Date(a.created_at) - new Date(b.created_at)) * (oldFirst ? 1 : -1));
   if (!list.length) {
@@ -2971,6 +3068,9 @@ $('svSaveBtn').onclick = async () => {
     if (i >= 0) S.services[i] = d.service; else S.services.push(d.service);
     renderAll();
     setTimeout(() => closeSheet('serviceSheet'), 700);
+    // Appointments waiting for this service get linked to it; visits that only had estimated costs use the new costs.
+    if (d.linked || d.costsUpdated) { toast([d.linked ? `${plural(d.linked, 'past appointment')} linked to ${d.service.name}.` : '', d.costsUpdated ? `${plural(d.costsUpdated, 'completed visit')} now use${d.costsUpdated === 1 ? 's' : ''} these costs as an estimate.` : ''].filter(Boolean).join(' ')); refreshAll(); }
+    else loadServiceLinks();
   } catch (e) { note('svMsg', e.message); }
 };
 $('svArchiveBtn').onclick = () => editingSvc && archiveService(editingSvc.id, !editingSvc.archived, true);
@@ -2995,7 +3095,7 @@ async function applyPreset(btn) {
   if (!k) return toast('Choose your type of business first.');
   try {
     const d = await busy(btn, () => api('/presets/apply', { json: { industry: k } }, "We couldn't add those services."), { doing: 'Adding…', done: '✓ Added' });
-    toast(`Added ${plural(d.added, 'service')} from the ${k} list, with typical lengths and no prices. Edit or archive any that you don't offer.`);
+    toast(`Added ${plural(d.added, 'service')} from the ${k} list, with typical lengths and no prices. Edit or archive any that you don't offer.${d.linked ? ` ${plural(d.linked, 'past appointment')} linked to them.` : ''}`);
     refreshAll();
   } catch (e) { toast(e.message); }
 }
@@ -3145,6 +3245,10 @@ function fillSettings() {
   $('stPhone').value = fmtPhone(biz.owner_phone) || '';
   $('stValue').value = Number(biz.default_appointment_value) ? biz.default_appointment_value : '';
   $('stAddress').value = biz.address || '';
+  const zones = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu', 'America/Puerto_Rico', 'America/Halifax', 'America/Toronto', 'America/Winnipeg', 'America/Edmonton', 'America/Vancouver', 'America/St_Johns'];
+  const curTz = biz.timezone || deviceTZ;
+  if (!zones.includes(curTz)) zones.unshift(curTz);
+  $('stTz').innerHTML = zones.map(z => `<option value="${esc(z)}" ${z === curTz ? 'selected' : ''}>${esc(tzName(z))} (${esc(z.split('/').pop().replace(/_/g, ' '))})</option>`).join('');
   $('stEmail').textContent = biz.owner_email || '—';
   $('stBooking').value = biz.booking_link || '';
   $('stConfirmTpl').value = biz.confirm_reply_template || TPL_DEFAULTS.confirm;
@@ -3164,7 +3268,9 @@ async function saveBusiness(btn, fields, msgId) {
   clearNote(msgId);
   try {
     const d = await busy(btn, () => api('/business/' + biz.id, { method: 'PATCH', json: fields }, "We couldn't save your changes. Please try again."));
+    const tzChanged = d.business.timezone !== biz.timezone;
     biz = d.business; saveBiz();
+    if (tzChanged) { calDate = startOfDay(0); renderTzNote(); renderAll(); }
     $('sideBiz').textContent = biz.business_name || '';
     renderReminderPreview();
   } catch (e) { note(msgId, e.message); }
@@ -3174,7 +3280,7 @@ $('stSaveBtn').onclick = () => {
   saveBusiness($('stSaveBtn'), {
     business_name: $('stBizName').value.trim(), owner_name: $('stOwner').value.trim(),
     owner_phone: $('stPhone').value.trim(), default_appointment_value: parseFloat($('stValue').value) || 0,
-    address: $('stAddress').value.trim(), business_type: $('stType').value.trim(),
+    address: $('stAddress').value.trim(), business_type: $('stType').value.trim(), timezone: $('stTz').value,
     pricing_methods: [...document.querySelectorAll('#stCharge input:checked')].map(cb => cb.value)
   }, 'stMsg');
 };
@@ -3224,13 +3330,10 @@ document.addEventListener('keydown', e => {
 S.ovRange = '7';
 function loadOverview() { return api('/overview/' + biz.id + '?range=' + S.ovRange).then(d => { S.overview = d; }); }
 $('ovRange').onchange = async () => { S.ovRange = $('ovRange').value; try { await loadOverview(); } catch (e) {} renderHome(); };
-function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
+function greeting() { const h = zp(new Date()).h; return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 const signedMoney = n => (Number(n) < 0 ? '−' : '') + money(Math.abs(Number(n) || 0));
 
-function homeOpps() {
-  const top = S.opps && S.opps.top ? S.opps.top : [];
-  return smsOff() ? top.filter(x => x.category !== 'messaging') : top;
-}
+function homeOpps() { return S.opps && S.opps.findings ? S.opps.findings : []; }
 function renderOnboarding() {
   const o = S.onboarding;
   if (!o || o.dismissed) { $('onbBox').innerHTML = ''; return; }
@@ -3270,11 +3373,11 @@ function renderHome() {
   }
   const c = o.cards;
   const fin = c.financial.setupIncomplete
-    ? `<div class="v" style="font-size:1.05rem;margin-top:10px">Financial setup incomplete</div><div class="n">${esc(c.financial.label)}</div>`
-    : `<div class="v ${c.financial.profit < 0 ? 'money-neg' : 'v-purple'}">${signedMoney(c.financial.profit)}</div><div class="n">${esc(c.financial.label)}</div>`;
+    ? `<div class="v" style="font-size:1.05rem;margin-top:10px">${money(c.financial.revenue || 0)} received</div><div class="n">Profit not estimated: ${esc(c.financial.label.toLowerCase())}</div>`
+    : `<div class="v ${c.financial.profit < 0 ? 'money-neg' : 'v-purple'}">${signedMoney(c.financial.profit)}</div><div class="n">${esc(c.financial.label)} (estimate). ${money(c.financial.revenue)} received.</div>`;
   const off = smsOff();
   const topOpp = homeOpps()[0];
-  const oppCard = `<button class="ov-card" onclick="${topOpp ? `goToOpp('${esc(topOpp.id)}')` : "goToPage('opportunities')"}"><div class="l">Next opportunity</div>${topOpp ? `<div class="v" style="font-size:1rem;margin-top:10px">${esc(topOpp.title)}</div><div class="n">See why and what to do</div>` : '<div class="v" style="font-size:1rem;margin-top:10px">None yet</div><div class="n">Import past appointments and costs to see ideas</div>'}</button>`;
+  const oppCard = `<button class="ov-card" onclick="${topOpp ? `goToOpp('${esc(topOpp.id)}')` : "goToPage('opportunities')"}"><div class="l">Top finding</div>${topOpp ? `<div class="v" style="font-size:1rem;margin-top:10px">${esc(topOpp.title)}</div><div class="n">${topOpp.impact ? '≈ ' + esc(topOpp.impact.text) + ' (estimate)' : 'See why and what to do'}</div>` : '<div class="v" style="font-size:1rem;margin-top:10px">None yet</div><div class="n">Upload past appointments, prices and costs to see findings</div>'}</button>`;
   if (off) {
     $('ovCards').innerHTML = `
     <button class="ov-card" onclick="showList('upcoming')"><div class="l">Upcoming Appointments</div><div class="v">${c.upcoming.count}</div><div class="n">${esc(c.upcoming.label)}</div></button>
@@ -3296,6 +3399,11 @@ function renderHome() {
     ${pending.slice(0, 6).map(a => { const c = clientById(a.client_id); return `<div class="line"><div><button class="cust-name" onclick="openPanel('${a.id}')">${esc(c ? c.name : 'Customer')}</button><span class="muted"> · ${esc(fmtWhen(a.starts_at))}${a.service ? ' · ' + esc(a.service) : ''}</span></div>
       <div class="act-row"><button class="btn btn-sm" onclick="quickOutcome('${a.id}','complete',this)">Completed</button><button class="btn btn-ghost btn-sm" onclick="quickOutcome('${a.id}','no_show',this)">No-show</button></div></div>`; }).join('')}
     ${pending.length > 6 ? `<div class="card-d" style="margin-top:8px">And ${pending.length - 6} more. <button class="link-btn" onclick="showList('outcome')">See them all</button></div>` : ''}</div>` : '';
+  const fs = homeOpps().slice(0, 3), rs = (S.opps && S.opps.results) || [];
+  left += `<div class="card"><div class="card-h"><div><div class="card-t">What Dozfi found</div><div class="card-d">From your own records. Dollar amounts are estimates.</div></div><button class="link-btn" onclick="goToPage('opportunities')">See all</button></div>
+    ${fs.length ? fs.map((f, i) => `<div class="line click" onclick="goToOpp('${esc(f.id)}')"><div><div style="font-weight:700">${esc(f.title)}</div><div class="muted small">${f.impact ? '≈ ' + esc(f.impact.text) + ' · ' : ''}${esc(f.suggestion)}</div></div></div>`).join('')
+      : '<div class="none-line">Nothing yet. Findings appear once Dozfi has a few weeks of completed appointments with prices and costs.</div>'}
+    ${rs.length ? `<div class="sec-h">Results of what you changed</div>${rs.slice(0, 3).map(r => `<div class="kv"><span>${esc(r.title)}</span><span>${r.status === 'measured' ? `${fmtMeasure(r.measure, r.before)} → <b>${fmtMeasure(r.measure, r.after)}</b>` : r.status === 'measuring' ? 'Measuring until ' + esc(fmtDay(r.readyOn)) : 'Not enough data yet'}</span></div>`).join('')}` : ''}</div>`;
   left += `<div class="card"><div class="card-h"><div class="card-t">Business finances</div><button class="link-btn" onclick="goToPage('financials')">Open Money</button></div>
     ${hasMoney ? '<div id="ovChart" class="chart-wrap" style="min-height:180px"></div>' : `<div class="empty" style="padding:20px"><div class="empty-p">Record payments and expenses to see revenue and estimated profit over time.</div><button class="btn btn-ghost btn-sm" onclick="openFin('revenue')">Add Revenue</button></div>`}</div>`;
   left += `<div class="card"><div class="card-h"><div class="card-t">Upcoming appointments</div><button class="link-btn" onclick="goToPage('schedule')">Calendar</button></div>
@@ -3325,9 +3433,7 @@ function renderHome() {
     ${au.failedRecently ? `<div class="kv"><span>Failed texts (${S.ovRange} days)</span><span class="v-red">${au.failedRecently}</span></div>` : ''}
     ${au.messagingStatus === 'unavailable' ? `<div class="notice" style="display:block">Text reminders aren't available yet. Dozfi will let you know when texting is ready. Everything else works now.</div>` : au.messagingStatus !== 'active' ? `<div class="notice err" style="display:block">${au.messagingStatus === 'pending' ? 'Texting registration pending approval. Texts start once approved.' : 'Texting is paused. Email team@dozfi.com.'}</div>` : ''}
     ${alerts.length ? `<div class="sec-h">Schedule alerts</div>${alerts.slice(0, 3).map(x => `<div class="alert-row"><span>${esc(x.text)}</span><button class="link-btn" onclick="openPanel('${x.id}')">Open</button></div>`).join('')}` : ''}</div>`;
-  const top = homeOpps();
-  right += `<div class="card"><div class="card-h"><div class="card-t">Suggested opportunities</div><button class="link-btn" onclick="goToPage('opportunities')">See all</button></div>
-    ${top.length ? top.map(op => `<div class="line click" onclick="goToOpp('${esc(op.id)}')"><div><div style="font-weight:700">${esc(op.title)}</div><div class="muted small">${esc(oppSuggest(op))}</div></div></div>`).join('') : '<div class="none-line">Nothing right now.</div>'}</div>`;
+
   if (!off) right += `<div class="card"><div class="card-t" style="margin-bottom:8px">Recent customer replies</div>
     ${(o.replies || []).length ? o.replies.map(m => `<div class="rev-item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:.86rem">${esc(m.customer || fmtPhone(m.to_phone))}</strong><span class="muted small">${esc(ago(m.created_at))}</span></div>
       <div class="rev-msg">“${esc(m.message)}”</div>${m.status === 'needs_review' ? `<div class="act-row"><span class="tag rev">Needs review</span>${m.client_id ? `<button class="btn btn-sm" onclick="openProfile('${m.client_id}','msgs')">Reply</button>` : ''}<button class="btn btn-ghost btn-sm" onclick="markHandled('${m.id}', this)">Mark handled</button></div>` : ''}</div>`).join('')
@@ -3405,6 +3511,8 @@ function renderClients() {
   const q = $('clientSearchBox').value.trim().toLowerCase();
   const qd = q.replace(/\D/g, '');
   let list = S.clients.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) || (qd && String(c.phone || '').replace(/\D/g, '').includes(qd)));
+  const only = S.onlyClients; if (only) list = list.filter(c => only.has(c.id));
+  const onlyNote = only ? `<div class="notice" style="display:block;margin-bottom:10px">Showing the ${plural(list.length, 'customer')} from a finding. <button class="link-btn" onclick="S.onlyClients=null;renderClients()">Show everyone</button></div>` : '';
   if (!list.length) {
     box.innerHTML = `<div class="empty"><div class="empty-h">No customers match “${esc($('clientSearchBox').value.trim())}”.</div><div class="empty-p">Check the spelling, or search by phone number.</div></div>`;
     return;
@@ -3421,7 +3529,7 @@ function renderClients() {
     return (x.c.name || '').localeCompare(y.c.name || '');
   });
   const off = smsOff();
-  box.innerHTML = `<div class="card-d" style="margin:0 0 8px">Click a customer to see every appointment they've had and booked.</div><table class="tbl stack"><thead><tr><th>Customer</th><th>Next visit</th><th>Upcoming</th><th>Last visit</th><th>All visits</th>${off ? '' : '<th>Texts</th>'}<th></th></tr></thead><tbody>
+  box.innerHTML = `${onlyNote}<div class="card-d" style="margin:0 0 8px">Click a customer to see every appointment they've had and booked.</div><table class="tbl stack"><thead><tr><th>Customer</th><th>Next visit</th><th>Upcoming</th><th>Last visit</th><th>All visits</th>${off ? '' : '<th>Texts</th>'}<th></th></tr></thead><tbody>
     ${rows.map(({ c, next, last, count, upcoming }) => { const [st, cls] = commStatus(c); return `<tr class="click-row" onclick="openProfile('${c.id}')">
       <td><button class="cust-name">${esc(c.name)}</button><div class="cust-phone">${esc(contactLine(c))}</div></td>
       <td>${next ? `<div>${esc(fmtWhen(next.starts_at))}</div>${apptTag(next)}` : '<span class="muted">None</span>'}</td>
@@ -3797,9 +3905,184 @@ drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); };
 fileInput.onchange = e => { if (e.target.files[0]) readFile(e.target.files[0]); };
+/* ---------- CALENDAR FILES (.ics from Google Calendar, Apple Calendar, Outlook and booking apps) ---------- */
+// Each event becomes a row: Title, Start (in the business's time zone), Length, Attendee name and email, a phone number
+// found in the notes, Notes, Location and Status. Repeating events are expanded from 400 days ago to 180 days ahead.
+const WIN_TZ = { 'Eastern Standard Time': 'America/New_York', 'Central Standard Time': 'America/Chicago', 'Mountain Standard Time': 'America/Denver',
+  'US Mountain Standard Time': 'America/Phoenix', 'Pacific Standard Time': 'America/Los_Angeles', 'Alaskan Standard Time': 'America/Anchorage',
+  'Hawaiian Standard Time': 'Pacific/Honolulu', 'Atlantic Standard Time': 'America/Halifax', 'Newfoundland Standard Time': 'America/St_Johns', 'GMT Standard Time': 'Europe/London', 'UTC': 'UTC' };
+function icsTz(name) {
+  const n = String(name || '').replace(/^"|"$/g, '').trim();
+  const ok = tz => { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } };
+  if (WIN_TZ[n]) return WIN_TZ[n];
+  if (ok(n)) return n;
+  const area = n.match(/((?:America|Europe|Asia|Africa|Australia|Pacific|Atlantic|Indian|Antarctica)\/[A-Za-z_\-]+(?:\/[A-Za-z_\-]+)?)$/);
+  if (area && ok(area[1])) return area[1];
+  const win = n.replace(/^\(?(GMT|UTC)[+-]?\d{0,2}:?\d{0,2}\)?\s*/i, '').trim();
+  const hit = Object.keys(WIN_TZ).find(k => k.toLowerCase() === win.toLowerCase() || k.replace(' Standard', '').toLowerCase() === win.toLowerCase());
+  return hit ? WIN_TZ[hit] : null;
+}
+function parseIcs(text) {
+  const lines = String(text).replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+  const unesc = v => String(v || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim();
+  const events = []; let ev = null, depth = 0;
+  for (const raw of lines) {
+    if (/^BEGIN:VEVENT/i.test(raw)) { ev = { attendees: [], exdates: [], rdates: [], rrules: 0, unsupported: [] }; continue; }
+    if (/^END:VEVENT/i.test(raw)) { if (ev) events.push(ev); ev = null; continue; }
+    if (!ev) continue;
+    if (/^BEGIN:/i.test(raw)) { depth++; continue; } if (/^END:/i.test(raw)) { depth--; continue; } if (depth > 0) continue; // skip VALARM etc.
+    const i = raw.indexOf(':'); if (i < 0) continue;
+    const head = raw.slice(0, i), value = raw.slice(i + 1);
+    const [nameRaw, ...paramList] = head.split(';'); const name = nameRaw.toUpperCase();
+    const params = {}; paramList.forEach(p => { const j = p.indexOf('='); if (j > 0) params[p.slice(0, j).toUpperCase()] = p.slice(j + 1).replace(/^"|"$/g, ''); });
+    if (name === 'SUMMARY') ev.summary = unesc(value);
+    else if (name === 'DESCRIPTION') ev.description = unesc(value);
+    else if (name === 'LOCATION') ev.location = unesc(value);
+    else if (name === 'STATUS') ev.status = value.trim().toUpperCase();
+    else if (name === 'UID') ev.uid = value.trim();
+    else if (name === 'RRULE') { ev.rrule = value.trim(); ev.rrules++; }
+    else if (name === 'EXRULE') ev.unsupported.push('a rule for skipping repeats (EXRULE)');
+    else if (name === 'RDATE') { if (/PERIOD/i.test(params.VALUE || '') || /\//.test(value)) ev.unsupported.push('extra dates given as time periods (RDATE)'); else value.split(',').forEach(v => ev.rdates.push({ value: v.trim(), tz: params.TZID })); }
+    else if (name === 'DTSTART') ev.start = { value: value.trim(), tz: params.TZID, date: params.VALUE === 'DATE' || /^\d{8}$/.test(value.trim()) };
+    else if (name === 'DTEND') ev.end = { value: value.trim(), tz: params.TZID, date: params.VALUE === 'DATE' || /^\d{8}$/.test(value.trim()) };
+    else if (name === 'DURATION') ev.duration = value.trim();
+    else if (name === 'RECURRENCE-ID') { ev.recurrenceId = { value: value.trim(), tz: params.TZID }; if (params.RANGE) ev.unsupported.push('a change to "this and all following" repeats (RANGE)'); }
+    else if (name === 'EXDATE') value.split(',').forEach(v => ev.exdates.push({ value: v.trim(), tz: params.TZID }));
+    else if (name === 'ORGANIZER') ev.organizer = value.replace(/^mailto:/i, '').trim().toLowerCase();
+    else if (name === 'ATTENDEE') ev.attendees.push({ name: params.CN || '', email: value.replace(/^mailto:/i, '').trim() });
+  }
+  // A date-time from the file as an instant. Z = UTC; TZID = that zone's clock; neither = defTz (the event's own
+  // zone for EXDATE / RECURRENCE-ID / UNTIL, which follow DTSTART), else the business's clock.
+  const zoneOf = d => !d ? BTZ() : /Z$/.test(d.value) ? 'UTC' : d.tz ? icsTz(d.tz) || BTZ() : BTZ();
+  const instant = (d, defTz) => {
+    if (!d) return null;
+    const m = d.value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/); if (!m) return null;
+    const [, y, mo, da, h = '00', mi = '00', , z] = m;
+    if (z) return new Date(Date.UTC(+y, +mo - 1, +da, +h, +mi));
+    return zdate(+y, +mo, +da, +h, +mi, d.tz ? icsTz(d.tz) || BTZ() : defTz || BTZ());
+  };
+  const durMins = s => { const m = String(s || '').match(/^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/); return m ? ((+m[1] || 0) * 10080 + (+m[2] || 0) * 1440 + (+m[3] || 0) * 60 + (+m[4] || 0)) : null; };
+  const lo = Date.now() - 400 * 86400000, hi = Date.now() + 180 * 86400000;
+  // Changed single occurrences (RECURRENCE-ID) are matched in the repeating event's own time zone.
+  const zoneByUid = {}; events.filter(e => !e.recurrenceId && e.start).forEach(e => { zoneByUid[e.uid] = zoneOf(e.start); });
+  const overrides = new Map(); events.filter(e => e.recurrenceId).forEach(e => { const t = instant(e.recurrenceId, zoneByUid[e.uid]); if (t) overrides.set(e.uid + '|' + t.getTime(), e); });
+  const out = []; let allDay = 0, outside = 0;
+  const addRow = (e, start, mins) => {
+    if (start.getTime() < lo || start.getTime() > hi) { outside++; return; }
+    const who = e.attendees.find(a => a.email.toLowerCase() !== e.organizer) || e.attendees[0] || {};
+    const phone = ((e.description || '') + ' ' + (e.location || '')).match(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/);
+    out.push({ 'Title': e.summary || '', 'Start': `${ymd(start)} ${hhmm(start)}`, 'Length (minutes)': mins || '',
+      'Attendee name': who.name || '', 'Attendee email': who.email && /@/.test(who.email) ? who.email : '', 'Phone (from notes)': phone ? phone[0].trim() : '',
+      'Notes': (e.description || '').slice(0, 300), 'Location': e.location || '', 'Status': e.status === 'CANCELLED' ? 'Cancelled' : '' });
+  };
+  // Calendar-day arithmetic (no clock involved): [y, m, d] plus n days, days in a month, weekday.
+  const civ = (y, m, d) => { const u = new Date(Date.UTC(y, m - 1, d)); return [u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate()]; };
+  const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const wdOf = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  // Rules Dozfi can't follow exactly are reported, and the whole file is refused: never a wrong appointment.
+  const problems = [];
+  const problem = (e, why) => { if (!problems.some(p => p.title === (e.summary || 'Untitled event') && p.why === why)) problems.push({ title: e.summary || 'Untitled event', why }); };
+  const SUPPORTED = { DAILY: ['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYDAY', 'BYMONTH'],
+    WEEKLY: ['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYDAY', 'BYSETPOS'],
+    MONTHLY: ['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYDAY', 'BYMONTHDAY', 'BYSETPOS'],
+    YEARLY: ['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYMONTH', 'BYDAY', 'BYMONTHDAY', 'BYSETPOS'] };
+  const PART_WHY = { BYHOUR: 'repeats at several times of day (BYHOUR)', BYMINUTE: 'repeats at several minutes past the hour (BYMINUTE)', BYSECOND: 'repeats by the second (BYSECOND)',
+    BYWEEKNO: 'repeats in numbered weeks of the year (BYWEEKNO)', BYYEARDAY: 'repeats on numbered days of the year (BYYEARDAY)', RSCALE: 'a non-standard calendar (RSCALE)', SKIP: 'a non-standard calendar (SKIP)' };
+  for (const e of events) {
+    e.unsupported.forEach(w => problem(e, w));
+    if (e.rrules > 1) problem(e, 'more than one repeat rule');
+    [e.start, e.end, e.recurrenceId, ...e.exdates, ...e.rdates].forEach(d => { if (d && d.tz && !icsTz(d.tz)) problem(e, `a time zone Dozfi doesn't recognise (${d.tz})`); });
+    if (e.rrule && e.start && !e.start.date) {
+      const r = Object.fromEntries(e.rrule.split(';').filter(Boolean).map(x => x.split('=')).map(([k, v]) => [String(k).toUpperCase(), String(v || '').toUpperCase()]));
+      const ok = SUPPORTED[r.FREQ];
+      if (!ok) problem(e, `repeats every ${String(r.FREQ || '?').toLowerCase()} (FREQ=${r.FREQ || '?'})`);
+      else Object.keys(r).filter(k => !ok.includes(k)).forEach(k => problem(e, PART_WHY[k] || `a repeat rule Dozfi doesn't support for ${r.FREQ.toLowerCase()} repeats (${k})`));
+      if (r.BYDAY && ['DAILY', 'WEEKLY'].includes(r.FREQ) && /\d/.test(r.BYDAY)) problem(e, 'numbered weekdays in a daily or weekly repeat (BYDAY)');
+      if (r.BYDAY && r.FREQ === 'YEARLY' && !r.BYMONTH) problem(e, 'numbered weekdays across a whole year (BYDAY without BYMONTH)');
+      if (r.WKST && !DAYS.includes(r.WKST)) problem(e, `an unknown week start (WKST=${r.WKST})`);
+      if (r.BYSETPOS && !(r.BYDAY || r.BYMONTHDAY)) problem(e, 'a position rule with nothing to pick from (BYSETPOS)');
+      if (r.UNTIL && r.COUNT) problem(e, 'both an end date and a number of repeats');
+    }
+    if (e.rdates.some(d => /^\d{8}$/.test(d.value)) && e.start && !e.start.date) problem(e, 'extra dates with no time of day (RDATE)');
+  }
+  if (problems.length) return { rows: [], allDay, outside, events: events.length, problems };
+
+  for (const e of events) {
+    if (e.recurrenceId) continue;
+    if (!e.start || e.start.date) { allDay++; continue; }
+    const EZ = zoneOf(e.start);
+    const s0 = instant(e.start); if (!s0) continue;
+    const mins = e.end && !e.end.date ? Math.round((instant(e.end, EZ) - s0) / 60000) : durMins(e.duration);
+    const ex = new Set(), exDays = new Set();
+    e.exdates.forEach(x => { if (/^\d{8}$/.test(x.value)) exDays.add(x.value); else { const t = instant(x, EZ); if (t) ex.add(t.getTime()); } });
+    const skipped = t => { if (ex.has(t.getTime())) return true; const ep = zp(t, EZ); return exDays.has(`${ep.y}${String(ep.m).padStart(2, '0')}${String(ep.d).padStart(2, '0')}`); };
+    const seen = new Set();
+    const emit = t => {
+      if (seen.has(t.getTime())) return; seen.add(t.getTime());
+      if (skipped(t)) return;
+      const o = overrides.get(e.uid + '|' + t.getTime());
+      if (o) { if (o.start && !o.start.date) { const os = instant(o.start, EZ); addRow(Object.assign({}, e, o, { attendees: o.attendees.length ? o.attendees : e.attendees }), os, o.end ? Math.round((instant(o.end, EZ) - os) / 60000) : mins); } }
+      else addRow(e, t, mins);
+    };
+    // Extra single dates (RDATE) are added on top of the repeat rule; they don't count towards COUNT.
+    const extra = e.rdates.map(d => instant(d, EZ)).filter(Boolean);
+    if (!e.rrule) { emit(s0); extra.forEach(emit); continue; }
+    // Repeating event, expanded on the EVENT's own clock (so 10:00 stays 10:00 there across daylight-saving changes, and
+    // a UTC event stays at the same UTC time). Supported: DAILY (BYDAY, BYMONTH as filters), WEEKLY (BYDAY), MONTHLY
+    // (BYDAY like 2TU or -1FR, BYMONTHDAY), YEARLY (BYMONTH with BYMONTHDAY or BYDAY), BYSETPOS, WKST, INTERVAL, COUNT,
+    // UNTIL (a date-only UNTIL includes that whole day). Anything else was refused above.
+    const r = Object.fromEntries(e.rrule.split(';').filter(Boolean).map(x => x.split('=')).map(([k, v]) => [k.toUpperCase(), String(v || '').toUpperCase()]));
+    const step = Math.max(1, +r.INTERVAL || 1), count = +r.COUNT || Infinity;
+    let until = null;
+    if (r.UNTIL) { const u = r.UNTIL.match(/^(\d{4})(\d{2})(\d{2})$/); until = u ? zdate(+u[1], +u[2], +u[3], 23, 59, EZ) : instant({ value: r.UNTIL }, EZ); }
+    const p = zp(s0, EZ);
+    const byday = r.BYDAY ? r.BYDAY.split(',').map(x => { const m = x.match(/^([+-]?\d+)?([A-Z]{2})$/); return m ? { n: m[1] ? +m[1] : 0, wd: DAYS.indexOf(m[2]) } : null; }).filter(x => x && x.wd >= 0) : null;
+    const bymd = r.BYMONTHDAY ? r.BYMONTHDAY.split(',').map(Number).filter(Boolean) : null;
+    const bymonth = r.BYMONTH ? r.BYMONTH.split(',').map(Number).filter(x => x >= 1 && x <= 12) : null;
+    const setpos = r.BYSETPOS ? r.BYSETPOS.split(',').map(Number).filter(Boolean) : null;
+    const wkst = r.WKST ? DAYS.indexOf(r.WKST) : 1; // weeks start on Monday unless the file says otherwise
+    // Days of one month that match BYMONTHDAY / BYDAY (numbered within the month), or DTSTART's day.
+    const monthDays = (y, m) => {
+      const last = dim(y, m);
+      if (bymd) { let ds = bymd.map(x => x > 0 ? x : last + 1 + x).filter(x => x >= 1 && x <= last); if (byday) ds = ds.filter(x => byday.some(b => b.wd === wdOf(y, m, x))); return ds; }
+      if (byday) { const set = new Set(); for (const b of byday) { const all = []; for (let x = 1; x <= last; x++) if (wdOf(y, m, x) === b.wd) all.push(x); if (!b.n) all.forEach(x => set.add(x)); else { const x = b.n > 0 ? all[b.n - 1] : all[all.length + b.n]; if (x) set.add(x); } } return [...set]; }
+      return p.d <= last ? [p.d] : [];
+    };
+    const pick = days => { days = days.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2])); if (!setpos) return days; const out2 = []; setpos.forEach(sp => { const d = sp > 0 ? days[sp - 1] : days[days.length + sp]; if (d && !out2.includes(d)) out2.push(d); }); return out2.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2])); };
+    const ws0 = civ(p.y, p.m, p.d - ((p.wd - wkst + 7) % 7)); // start of DTSTART's week
+    let n = 0;
+    // Without COUNT, old series jump ahead to shortly before the import window (periods measured generously, so
+    // nothing in the window is skipped).
+    const PERIOD = { DAILY: 1, WEEKLY: 7, MONTHLY: 31, YEARLY: 366 }[r.FREQ] * step * 86400000;
+    const k0 = count === Infinity ? Math.max(0, Math.floor((lo - s0.getTime()) / PERIOD) - 2) : 0;
+    for (let k = k0; k < k0 + 5000 && n < count; k++) {
+      let days = [];
+      if (r.FREQ === 'DAILY') { const d = civ(p.y, p.m, p.d + k * step); if ((!byday || byday.some(b => b.wd === wdOf(...d))) && (!bymonth || bymonth.includes(d[1]))) days = [d]; }
+      else if (r.FREQ === 'WEEKLY') { const ws = civ(ws0[0], ws0[1], ws0[2] + k * 7 * step); days = pick((byday ? [...new Set(byday.map(b => b.wd))] : [p.wd]).map(w => civ(ws[0], ws[1], ws[2] + ((w - wkst + 7) % 7)))); }
+      else if (r.FREQ === 'MONTHLY') { const [y, m] = civ(p.y, p.m + k * step, 1); days = pick(monthDays(y, m).map(x => [y, m, x])); }
+      else if (r.FREQ === 'YEARLY') { const y = p.y + k * step; days = pick((bymonth || [p.m]).flatMap(m => (bymd || byday ? monthDays(y, m) : (p.d <= dim(y, m) ? [p.d] : [])).map(x => [y, m, x]))); }
+      let stop = false;
+      for (const [y, m, d] of days) {
+        const t = zdate(y, m, d, p.h, p.mi, EZ);
+        if (t < s0) continue;
+        if ((until && t > until) || t.getTime() > hi || n >= count) { stop = true; break; }
+        n++; emit(t);
+      }
+      if (stop) break;
+    }
+    // A start date that its own rule wouldn't produce is read differently by different calendar apps: refuse it.
+    if (k0 === 0 && !seen.has(s0.getTime())) problem(e, "a start date that doesn't fit its own repeat rule");
+    extra.forEach(emit);
+  }
+  if (problems.length) return { rows: [], allDay, outside, events: events.length, problems };
+  out.sort((a, b) => a.Start < b.Start ? -1 : a.Start > b.Start ? 1 : 0);
+  return { rows: out, allDay, outside, events: events.length };
+}
 function readFile(file) {
   clearNote('importMsg');
-  if (!/\.(csv|xlsx|xls)$/i.test(file.name)) return note('importMsg', "We couldn't read that file. Save it as CSV or Excel and try again.");
+  if (/\.ics$/i.test(file.name)) return readIcsFile(file);
+  if (!/\.(csv|xlsx|xls)$/i.test(file.name)) return note('importMsg', "Dozfi reads CSV, Excel (.xlsx or .xls) and calendar (.ics) files. Save or export your file as one of those and try again.");
   const reader = new FileReader();
   reader.onerror = () => note('importMsg', "We couldn't read that file. Save it as CSV or Excel and try again.");
   reader.onload = e => {
@@ -3824,6 +4107,29 @@ function readFile(file) {
   };
   reader.readAsArrayBuffer(file);
 }
+function readIcsFile(file) {
+  const reader = new FileReader();
+  reader.onerror = () => note('importMsg', "We couldn't read that calendar file. Export it again and try once more.");
+  reader.onload = e => {
+    try {
+      const r = parseIcs(e.target.result);
+      if (r.problems) {
+        // Refuse the whole file rather than create appointments on the wrong days.
+        parsed = null; $('impResults').innerHTML = ''; $('impDone').innerHTML = ''; $('impNext').innerHTML = ''; $('importBtn').disabled = true;
+        $('impFileName').textContent = `${file.name} · not imported`;
+        const shown = r.problems.slice(0, 8).map(p => `“${p.title}”: ${p.why}`).join('; ');
+        return note('importMsg', `Nothing was imported. Dozfi can't be sure it would read every repeating event in this file correctly, and it won't guess. ${shown}${r.problems.length > 8 ? `; and ${r.problems.length - 8} more` : ''}. Change or remove those events in your calendar and export it again, or export a CSV or Excel file from your booking app instead.`);
+      }
+      if (!r.rows.length) return note('importMsg', r.events ? `That calendar file has ${plural(r.events, 'event')}, but none with a start time between 400 days ago and 180 days from now${r.allDay ? ` (${plural(r.allDay, 'all-day event')} skipped)` : ''}.` : "That calendar file has no events.");
+      parsed = { rows: r.rows, text: null, cols: Object.keys(r.rows[0]), ics: r };
+      $('impFileName').textContent = `${file.name} · ${plural(r.rows.length, 'appointment')}${r.allDay ? ` · ${plural(r.allDay, 'all-day event')} skipped` : ''}${r.outside ? ` · ${r.outside} outside the date range skipped` : ''}`;
+      $('impDone').innerHTML = ''; $('impNext').innerHTML = '';
+      selectImportMode('both', true);
+      $('impDetected').innerHTML = `Dozfi read this as <b>a calendar file</b> with ${plural(r.rows.length, 'appointment')}. Calendars don't have a set place for the customer's name or service, so check the Name and Service columns below before importing.`;
+    } catch (err) { note('importMsg', "We couldn't read that calendar file. Export it again and try once more."); }
+  };
+  reader.readAsText(file);
+}
 function guess(cols, words, not) {
   const norm = c => c.toLowerCase().replace(/[^a-z]/g, '');
   return cols.find(c => words.some(w => norm(c).includes(w)) && !(not || []).some(w => norm(c).includes(w))) || '';
@@ -3839,12 +4145,14 @@ function buildMapping() {
   const NOT_PERSON = ['service', 'staff', 'business', 'employee', 'provider', 'item', 'product', 'company'];
   const first = guess(cols, ['firstname', 'first', 'given'], NOT_PERSON), last = guess(cols, ['lastname', 'last', 'surname', 'family'], NOT_PERSON);
   $('mapName').value = importMode === 'services' ? (guess(cols, ['service', 'name', 'item', 'treatment']) || cols[0])
-    : (first && last && first !== last ? first : guess(cols, ['client', 'customer', 'fullname', 'guest', 'patient'], NOT_PERSON) || guess(cols, ['name'], NOT_PERSON.concat(['last'])) || first) || (importMode === 'appointments' ? '' : cols[0]);
+    : (first && last && first !== last ? first : guess(cols, ['client', 'customer', 'fullname', 'guest', 'patient', 'attendeename'], NOT_PERSON) || guess(cols, ['name'], NOT_PERSON.concat(['last'])) || first) || (importMode === 'appointments' ? '' : cols[0]);
   $('mapLast').value = first && last && first !== last && $('mapName').value === first ? last : '';
   $('mapPhone').value = guess(cols, ['phone', 'mobile', 'cell', 'tel'], ['email']) || guess(cols, ['number'], ['invoice', 'order', 'account', 'id', 'confirmation', 'transaction']);
   $('mapDate').value = guess(cols, ['date', 'appointment', 'appt', 'booking', 'when', 'start'], ['time']) || guess(cols, ['date', 'start']);
   $('mapTime').value = guess(cols, ['time'], ['date']);
   $('mapService').value = guess(cols, ['service', 'treatment', 'type']);
+  // Calendar files: with attendee names, the event title is usually the service; without them, it's usually who is coming.
+  if (parsed.ics) { const named = parsed.rows.some(r => r['Attendee name']); $('mapService').value = named ? 'Title' : ''; if (!named) $('mapName').value = 'Title'; }
   $('mapValue').value = guess(cols, ['value', 'price', 'amount', 'cost', 'total']);
   $('mapPrice').value = guess(cols, ['price', 'cost', 'rate', 'amount', 'fee']);
   $('mapDuration').value = guess(cols, ['duration', 'length', 'minutes', 'mins', 'time']);
@@ -3895,7 +4203,7 @@ function dateParts(text, raw) {
   if (m) [, y, mo, dd, h, mi, ap] = m;
   else if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:,?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])?\.?m?\.?)?/i))) { [, mo, dd, y, h, mi, ap] = m; if (y.length === 2) y = '20' + y; }
   else {
-    const x = raw instanceof Date && !isNaN(raw) ? raw : asDate(t);
+    const x = raw instanceof Date && !isNaN(raw) ? raw : new Date(t);
     if (!t && !(raw instanceof Date)) return null;
     if (isNaN(x)) return null;
     return { y: x.getFullYear(), mo: x.getMonth() + 1, d: x.getDate(), h: x.getHours(), mi: x.getMinutes(), hasTime: !!(x.getHours() || x.getMinutes()) };
@@ -3911,15 +4219,17 @@ function rowStart(r, tr) {
   if (!dc || r[dc] === '' || r[dc] == null) return { ok: false, why: 'date' };
   const p = dateParts(tr && tr[dc] !== undefined ? tr[dc] : (r[dc] instanceof Date ? '' : r[dc]), r[dc]);
   if (!p) return { ok: false, why: 'date', bad: true };
-  const d = new Date(p.y, p.mo - 1, p.d, p.h, p.mi, 0, 0);
-  if (isNaN(d)) return { ok: false, why: 'date', bad: true };
+  // The file's date and time are the business's local time.
+  let h = p.h, mi = p.mi;
   if (tc) {
     const t = parseTime(tr && tr[tc] !== undefined && !(r[tc] instanceof Date) ? tr[tc] : r[tc]);
     if (!t) return { ok: false, why: 'time' };
-    d.setHours(t[0], t[1], 0, 0);
+    [h, mi] = t;
   } else if (!p.hasTime) {
     return { ok: false, why: 'time' };
   }
+  const d = zdate(p.y, p.mo, p.d, h, mi);
+  if (isNaN(d)) return { ok: false, why: 'date', bad: true };
   return { ok: true, d };
 }
 function toKey(v, text) {
@@ -4031,7 +4341,7 @@ $('importBtn').onclick = async () => {
       if (d.skips.duplicate) why.push(`${d.skips.duplicate} already in your services`);
       if (d.skips.missingName) why.push(`${d.skips.missingName} missing a name`);
       if (d.skips.missingPrice) why.push(`${d.skips.missingPrice} with a price Dozfi couldn't read`);
-      const msg = `Imported ${plural(d.added, 'service')}.${d.skipped ? ` Skipped ${plural(d.skipped, 'row')}: ${why.join(', ')}.` : ''} See them on the Services page.`;
+      const msg = `Imported ${plural(d.added, 'service')}.${d.linked ? ` ${plural(d.linked, 'past appointment')} with the same names ${d.linked === 1 ? 'was' : 'were'} linked to them, so they now count in your service margins.` : ''}${d.skipped ? ` Skipped ${plural(d.skipped, 'row')}: ${why.join(', ')}.` : ''} See them on the Services page.`;
       setTimeout(() => { resetImport(); note('importMsg', msg, true); showImportNext(doneMode); }, 800);
       refreshAll(); return;
     }
@@ -4075,6 +4385,8 @@ function renderImportDone(mode, rows, results, d) {
   const appts = mode === 'customers' ? [] : results.filter(okAppt).map(r => rows[r.row - 2].startsAt).sort();
   const now = new Date().toISOString();
   const upcoming = appts.filter(t => t > now), pastN = appts.length - upcoming.length;
+  // Only past visits imported without an outcome need one; completed, cancelled or no-show visits don't.
+  const needOutcome = mode === 'customers' ? 0 : results.filter(r => okAppt(r) && r.apptStatus === 'scheduled' && rows[r.row - 2].startsAt <= now).length;
   const range = appts.length ? `${fmtDay(appts[0])} to ${fmtDay(appts[appts.length - 1])}` : '';
   const goCal = upcoming.length ? upcoming[0] : appts[0];
   const RES = { new: 'Added', appointment: 'Appointment added (customer already in Dozfi)', update: 'Customer updated', duplicate: 'Already in Dozfi, not added again', review: 'Held for you to review', error: 'Not imported', skipped: 'Skipped, as you chose' };
@@ -4083,7 +4395,8 @@ function renderImportDone(mode, rows, results, d) {
     ${mode !== 'appointments' ? kv('New customers', `${d.customersAdded} <button class="link-btn" onclick="goToPage('customers','customers','cust-list')">See them in Customers</button>`) : ''}
     ${d.customersUpdated ? kv('Customers updated', d.customersUpdated) : ''}
     ${mode !== 'customers' ? kv('Appointments', `${d.appointmentsAdded}${range ? ` (${esc(range)}): ${upcoming.length} upcoming, ${pastN} past` : ''} ${d.appointmentsAdded && goCal ? `<button class="link-btn" onclick="goToPage('schedule');setCalView('week','${goCal}')">Open them in the Calendar</button>` : ''}`) : ''}
-    ${mode !== 'customers' && pastN ? `<div class="card-d" style="margin:6px 0">Past appointments without a status show under "Needs outcome" on your Overview, so you can mark what happened.</div>` : ''}
+    ${needOutcome ? `<div class="card-d" style="margin:6px 0">${plural(needOutcome, 'past appointment')} had no outcome in the file. ${needOutcome === 1 ? 'It shows' : 'They show'} under "Needs outcome" on your Overview, so you can mark what happened.</div>` : ''}
+    ${d.servicesLinked ? kv('Linked to your services', `${d.servicesLinked} <span class="muted small">(same service names)</span>`) : ''}
     ${d.skips && d.skips.duplicate ? kv('Already in Dozfi, not added again', d.skips.duplicate) : ''}
     ${d.skipped - ((d.skips && d.skips.duplicate) || 0) > 0 ? kv("Couldn't import", `${d.skipped - d.skips.duplicate} <button class="link-btn" onclick="$('errReportBtn').onclick()">Download the list with reasons</button>`) : ''}
     <details style="margin-top:10px"><summary class="link-btn" style="cursor:pointer">Show every row (${results.length})</summary>
@@ -4127,11 +4440,16 @@ function renderProfit() {
   const rows = d.services.slice().sort((a, b) => ((a[k] ?? -Infinity) > (b[k] ?? -Infinity) ? 1 : (a[k] ?? -Infinity) < (b[k] ?? -Infinity) ? -1 : 0) * dir);
   if (!rows.length) { $('profBox').innerHTML = '<div class="none-line">Add services to see this.</div>'; $('profChart').innerHTML = ''; return; }
   const th = (key, label) => `<th data-k="${key}">${label}${k === key ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
-  $('profBox').innerHTML = `<table class="tbl stack sortable"><thead><tr>${th('name', 'Service')}${th('completed', 'Completed')}${th('revenue', 'Revenue')}${th('directCosts', 'Direct costs')}${th('grossProfit', 'Gross profit')}${th('margin', 'Margin')}</tr></thead><tbody>
-    ${rows.map(r => `<tr class="click-row" onclick="openServiceDetail('${r.serviceId}')"><td><strong>${esc(r.name)}</strong></td><td>${r.completed}</td><td>${money(r.revenue)}${r.revenueFromAppointments ? `<div class="small muted">incl. ${money(r.revenueFromAppointments)} from appointment prices (no payment recorded)</div>` : ''}</td>
-      <td>${money(r.directCosts)}${r.missingCosts ? `<div class="small v-amber">${r.missingCosts} visit${r.missingCosts === 1 ? '' : 's'} missing costs</div>` : ''}${r.estimatedCosts ? `<div class="small v-amber">${r.estimatedCosts} imported visit${r.estimatedCosts === 1 ? ' uses' : 's use'} today's costs</div>` : ''}</td>
-      <td class="${r.grossProfit < 0 ? 'money-neg' : ''}">${r.grossProfit == null ? '<span class="muted">—</span>' : signedMoney(r.grossProfit)}</td><td>${r.margin == null ? '<span class="muted">—</span>' : r.margin + '%'}</td></tr>`).join('')}</tbody></table>
-    <div class="card-d" style="margin-top:8px">Revenue comes from payments you record. A completed visit with no payment recorded counts at its appointment price, never twice. Visits without cost information aren't counted as $0 cost.</div>`;
+  const missing = rows.reduce((t, r) => t + (r.missingCosts || 0), 0), est = rows.reduce((t, r) => t + (r.estimatedCosts || 0), 0), unlinked = (S.links && S.links.total) || 0;
+  const warn = [missing ? `${plural(missing, 'completed visit')} ${missing === 1 ? 'has' : 'have'} no cost information, so ${missing === 1 ? "it isn't" : "they aren't"} in the profit figures. <button class="link-btn" onclick="goToPage('services')">Add costs to your services</button>` : '',
+    unlinked ? `${plural(unlinked, 'appointment')} ${unlinked === 1 ? "isn't" : "aren't"} linked to a service, so ${unlinked === 1 ? "it isn't" : "they aren't"} counted here. <button class="link-btn" onclick="goToPage('services')">Link them</button>` : '',
+    est ? `${plural(est, 'visit')} use${est === 1 ? 's' : ''} the service's current costs because ${est === 1 ? 'its' : 'their'} costs weren't recorded at the time (estimates).` : ''].filter(Boolean);
+  $('profBox').innerHTML = `${warn.length ? `<div class="banner" style="margin-bottom:12px"><div class="banner-t">These numbers are incomplete</div>${warn.map(w => `<div class="banner-p" style="margin-top:4px">${w}</div>`).join('')}</div>` : ''}
+    <table class="tbl stack sortable"><thead><tr>${th('name', 'Service')}${th('completed', 'Completed')}${th('paid', 'Money received')}${th('revenueFromAppointments', 'Completed, not recorded as paid')}${th('directCosts', 'Direct costs')}${th('grossProfit', 'Est. gross profit')}${th('margin', 'Margin')}</tr></thead><tbody>
+    ${rows.map(r => `<tr class="click-row" onclick="openServiceDetail('${r.serviceId}')"><td><strong>${esc(r.name)}</strong></td><td>${r.completed}</td><td>${money(r.paid != null ? r.paid : r.revenue)}</td><td>${r.revenueFromAppointments ? money(r.revenueFromAppointments) : '<span class="muted">—</span>'}</td>
+      <td>${money(r.directCosts)}${r.missingCosts ? `<div class="small v-amber">${r.missingCosts} visit${r.missingCosts === 1 ? '' : 's'} missing costs</div>` : ''}${r.estimatedCosts ? `<div class="small v-amber">${r.estimatedCosts} imported visit${r.estimatedCosts === 1 ? ' uses' : 's use'} today's costs</div>` : ''}${r.costSource === 'expenses' ? '<div class="small">From expenses tagged to this service</div>' : ''}${r.taggedExpensesNotSubtracted ? `<div class="small v-amber">${money(r.taggedExpenses)} in expenses tagged to this service not subtracted: its per-visit costs already count them</div>` : ''}</td>
+      <td class="${r.grossProfit < 0 ? 'money-neg' : ''}">${r.grossProfit == null ? '<span class="muted">—</span>' : signedMoney(r.grossProfit)}${r.grossProfit != null && r.costCoverage != null && r.costCoverage < 100 ? `<div class="small v-amber">covers ${r.costCoverage}% of its income (visits with costs)</div>` : ''}</td><td>${r.margin == null ? '<span class="muted">—</span>' : r.margin + '%'}</td></tr>`).join('')}</tbody></table>
+    <div class="card-d" style="margin-top:8px">Money received is payments you recorded. A completed visit with no payment recorded is shown separately at its appointment price and is included in the estimated profit, never counted twice. Visits without cost information aren't counted as $0 cost; they're left out. Each service's direct costs come from one place, so nothing is subtracted twice: its per-visit costs if you've set them, otherwise expenses tagged to that service.</div>`;
   $('profBox').querySelectorAll('th[data-k]').forEach(t => t.onclick = () => { S.profSort = { key: t.dataset.k, dir: S.profSort.key === t.dataset.k ? -S.profSort.dir : -1 }; renderProfit(); });
   const withGp = rows.filter(r => r.grossProfit != null);
   drawBars($('profChart'), withGp.map(r => ({ label: r.name, value: r.grossProfit })));
@@ -4147,9 +4465,10 @@ async function openServiceDetail(id) {
     $('svcPanelBody').innerHTML = `<div class="kv"><span>Current price</span><span>${esc(priceText(s))}</span></div>
       <div class="kv"><span>Current direct costs</span><span>${[s.material_cost, s.labor_cost, s.other_cost].some(v => v != null) ? money((Number(s.material_cost) || 0) + (Number(s.labor_cost) || 0) + (Number(s.other_cost) || 0)) : 'Not set'}</span></div>
       <div class="sec-h">Last 12 months</div><div id="svcChart" class="chart-wrap" style="min-height:200px"></div>
-      <div class="legend"><span><i style="background:#1F1E2C"></i>Revenue</span><span><i style="background:#A3A2B3"></i>Direct costs</span><span><i style="background:#5B4EF5"></i>Gross profit</span></div>
-      <table class="tbl" style="margin-top:12px"><thead><tr><th>Month</th><th>Completed</th><th>Revenue</th><th>Gross profit</th></tr></thead><tbody>
+      <div class="legend"><span><i style="background:#1F1E2C"></i>Received + completed, not recorded as paid</span><span><i style="background:#A3A2B3"></i>Direct costs</span><span><i style="background:#5B4EF5"></i>Gross profit</span></div>
+      <table class="tbl" style="margin-top:12px"><thead><tr><th>Month</th><th>Completed</th><th>Received + unpaid completed</th><th>Est. gross profit</th></tr></thead><tbody>
       ${d.trend.slice().reverse().map(t => `<tr><td>${esc(new Date(t.label + '-15').toLocaleDateString([], { month: 'short', year: 'numeric' }))}</td><td>${t.completed}</td><td>${money(t.revenue)}</td><td>${t.grossProfit == null ? '—' : signedMoney(t.grossProfit)}${t.missingCosts ? ' <span class="small v-amber">(costs missing)</span>' : ''}</td></tr>`).join('')}</tbody></table>
+      <div class="card-d" style="margin-top:8px">Completed visits with no payment recorded are counted at their appointment price. That's what they were booked at, not money received.</div>
       <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="closeDrawer('svc');openService('${s.id}')">Edit service</button>`;
     drawLineChart($('svcChart'), series, { lines: ['revenue', 'expenses', 'profit'], height: 200, labels: { expenses: 'Direct costs', profit: 'Gross profit' } });
   } catch (e) { $('svcPanelBody').innerHTML = `<div class="none-line">${esc(e.message)}</div>`; }
@@ -4479,6 +4798,102 @@ async function openSlot(id) {
   } catch (e) { $('slBody').innerHTML = `<div class="none-line">${esc(e.message)}</div>`; }
 }
 
+/* ---------- TOP FINDINGS AND MEASURED RESULTS ---------- */
+const fmtMeasure = (m, v) => v == null ? '—' : m.unit === '$' ? '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : m.unit === '%' ? v + '%' : m.unit === 'customers' ? plural(v, 'customer') : String(v);
+const BASE_WINDOW = { service_margin: 'last 90 days', avg_price: 'last 90 days', loss_rate: 'last 90 days', slot_fill: 'last 6 weeks', costed_share: 'last 90 days', rebooked: 'so far' };
+function impactChip(f) {
+  return f.impact ? `<span class="impact">≈ ${esc(f.impact.text)} <i>estimate</i></span>` : `<span class="impact none">${f.kind === 'data' ? 'Fix this first: other numbers depend on it' : 'No dollar estimate'}</span>`;
+}
+function findingCard(f, i) {
+  S.oppById[f.id] = f;
+  const m = f.measure;
+  return `<div class="finding" id="${domId(f.id)}">
+    <div class="finding-h"><span class="finding-n">${i + 1}</span><div style="min-width:0"><div class="opp-t">${esc(f.title)}</div>${impactChip(f)}</div></div>
+    ${(f.evidence || []).length ? `<div class="ev">${f.evidence.map(e => `<div><b>${esc(e.value)}</b>${esc(e.label)}</div>`).join('')}</div>` : ''}
+    ${f.list ? `<ul class="plain-list">${f.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <div class="opp-s"><b>Suggested action:</b> ${esc(f.suggestion)}</div>
+    <details><summary>Why Dozfi found this, and the money assumptions</summary><div class="opp-why" style="margin-top:6px">${esc(f.reasoning)}</div>
+      <div class="sec-h">Assumptions behind the estimate</div><ul class="plain-list">${(f.assumptions || []).map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>
+    <div class="measure-line"><b>How it's measured:</b> ${esc(m.label)}: ${fmtMeasure(m, m.baseline)} (${BASE_WINDOW[m.metric] || 'now'}). Press “I did this” and Dozfi compares it after two weeks.</div>
+    <div class="opp-acts">${f.action && f.action.label ? `<button class="btn btn-sm" onclick="runFinding('${esc(f.id)}')">${esc(smsOff() && f.action.kind === 'offer' ? 'Copy an offer to send yourself' : f.action.label)}</button>` : ''}
+      <button class="btn btn-ghost btn-sm" onclick="actedFinding('${esc(f.id)}', this)">I did this: measure it</button>
+      <button class="link-btn quiet" onclick="setOppState('${esc(f.id)}', 'dismissed')">Not for me</button></div></div>`;
+}
+function resultsHtml(rs) {
+  if (!rs || !rs.length) return '';
+  return `<div class="card"><div class="card-t">Results of what you changed</div>
+    <div class="card-d" style="margin-bottom:6px">Before is the period before you acted; after is from that day to today. A change isn't proof of the cause: seasons and one-off weeks matter too.</div>
+    ${rs.map(r => { const m = r.measure; const better = r.after != null && r.before != null && r.after !== r.before ? (m.lowerIsBetter ? r.after < r.before : r.after > r.before) : null;
+      return `<div class="result-row"><div><b>${esc(r.title)}</b><div class="muted small">${esc(m.label)} · acted ${esc(fmtDay(r.actedOn))}</div>${r.note ? `<div class="small v-amber">${esc(r.note)}</div>` : ''}</div>
+      <div class="result-v">${r.status === 'measuring' ? `Before: ${fmtMeasure(m, r.before)}<div class="muted small">Measuring. First result ${esc(fmtDay(r.readyOn))}</div>`
+        : r.status === 'not_enough' ? `Before: ${fmtMeasure(m, r.before)}<div class="muted small">Not enough visits yet to compare</div>`
+        : `${fmtMeasure(m, r.before)} → <b class="${better === null ? '' : better ? 'v-green' : 'v-red'}">${fmtMeasure(m, r.after)}</b><div class="muted small">${better === null ? 'No change' : better ? 'Better than before' : 'Worse than before'}</div>`}</div></div>`; }).join('')}</div>`;
+}
+function renderFindings() {
+  const o = S.opps; if (!o) { $('oppFindings').innerHTML = ''; $('oppResults').innerHTML = ''; return; }
+  const fs = (o.findings || []).filter(f => !(smsOff() && f.kind === 'messaging'));
+  $('oppFindings').innerHTML = `<div class="card"><div class="card-h"><div><div class="card-t">What Dozfi found</div>
+    <div class="card-d">The ${fs.length > 1 ? fs.length + ' findings' : 'finding'} most worth your time, from your own appointments, prices, costs and payments. Dollar amounts are estimates; open each one to see the assumptions.</div></div></div>
+    ${fs.length ? fs.map(findingCard).join('') : '<div class="none-line">Nothing stands out yet. Findings appear once Dozfi has a few weeks of completed appointments, prices and costs.</div>'}</div>`;
+  $('oppResults').innerHTML = resultsHtml(o.results);
+}
+async function actedFinding(id, btn) {
+  const f = S.oppById[id]; if (!f) return;
+  try {
+    const d = await busy(btn, () => api('/opportunity-state', { json: { oppId: id, state: 'acted', measure: f.measure, title: f.title } }, "We couldn't save that. Please try again."), { doing: 'Saving…', done: '✓ Saved' });
+    toast(`Saved. ${f.measure.label} is ${fmtMeasure(f.measure, d.baseline)} now. Dozfi shows the comparison under Results${f.measure.metric === 'rebooked' ? '' : ' after two weeks'}.`);
+    await loadOpps(); renderOpps(); try { renderHome(); } catch (e) {}
+  } catch (e) { toast(e.message); }
+}
+async function runFinding(id) {
+  const f = S.oppById[id]; if (!f || !f.action) return;
+  const a = f.action;
+  if (a.kind === 'service_links') { goToPage('services'); setTimeout(() => { const el = $('linkBox'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); return; }
+  if (a.kind === 'losses') return showList('missed');
+  if (a.kind === 'customers_list') { goToPage('customers', 'customers', 'cust-list'); S.onlyClients = new Set(a.clientIds); renderClients(); return; }
+  return runOpp(id);
+}
+// The full list of smaller ideas, with repeats grouped.
+function groupCard(o) {
+  return `<div class="opp compact" id="${domId(o.id)}"><div class="opp-type">${esc(o.type)} · grouped</div><div class="opp-t">${esc(o.title)}</div>
+    <div class="opp-s">${esc(oppSuggest(o))}</div><details><summary>See all ${o.items.length}</summary><div style="margin-top:8px">${o.items.map(oppCard).join('')}</div></details></div>`;
+}
+
+/* ---------- SERVICE NAMES THAT AREN'T LINKED TO A SERVICE ---------- */
+async function loadServiceLinks() {
+  if (!biz) return;
+  try { S.links = await api('/service-links/' + biz.id); } catch (e) { S.links = null; }
+  renderServiceLinks();
+}
+function renderServiceLinks() {
+  const el = $('linkBox'); if (!el) return;
+  const d = S.links;
+  if (!d || !d.unlinked || !d.unlinked.length) { el.innerHTML = ''; return; }
+  const svcs = activeServices();
+  el.innerHTML = `<div class="card" style="border-color:#F0D29A"><div class="card-t">${plural(d.total, 'appointment')} ${d.total === 1 ? "isn't" : "aren't"} linked to a service yet</div>
+    <div class="card-d" style="margin-bottom:8px">These names came from your appointments but don't exactly match one of your services, so their visits aren't in your service margins. Dozfi doesn't guess: pick the service each one is, or add it as a new service.</div>
+    ${d.unlinked.map((u, i) => `<div class="link-row"><div><b>“${esc(u.name)}”</b><div class="muted small">${plural(u.count, 'appointment')}${u.completed ? `, ${u.completed} completed (${money(u.completedValue)})` : ''}${u.suggestions.length ? ` · Possible match: ${esc(u.suggestions[0].name)} (${esc(u.suggestions[0].why.toLowerCase())})` : ''}</div></div>
+      <div class="act-row"><select id="lnk${i}" class="sel-sm"><option value="">Choose the service…</option>${u.suggestions.map(s => `<option value="${s.id}">${esc(s.name)} (possible match)</option>`).join('')}${svcs.filter(s => !u.suggestions.some(x => x.id === s.id)).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+      <button class="btn btn-sm" onclick="confirmLink(${i}, this)">Link</button><button class="btn btn-ghost btn-sm" onclick="addLinkedService(${i})">Add as a new service</button></div></div>`).join('')}</div>`;
+}
+async function confirmLink(i, btn) {
+  const u = S.links.unlinked[i], sid = $('lnk' + i).value;
+  if (!sid) return toast('Choose which service these appointments are.');
+  try {
+    const d = await busy(btn, () => api('/service-links', { json: { name: u.name, serviceId: sid } }, "We couldn't link those appointments. Please try again."));
+    toast(`${plural(d.linked, 'appointment')} linked to ${(serviceById(sid) || {}).name || 'that service'}.`);
+    await refreshAll(); loadServiceLinks();
+  } catch (e) { toast(e.message); }
+}
+function addLinkedService(i) {
+  const u = S.links.unlinked[i];
+  openService();
+  $('svName').value = u.name;
+  if (u.completed) $('svPrice').value = Math.round(u.completedValue / u.completed);
+  $('svMore').open = true; renderSvcPreview();
+  toast(`Check the price and add its costs. Saving links the ${plural(u.count, 'appointment')} named “${u.name}”.`);
+}
+
 /* ---------- OPPORTUNITIES ---------- */
 S.oppCat = 'all'; S.oppById = {};
 const OPP_CATS = [['all', 'All'], ['scheduling', 'Scheduling'], ['revenue', 'Revenue'], ['retention', 'Customer retention'], ['profitability', 'Profitability'], ['messaging', 'Messaging'], ['cancellations', 'Cancellations'], ['saved', 'Saved']];
@@ -4508,6 +4923,7 @@ function oppCard(o) {
 }
 function renderOpps() {
   if (!S.loaded) return;
+  try { renderFindings(); } catch (e) { console.error(e); }
   const o = S.opps;
   if (!o) {
     $('oppLocked').innerHTML = ''; $('oppCats').innerHTML = '';
@@ -4526,7 +4942,7 @@ function renderOpps() {
   }).join('');
   $('oppCats').querySelectorAll('.seg').forEach(b => b.onclick = () => { S.oppCat = b.dataset.cat; renderOpps(); });
   const list = S.oppCat === 'all' ? items : S.oppCat === 'saved' ? items.filter(x => x.state === 'saved') : items.filter(x => x.category === S.oppCat);
-  $('oppList').innerHTML = list.length ? list.map(oppCard).join('')
+  $('oppList').innerHTML = list.length ? list.map(x => x.items ? groupCard(x) : oppCard(x)).join('')
     : `<div class="card"><div class="empty"><div class="empty-h">${S.oppCat === 'saved' ? 'Nothing saved.' : 'Nothing to suggest here right now.'}</div><div class="empty-p">${{
       all: 'Dozfi looks at your appointments, replies, services and costs every day and shows ideas here when it finds something worth your time.',
       scheduling: 'Dozfi looks for slow times, short gaps, unused hours and services that run long.',
@@ -4552,7 +4968,7 @@ async function setOppState(id, state) {
   } catch (e) { toast(e.message); }
 }
 function goToOpp(id) {
-  goToPage('opportunities', 'opps', 'opp-ideas');
+  goToPage('insights', 'ins', 'ins-opps');
   S.oppCat = 'all'; renderOpps();
   setTimeout(() => { const el = $(domId(id)); if (el) { el.scrollIntoView({ block: 'center' }); const d = el.querySelector('details'); if (d) d.open = true; } }, 120);
 }
@@ -4810,11 +5226,15 @@ function renderFinancials() {
     ${w.kind === 'no_expenses' ? '<button class="btn btn-ghost btn-sm" onclick="openFin(\'expense\')">Add Expense</button>' : '<button class="btn btn-ghost btn-sm" onclick="openFin(\'revenue\')">Add Revenue</button>'}</div>`).join('')}</div>` : '';
   const card = (label, value, cls, noteText) => `<div class="metric"><div class="metric-l">${label}</div><div class="metric-v ${cls}">${value}</div><div class="metric-n">${noteText}</div></div>`;
   $('finCards').className = 'metrics four';
+  // Three different things, never mixed: money actually received, what completed appointments were worth,
+  // and an estimate of profit. An appointment with no payment recorded is never counted as money received.
+  const vals = f.appointmentValues || {};
+  const noExp = (f.warnings || []).some(w => w.kind === 'no_expenses');
   $('finCards').innerHTML =
-    card('Revenue', exactMoney(s.revenue), 'v-ink', `Money recorded as received${s.refunds ? `, after ${exactMoney(s.refunds)} in refunds` : ''}.${s.unpaidRevenue ? ` ${exactMoney(s.unpaidRevenue)} not paid yet isn't counted.` : ''}`)
+    card('Money received', exactMoney(s.revenue), 'v-ink', `Payments you recorded as received${s.refunds ? `, after ${exactMoney(s.refunds)} in refunds` : ''}.${s.unpaidRevenue ? ` ${exactMoney(s.unpaidRevenue)} recorded as not paid yet isn't included.` : ''}`)
+    + card('Completed appointment value', exactMoney(vals.completedInRange || 0), 'v-ink', `What completed appointments were priced at. Not money received${vals.completedInRange > s.revenue + 0.5 ? `: ${exactMoney(vals.completedInRange - s.revenue)} more than you've recorded as paid` : ''}.`)
     + card('Expenses', exactMoney(s.expenses), 'v-ink', `${exactMoney(s.directCosts)} direct costs, ${exactMoney(s.operatingExpenses)} other expenses.`)
-    + card('Estimated operating profit', exactMoney(s.operatingProfit), s.operatingProfit < 0 ? 'v-red' : 'v-purple', 'Revenue minus all recorded expenses. Not your personal income.')
-    + card('Operating margin', s.margin == null ? '—' : s.margin + '%', s.margin != null && s.margin < 0 ? 'v-red' : 'v-ink', s.margin == null ? 'Shows once revenue is recorded.' : 'Estimated operating profit ÷ revenue.');
+    + card('Estimated operating profit', noExp ? '—' : exactMoney(s.operatingProfit), !noExp && s.operatingProfit < 0 ? 'v-red' : 'v-purple', noExp ? 'Not estimated: no expenses are recorded in these dates.' : `Estimate: money received minus recorded expenses${s.margin != null ? ` (${s.margin}% of money received)` : ''}. Not your personal income.`);
   $('finChartSub').textContent = `${fmtDate(f.from)} – ${fmtDate(f.to)} · by ${f.bucket}. Hover or tap for exact numbers.`;
   document.querySelectorAll('#lineToggles button').forEach(b => b.setAttribute('aria-pressed', String(S.finLines.has(b.dataset.line))));
   drawFinChart();
@@ -4825,8 +5245,8 @@ function renderFinancials() {
       <div class="kv"><span>Other expenses</span><span>${exactMoney(s.operatingExpenses)}</span></div>`
     : '<div class="none-line">No expenses in these dates. <button class="link-btn" onclick="openFin(\'expense\')">Add Expense</button></div>';
   const prof = S.finProf && S.finProf.services ? S.finProf.services.filter(r => r.completed || r.revenue).sort((a, b) => (b.grossProfit ?? -Infinity) - (a.grossProfit ?? -Infinity)).slice(0, 5) : [];
-  $('finServices').innerHTML = prof.length ? `<table class="tbl"><thead><tr><th>Service</th><th>Revenue</th><th>Gross profit</th></tr></thead><tbody>
-    ${prof.map(r => `<tr class="click-row" onclick="openServiceDetail('${r.serviceId}')"><td>${esc(r.name)}</td><td>${money(r.revenue)}</td><td class="${r.grossProfit < 0 ? 'money-neg' : ''}">${r.grossProfit == null ? '—' : signedMoney(r.grossProfit)}${r.margin != null ? ` <span class="muted small">(${r.margin}%)</span>` : ''}</td></tr>`).join('')}</tbody></table>`
+  $('finServices').innerHTML = prof.length ? `<table class="tbl"><thead><tr><th>Service</th><th>Received + unpaid visits</th><th>Est. gross profit</th></tr></thead><tbody>
+    ${prof.map(r => `<tr class="click-row" onclick="openServiceDetail('${r.serviceId}')"><td>${esc(r.name)}</td><td>${money(r.revenue)}${r.revenueFromAppointments ? `<div class="small muted">${money(r.revenueFromAppointments)} not recorded as paid</div>` : ''}</td><td class="${r.grossProfit < 0 ? 'money-neg' : ''}">${r.grossProfit == null ? '—' : signedMoney(r.grossProfit)}${r.margin != null ? ` <span class="muted small">(${r.margin}%)</span>` : ''}</td></tr>`).join('')}</tbody></table>`
     : '<div class="none-line">Shows once completed appointments have payments recorded.</div>';
   const v = f.appointmentValues || {};
   $('finValues').innerHTML = `<div class="kv"><span>Upcoming appointments, scheduled value (not counted as revenue)</span><span>${exactMoney(v.scheduledUpcoming)}</span></div>
@@ -5200,7 +5620,7 @@ async function loadBilling() {
   try {
     const bl = (await api('/billing/' + biz.id)).billing;
     S.billing = bl;
-    const fmtLong = iso => asDate(iso).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+    const fmtLong = iso => zFmt(iso, { month: 'long', day: 'numeric', year: 'numeric' });
     const price = '$' + (Number(bl.amount) % 1 ? Number(bl.amount).toFixed(2) : Number(bl.amount));
     const cancelled = bl.status === 'cancelled', pastDue = bl.status === 'past_due';
     let statusRow = '', dateRow = '', banner = '';
@@ -5284,7 +5704,9 @@ async function openBillingPortal(btn) {
     const saved = localStorage.getItem('dozfi_biz');
     TOKEN = localStorage.getItem('dozfi_token');
     // Accounts signed in before sign-in tokens existed must sign in once more.
-    if (saved && TOKEN) { biz = JSON.parse(saved); if (biz && biz.id) return boot(); }
+    const wantsDemo = /[?&]demo=1\b/.test(location.search);
+    if (saved && TOKEN) { biz = JSON.parse(saved); if (biz && biz.id) { boot(); if (wantsDemo && !isDemo()) setTimeout(() => toast("You're signed in to your own account. Sign out first to explore the demo salon."), 800); return; } }
+    if (wantsDemo) { $('authView').style.display = 'flex'; setTimeout(() => $('demoBtn').click(), 50); return; }
     if (saved && !TOKEN) { localStorage.removeItem('dozfi_biz'); setTimeout(() => note('liErr', 'Dozfi has a security update. Please sign in once more.'), 0); }
   } catch (e) {}
   $('authView').style.display = 'flex';
