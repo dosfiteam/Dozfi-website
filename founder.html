@@ -175,7 +175,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--purple)}
   </section>
 
   <section class="page" id="p-alerts">
-    <div class="card" id="supportCard"><div class="card-h"><div><div class="card-t">Support requests</div><div class="card-d">Questions owners sent from the dashboard's Help. Each was emailed to the support inbox with Reply-To set to the owner, so you can also answer from your email. An answer typed here is emailed to the owner and shown in their Help panel.</div></div><button onclick="loadSupport()">Refresh</button></div><div id="supBox">Loading…</div></div>
+    <div class="card" id="supportCard"><div class="card-h"><div><div class="card-t">Support requests</div><div class="card-d">Questions from owners (dashboard Help) and from website visitors. Each was emailed to the support inbox with Reply-To set to the person, so you can also answer from your email. Here you can start from the matching help article, edit, save a draft, send (emailed; owners also see it in Help) and mark it open, answered or resolved.</div></div><button onclick="loadSupport()">Refresh</button></div><div id="supBox">Loading…</div></div>
     <div class="card"><div class="card-t" style="margin-bottom:4px">Setup check</div><div class="card-d" style="margin-bottom:8px">Which security and service settings are in place on the live server. Shows only whether each one is set, never its value.</div><div class="scroll" id="setupBox"><div class="muted">Loading…</div></div></div>
     <div class="card"><div class="card-t" style="margin-bottom:8px">Operations (last 7 days)</div><div id="alOps"></div></div>
     <div class="card"><div class="card-t" style="margin-bottom:8px">Failed payments</div><div id="alPast"></div></div>
@@ -468,22 +468,38 @@ async function loadSetup() {
 async function loadSupport() {
   try {
     const rs = (await api('/founder/support')).requests || [];
-    const open = rs.filter(r => r.status === 'open').length;
-    $('supBox').innerHTML = rs.length ? `<div class="small muted" style="margin-bottom:6px">${open} waiting for an answer</div>` + rs.slice(0, 50).map(r => `<div class="sup-row" data-id="${esc(r.id)}" style="border-top:1px solid #eee;padding:10px 0">
-      <div><b>${esc(r.ref || '')}</b> · ${esc(r.business_name || '')} · <span class="small muted">${esc(new Date(r.created_at).toLocaleString())}</span> · <b class="${r.status === 'open' ? 'neg' : ''}">${esc(r.status)}</b></div>
-      <div style="white-space:pre-wrap;margin:4px 0">${esc(r.message)}</div>
-      <div class="small muted">Team email: ${esc(r.team_email_status || 'not tried')}${r.team_email_error ? ' (' + esc(r.team_email_error) + ')' : ''} · Owner confirmation: ${esc(r.owner_email_status || 'not tried')} · ${esc(r.owner_email || 'no owner email')}</div>
-      ${r.reply ? `<div class="small" style="white-space:pre-wrap;margin-top:4px"><b>Answered:</b> ${esc(r.reply)} <span class="muted">(${esc(r.reply_email_status || '')})</span></div>` : ''}
-      ${r.status === 'closed' ? '' : `<div style="margin-top:6px"><textarea class="sup-reply" rows="2" style="width:100%" placeholder="Answer (emailed to the owner)"></textarea><div class="row" style="margin-top:4px"><button onclick="answerSupport('${esc(r.id)}', this)">Send answer</button><button onclick="answerSupport('${esc(r.id)}', this, 'closed')">Close without answer</button></div></div>`}
-    </div>`).join('') : 'No support requests yet.';
+    F.support = rs;
+    const filter = (document.getElementById('supFilter') || {}).value || 'open';
+    const shown = rs.filter(r => filter === 'all' || r.status === filter);
+    const counts = ['open', 'answered', 'resolved'].map(k => `${rs.filter(r => r.status === k).length} ${k}`).join(' · ');
+    $('supBox').innerHTML = `<div class="row" style="margin-bottom:8px;align-items:center"><span class="small muted">${counts}</span> <select id="supFilter" onchange="loadSupport()">${['open', 'answered', 'resolved', 'all'].map(k => `<option value="${k}"${k === filter ? ' selected' : ''}>${k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select></div>`
+      + (shown.length ? shown.slice(0, 60).map(r => {
+        const who = r.source === 'website' ? `${esc(r.contact_name || '')} ${esc(r.contact_email || '')} · website${r.business_name ? ' (account: ' + esc(r.business_name) + ')' : ' (not signed in)'}` : `${esc(r.business_name || '')} · ${esc(r.owner_email || '')} · dashboard`;
+        const convo = (r.transcript || []).length ? `<details style="margin:4px 0"><summary class="small">Conversation before the request (${r.transcript.length})</summary>${r.transcript.map(m => `<div class="small" style="margin:2px 0"><b>${m.from === 'owner' ? 'Them' : 'Dozfi help'}:</b> ${esc(m.text)}</div>`).join('')}</details>` : '';
+        const replies = (r.replies || []).map(x => `<div class="small" style="white-space:pre-wrap;margin-top:4px"><b>You replied ${esc(new Date(x.at).toLocaleString())}</b> (${x.emailed ? 'emailed' : 'NOT emailed: ' + esc(x.reason || '')}): ${esc(x.text)}</div>`).join('');
+        const draft = r.draft != null ? r.draft : r.suggestion ? r.suggestion.text : '';
+        return `<div class="sup-row" data-id="${esc(r.id)}" style="border-top:1px solid #eee;padding:10px 0">
+      <div><b>${esc(r.ref || '')}</b> · ${who} · <span class="small muted">${esc(new Date(r.created_at).toLocaleString())}</span> · <b class="${r.status === 'open' ? 'neg' : ''}">${esc(r.status)}</b></div>
+      <div style="white-space:pre-wrap;margin:4px 0">${esc(r.message)}</div>${convo}
+      <div class="small muted">Team email: ${esc(r.team_email_status || 'not tried')}${r.team_email_error ? ' (' + esc(r.team_email_error) + ')' : ''} · Their confirmation: ${esc(r.owner_email_status || 'not tried')}</div>${replies}
+      <div style="margin-top:6px">${r.draft == null && r.suggestion ? `<div class="small muted">Starting draft from the help article "${esc(r.suggestion.title)}". Edit it before sending; nothing is sent until you press Send.</div>` : r.draft != null ? '<div class="small muted">Your saved draft.</div>' : ''}
+        <textarea class="sup-reply" rows="4" style="width:100%" placeholder="Your reply (emailed to them)">${esc(draft)}</textarea>
+        <div class="row" style="margin-top:4px"><button onclick="answerSupport('${esc(r.id)}', this, 'send')">Send reply</button><button onclick="answerSupport('${esc(r.id)}', this, 'draft')">Save draft</button>
+        <select onchange="answerSupport('${esc(r.id)}', this, 'status', this.value)">${['open', 'answered', 'resolved'].map(k => `<option value="${k}"${k === r.status ? ' selected' : ''}>Mark ${k}</option>`).join('')}</select></div><div class="small sup-msg"></div></div>
+    </div>`; }).join('') : '<div class="small muted">Nothing here.</div>');
   } catch (e) { $('supBox').textContent = e.message; }
 }
-async function answerSupport(id, btn, status) {
-  const box = btn.closest('.sup-row'), reply = status ? '' : box.querySelector('.sup-reply').value.trim();
-  if (!status && !reply) { box.querySelector('.sup-reply').focus(); return; }
-  btn.disabled = true;
-  try { const d = await api('/founder/support/' + id, { json: status ? { status } : { reply } }); if (d.emailed && !d.emailed.ok) alert('Saved, but the email to the owner was not sent: ' + d.emailed.reason); loadSupport(); }
-  catch (e) { alert(e.message); btn.disabled = false; }
+async function answerSupport(id, el, action, value) {
+  const box = el.closest('.sup-row'), text = box.querySelector('.sup-reply').value.trim(), msg = box.querySelector('.sup-msg');
+  const body = action === 'send' ? { reply: text } : action === 'draft' ? { draft: text } : { status: value };
+  if (action === 'send' && !text) { box.querySelector('.sup-reply').focus(); return; }
+  el.disabled = true;
+  try {
+    const d = await api('/founder/support/' + id, { json: body });
+    msg.textContent = action === 'send' ? (d.emailed && d.emailed.ok ? 'Sent.' : 'Saved, but the email was NOT sent: ' + ((d.emailed && d.emailed.reason) || 'unknown')) : action === 'draft' ? 'Draft saved.' : 'Status: ' + d.status;
+    if (action !== 'draft') setTimeout(loadSupport, 600);
+  } catch (e) { msg.textContent = e.message; }
+  el.disabled = false;
 }
 async function loadAlerts() {
   loadSetup(); loadSupport();

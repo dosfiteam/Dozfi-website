@@ -1764,7 +1764,7 @@ body.cal-dragging,body.cal-dragging *{cursor:grabbing!important;user-select:none
       <div class="subpage" id="tab-set-support">
         <div class="card">
           <div class="card-t" style="margin-bottom:6px">Questions?</div>
-          <p class="sheet-p" style="margin-bottom:14px">Ask a question in your own words and get an answer straight away, or send it to the Dozfi team and a real person replies by email, usually within 2 business days. You can also email <a href="mailto:team@dozfi.com">team@dozfi.com</a>.</p>
+          <p class="sheet-p" style="margin-bottom:14px">Ask a question in your own words and get an answer straight away, or send it to the Dozfi team and a real person replies by email. You can also email <a href="mailto:team@dozfi.com">team@dozfi.com</a>.</p>
           <button class="btn" style="margin-bottom:14px" onclick="openHelp()">Ask a question</button>
           <div class="kv"><span>Privacy</span><span><a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></div>
           <div class="kv"><span>Terms</span><span><a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></span></div>
@@ -1777,6 +1777,7 @@ body.cal-dragging,body.cal-dragging *{cursor:grabbing!important;user-select:none
 </div>
 
 <button class="help-fab" onclick="openHelp()" id="helpFab" style="display:none">Need help?</button>
+<script src="/support-widget.js" defer data-signed-out-only="1"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Help -->
@@ -5283,9 +5284,13 @@ async function helpAsk(text) {
   helpSay('owner', q);
   try {
     $('helpAskBtn').disabled = true;
-    let d; try { d = await api('/support/ask', { json: { question: q } }); } finally { $('helpAskBtn').disabled = false; }
+    const history = HELP.log.slice(0, -1).filter(m => m.text).map(m => ({ from: m.from === 'owner' ? 'owner' : 'help', text: m.text, topic: m.topic || null }));
+    let d; try { d = await api('/support/ask', { json: { question: q, history } }); } finally { $('helpAskBtn').disabled = false; }
     const a = d.answer || {};
-    helpSay('bot', a.text || "I couldn't find an answer.", { go: a.go, label: a.label, suggestions: a.suggestions || [], askHelped: !!a.topic });
+    if (a.parts && a.parts.length > 1) {
+      // Several questions in one message: one answer each, each with its own button.
+      a.parts.forEach((p, i) => helpSay('bot', p.title + ': ' + p.text, { go: p.go, label: p.label, topic: p.topic, suggestions: i === a.parts.length - 1 ? (a.suggestions || []) : [], askHelped: i === a.parts.length - 1 }));
+    } else helpSay('bot', a.text || "I couldn't find an answer.", { go: a.go, label: a.label, topic: a.topic, suggestions: a.suggestions || [], askHelped: !!a.topic });
     if (a.wantsHuman || !a.topic) { HELP.esc = true; renderHelpEsc(); }
   } catch (e) { helpSay('bot', e.message + ' You can email team@dozfi.com.'); }
   $('helpQ').focus();
@@ -5301,7 +5306,7 @@ function renderHelpEsc() {
   if (HELP.sent) {
     const r = HELP.sent;
     $('helpEsc').innerHTML = `<div class="notice ${r.teamEmailed ? 'ok' : 'err'}" style="display:block">${r.teamEmailed
-      ? `Sent to the Dozfi team (reference ${esc(r.ref)}). A real person replies to ${esc(r.ownerEmail || 'your account email')}, usually within 2 business days.${r.ownerEmailed ? ' A copy is in your inbox.' : ''}`
+      ? `Sent to the Dozfi team (reference ${esc(r.ref)}). A real person will reply to ${esc(r.ownerEmail || 'your account email')}.${r.ownerEmailed ? ' A copy is in your inbox.' : ''}${r.duplicate ? ' (You had already sent this; it was not sent twice.)' : ''}`
       : `Your message is saved (reference ${esc(r.ref)}) and the team will see it, but the email to the team didn't go out. If it's urgent, email team@dozfi.com.`}</div>`;
     return;
   }
@@ -5311,7 +5316,7 @@ function renderHelpEsc() {
   $('helpEsc').innerHTML = `<div class="card" style="margin:0;padding:14px"><div class="card-t" style="margin-bottom:6px">Email the Dozfi team</div>
     <textarea class="reply" id="helpMsg" maxlength="4000" placeholder="What do you need? Include what you pressed and what happened.">${esc(last ? last.text : '')}</textarea>
     ${HELP.log.some(m => m.from === 'owner') ? `<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="helpIncl" checked> Include this conversation</label>` : ''}
-    <div class="small muted" style="margin:6px 0 8px">The reply goes to ${esc((biz && biz.owner_email) || 'your account email')}.</div>
+    <div class="small muted" style="margin:6px 0 8px">A person on the Dozfi team reads it and replies to ${esc((biz && biz.owner_email) || 'your account email')}. This is email, not a live chat.</div>
     <div class="act-row"><button class="btn btn-sm" id="helpSendBtn" onclick="helpSend(this)">Send to the Dozfi team</button><button class="btn btn-ghost btn-sm" onclick="HELP.esc=false; renderHelpEsc()">Not now</button></div></div>`;
 }
 async function helpSend(btn) {
@@ -5329,7 +5334,7 @@ async function loadHelpPast() {
   try {
     const d = await api('/support/requests');
     const rs = d.requests || [];
-    $('helpPast').innerHTML = rs.length ? `<details style="margin-top:12px"${rs.some(r => r.reply && r.status === 'answered') ? ' open' : ''}><summary class="small muted" style="cursor:pointer">Your requests to the team (${rs.length})</summary>${rs.slice(0, 10).map(r => `<div class="line" style="display:block;padding:8px 0"><div class="small"><b>${esc(r.ref || '')}</b> · ${esc(fmtDay(r.created_at))} · ${r.status === 'open' ? 'Waiting for a reply' : r.status === 'answered' ? 'Answered' : 'Closed'}</div><div class="small muted" style="white-space:pre-wrap">${esc(String(r.message).slice(0, 200))}</div>${r.reply ? `<div class="small" style="white-space:pre-wrap;margin-top:4px"><b>Reply:</b> ${esc(r.reply)}</div>` : ''}</div>`).join('')}</details>` : '';
+    $('helpPast').innerHTML = rs.length ? `<details style="margin-top:12px"${rs.some(r => r.reply && r.status === 'answered') ? ' open' : ''}><summary class="small muted" style="cursor:pointer">Your requests to the team (${rs.length})</summary>${rs.slice(0, 10).map(r => `<div class="line" style="display:block;padding:8px 0"><div class="small"><b>${esc(r.ref || '')}</b> · ${esc(fmtDay(r.created_at))} · ${r.status === 'open' ? 'Waiting for a reply' : r.status === 'answered' ? 'Answered' : 'Resolved'}</div><div class="small muted" style="white-space:pre-wrap">${esc(String(r.message).slice(0, 200))}</div>${(Array.isArray(r.replies) && r.replies.length ? r.replies : r.reply ? [{ text: r.reply }] : []).map(x => `<div class="small" style="white-space:pre-wrap;margin-top:4px"><b>Reply from the Dozfi team:</b> ${esc(x.text)}</div>`).join('')}</div>`).join('')}</details>` : '';
   } catch (e) { $('helpPast').innerHTML = ''; }
 }
 /* ---------- CUSTOMERS: email campaigns ---------- */
@@ -6717,7 +6722,8 @@ async function runImportCheck() {
   try {
     let results, summary;
     if (importMode === 'services') {
-      results = rows.map((r, i) => ({ row: i + 2, name: r.name, status: r.name ? 'new' : 'error', reason: r.name ? null : 'Missing name' }));
+      const d = await busy($('checkBtn'), () => api('/services/import', { json: { businessId: biz.id, rows, preview: true } }), { doing: 'Checking…', done: '✓ Checked' });
+      results = d.results;
     } else if (importMode === 'transactions') {
       const d = await busy($('checkBtn'), () => api('/financial-records/import', { json: { rows, preview: true } }), { doing: 'Checking…', done: '✓ Checked' });
       results = d.results.map(r => Object.assign({ name: (rows[r.row - 2] || {}).description }, r, { status: r.status === 'added' ? 'added' : r.status }));
