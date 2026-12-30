@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/dozfi-env.js"></script>
+<script src="/stripe-card.js"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Book an appointment</title>
@@ -20,8 +22,9 @@ button,input,textarea{font-family:inherit;font-size:inherit}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
 .step-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .step-t{font-size:1rem;font-weight:800}
+.cat-h{font-size:.8rem;font-weight:800;color:var(--muted,#6b6880);margin:14px 2px 6px}
 .step-n{font-size:.72rem;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.06em}
-.change{background:none;border:none;color:var(--purple);font-weight:700;font-size:.84rem;cursor:pointer}
+.change{background:none;border:none;color:var(--purple);font-weight:700;font-size:.84rem;cursor:pointer;padding:9px 6px;margin:-9px -6px}
 .chosen{font-size:.9rem;color:var(--body)}
 .svc{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;margin-bottom:8px}
 .svc:hover{border-color:var(--purple)}
@@ -35,6 +38,8 @@ button,input,textarea{font-family:inherit;font-size:inherit}
 .day[aria-pressed="true"]{border-color:var(--purple);background:var(--purple-soft);color:var(--purple)}
 .day:disabled{opacity:.4;cursor:default}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:14px}
+.time.rec{border-color:#7C6CF2;background:#F4F1FF;position:relative}
+.time.rec::after{content:'Recommended';display:block;font-size:.6rem;font-weight:700;color:#5B4BD6;letter-spacing:.02em}
 .time{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-weight:700;cursor:pointer}
 .time:hover{border-color:var(--purple);color:var(--purple)}
 .none{font-size:.86rem;color:var(--body);padding:14px 0 4px}
@@ -70,10 +75,12 @@ button,input,textarea{font-family:inherit;font-size:inherit}
 <div class="wrap">
   <div class="top"><div class="biz" id="bizName">Book an appointment</div><div class="addr" id="bizAddr"></div></div>
   <div id="app"><div class="card loading"><span class="spin"></span> Loading…</div></div>
-  <div class="foot">Online booking by <a href="https://dozfi.com" target="_blank" rel="noopener">Dozfi</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="/terms.html" target="_blank" rel="noopener">Terms</a></div>
+  <div class="foot"><a id="shopLink" class="hidden" href="#">Gift cards, packages and memberships</a><span id="shopSep" class="hidden"> · </span>Online booking by <a href="https://dozfi.com" target="_blank" rel="noopener">Dozfi</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="/terms.html" target="_blank" rel="noopener">Terms</a></div>
 </div>
 <script>
-const API = 'https://dozfi-backend.vercel.app';
+// The server comes from dozfi-env.js (decided by this page's address). No address is written here.
+const API = (window.DOZFI_ENV && window.DOZFI_ENV.api) || '';
+const API_MISSING = "This copy of Dozfi isn't connected to a server.";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = (new URLSearchParams(location.search).get('b') || '').trim().toLowerCase();
@@ -81,9 +88,10 @@ const B = { page: null, service: null, date: null, time: null, dayOffset: 0 };
 
 async function api(path, opts) {
   let res, data = null;
+  if (!API) throw new Error(API_MISSING);
   try { res = await fetch(API + path, opts); } catch (e) { throw new Error("We couldn't connect. Check your internet connection and try again."); }
   try { data = await res.json(); } catch (e) {}
-  if (!res.ok || (data && data.success === false)) { const err = new Error((data && data.error) || 'Something went wrong. Please try again.'); err.status = res.status; throw err; }
+  if (!res.ok || (data && data.success === false)) { const err = new Error((data && data.error) || 'Something went wrong. Please try again.'); err.status = res.status; err.body = data; throw err; }
   return data;
 }
 const tz = () => (B.page && B.page.business.timezone) || 'America/Chicago';
@@ -92,33 +100,210 @@ const addDays = (k, n) => { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d
 const dayParts = k => { const d = new Date(k + 'T12:00:00Z'); return { wd: d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }), day: d.getUTCDate(), mo: d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }), long: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) }; };
 const fmtTime = iso => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz() });
 const money = n => '$' + (Number(n) % 1 ? Number(n).toFixed(2) : Number(n));
-function priceText(s) { if (s.price == null) return 'Price on request'; return (s.pricing === 'starting_at' ? 'From ' : '') + money(s.price) + (s.pricing === 'hourly' ? '/hr' : ''); }
+// The server decides the price wording (same rule as the saved appointment and the email).
+function priceText(s) { if (s.priceText) return s.priceText; if (s.price == null) return 'Price on request'; return (s.pricing === 'starting_at' ? 'From ' : '') + money(s.price) + (s.pricing === 'hourly' ? '/hr' : ''); }
 function lengthText(m) { m = Number(m) || 0; return m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min'; }
 
 function unavailable(text) {
   $('app').innerHTML = `<div class="card"><div class="step-t" style="margin-bottom:6px">This booking page isn't available</div><div class="chosen">${esc(text || 'Please contact the business directly to book.')}</div></div>`;
 }
+// A time the business is holding for this customer (private link from the business).
+const holdToken = (new URLSearchParams(location.search).get('hold') || '').trim();
+function holdCard(h, extra) {
+  B.page = { business: h.business };
+  const until = h.expiresAt ? fmtTime(h.expiresAt) : '';
+  const rows = `<div class="kv"><span>Service</span><span>${esc(h.service)}</span></div>
+    <div class="kv"><span>When</span><span>${esc(h.when)}</span></div>
+    <div class="kv"><span>Length</span><span>${esc(lengthText(h.minutes))}</span></div>
+    ${h.price != null ? `<div class="kv"><span>Price</span><span>${esc((h.priceBasis === 'starting_at' ? 'From ' : '') + money(h.price))}</span></div>` : ''}
+    ${h.business.address ? `<div class="kv"><span>Where</span><span>${esc(h.business.address)}</span></div>` : ''}`;
+  if (h.state === 'booked') return `<div class="card"><div class="done-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div class="step-t" style="font-size:1.3rem;margin-bottom:8px">You're booked</div>${extra || ''}${rows}
+    ${B.holdManage ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="${esc(B.holdManage)}">Change or cancel</a>` : `<div class="fine" style="margin:12px 0 0">Need to change or cancel? Contact ${esc(h.business.name)} directly.</div>`}</div>`;
+  if (h.state !== 'held') return `<div class="card"><div class="step-t" style="margin-bottom:6px">This time is no longer held for you</div>
+    <div class="chosen" style="margin-bottom:12px">${h.state === 'released' ? `${esc(h.business.name)} released it.` : 'The hold ran out.'} ${h.business.bookingSlug ? 'You can pick another time:' : `Please contact ${esc(h.business.name)} to book.`}</div>
+    ${h.business.bookingSlug ? `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="book.html?b=${encodeURIComponent(h.business.bookingSlug)}">See open times</a>` : ''}</div>`;
+  return `<div class="card"><div class="step-t" style="margin-bottom:6px">${h.firstName ? 'Hi ' + esc(h.firstName) + ', this' : 'This'} time is held for you</div>
+    <div class="chosen" style="margin-bottom:12px">${esc(h.business.name)} is holding it${until ? ' until ' + esc(until) : ''}. Confirm to book it.</div>${rows}
+    ${holdPolicyBox(h)}
+    <button class="btn" id="hdGo" style="width:100%;margin-top:16px" onclick="confirmHold()">${h.policy && h.policy.depositCents ? `Pay the $${(h.policy.depositCents / 100).toFixed(2)} deposit and book` : 'Book it'}</button>
+    <div class="msg" id="hdMsg"></div></div>`;
+}
+// The same deposit, policy and saved-card step as booking online, for a time the business is holding.
+function holdPolicyBox(h) {
+  const pol = h.policy; if (!pol) return '';
+  const c = pol.depositCents;
+  return `<div style="margin-top:14px;padding:12px;border:1px solid var(--line,#e5e5ea);border-radius:12px">
+    <div style="font-weight:700;margin-bottom:4px">${c ? `Deposit: $${(c / 100).toFixed(2)}` : 'Cancellation policy'}</div>
+    <div class="fine" style="margin:0 0 8px">${esc(pol.text)}</div>
+    <label class="check"><input type="checkbox" id="hdPolicy"/><span>I agree to this ${c ? 'deposit and ' : ''}cancellation policy.</span></label>
+    ${pol.cardOnFile ? `<label class="check"><input type="checkbox" id="hdCardConsent"/><span>${esc(pol.consentText)}</span></label>` : ''}
+    ${pol.cardOnFile && h.savedCard && !c ? `<div class="chosen" style="margin-top:8px">Card confirmed: ${esc(h.savedCard)}.</div>` : pol.card && pol.card.provider === 'stripe_connect' ? '<div id="hdCardEl" style="margin-top:8px"></div>' : `<div class="f" style="margin-top:8px"><label for="hdCard">Card</label><select id="hdCard"><option value="tok_visa">Test card: approved</option><option value="tok_declined">Test card: declined</option><option value="tok_auth_required">Test card: asks you to confirm</option></select></div>`}</div>`;
+}
+function mountHoldCard() {
+  B.cardHandle = null;
+  if ($('hdCardEl') && B.hold && B.hold.policy) DozfiCard.mount($('hdCardEl'), B.hold.policy.card).then(h => { B.cardHandle = h; }).catch(e => { const m = $('hdMsg'); m.textContent = e.message; m.style.display = 'block'; });
+}
+async function startHold() {
+  try {
+    const d = await api('/public/hold/' + encodeURIComponent(holdToken));
+    document.title = d.hold.business.name; $('bizName').textContent = d.hold.business.name; $('bizAddr').textContent = d.hold.business.address || '';
+    B.hold = d.hold; $('app').innerHTML = holdCard(d.hold); mountHoldCard();
+  } catch (e) { unavailable(e.message); }
+}
+async function confirmHold() {
+  const btn = $('hdGo'), msg = $('hdMsg');
+  const pol = B.hold && B.hold.policy, label = btn.textContent;
+  let body = {};
+  if (pol) {
+    if (!$('hdPolicy').checked) { msg.textContent = pol.depositCents ? 'Please read and accept the deposit and cancellation policy.' : 'Please read and accept the cancellation policy.'; msg.style.display = 'block'; return; }
+    if (pol.cardOnFile && !($('hdCardConsent') && $('hdCardConsent').checked)) { msg.textContent = 'Please agree to saving your card for the fees in the cancellation policy.'; msg.style.display = 'block'; return; }
+  }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Booking…'; msg.style.display = 'none';
+  try {
+    if (pol) body = { policyAccepted: true, policyVersion: pol.version, cardConsent: !!($('hdCardConsent') && $('hdCardConsent').checked), cardToken: B.cardHandle ? await B.cardHandle.token() : $('hdCard').value };
+    body.termsToken = B.hold && B.hold.termsToken;
+    if (pol && pol.cardOnFile && B.hold.savedCard && !(B.cardHandle || ($('hdCard') && $('hdCard').value))) body.cardToken = 'saved';
+    const d = await api('/public/hold/' + encodeURIComponent(holdToken) + '/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (d.pending && d.needsCardAction) return holdCardCheck(d, body);
+    if (d.pending) return holdPending(d, body);
+    holdDone(d);
+  } catch (e) {
+    if (e.status === 409) { try { const d2 = await api('/public/hold/' + encodeURIComponent(holdToken)); B.hold = d2.hold; $('app').innerHTML = holdCard(d2.hold); const m2 = $('hdMsg'); if (m2) { m2.textContent = e.message; m2.style.display = 'block'; } return; } catch (x) {} }
+    btn.disabled = false; btn.textContent = label; msg.textContent = e.message; msg.style.display = 'block';
+  }
+}
+function holdDone(d) {
+  B.hold = d.hold; B.holdManage = d.manageUrl || null;
+  const forms = (d.forms || []).length ? `<div class="chosen" style="margin-bottom:8px"><b>Before your visit</b>: ${d.forms.length === 1 ? 'a form needs' : 'these forms need'} filling in.</div>${d.forms.map(f => `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="${esc(f.url)}" target="_blank" rel="noopener">Fill in ${esc(f.name)}</a>`).join('')}` : '';
+  $('app').innerHTML = holdCard(d.hold, (d.texted ? '<div class="chosen" style="margin-bottom:8px">A confirmation text is on its way to your phone.</div>' : '') + forms);
+}
+// The bank asked to confirm the card being saved: after the check, the held time is booked with that card.
+function holdCardCheck(d, body) {
+  $('app').innerHTML = '<div class="card" id="ccBox"></div>';
+  DozfiCardCheck({ box: $('ccBox'), api: postJ, setup: d.setup, handle: B.cardHandle, message: d.message,
+    onDone: async r => {
+      try {
+        const d2 = await postJ('/public/hold/' + encodeURIComponent(holdToken) + '/confirm', Object.assign({}, body, { cardToken: r.method || 'saved' }));
+        if (d2.pending) return holdPending(d2, Object.assign({}, body, { cardToken: r.method || 'saved' }));
+        holdDone(d2);
+      } catch (e) { const h = await api('/public/hold/' + encodeURIComponent(holdToken)).catch(() => null); if (h) { B.hold = h.hold; $('app').innerHTML = holdCard(h.hold); mountHoldCard(); } const m = $('hdMsg'); if (m) { m.textContent = e.message; m.style.display = 'block'; } }
+    },
+    onFail: async msg => { const h = await api('/public/hold/' + encodeURIComponent(holdToken)).catch(() => null); if (h) { B.hold = h.hold; $('app').innerHTML = holdCard(h.hold); mountHoldCard(); } const m = $('hdMsg'); if (m) { m.textContent = msg; m.style.display = 'block'; } } });
+}
+// The bank asked the customer to confirm, or the card company hasn't answered: confirm, then book the held time.
+function holdPending(d, body) {
+  B.holdPay = d.payment; B.holdBody = body;
+  const amt = '$' + (B.hold.policy.depositCents / 100).toFixed(2);
+  $('app').innerHTML = `<div class="card"><div class="step-t" style="margin-bottom:6px">${d.needsAction ? 'Confirm your deposit' : 'Waiting for your card company'}</div>
+    ${d.needsAction && d.payment.clientSecret ? '<div class="fine">Your bank asks you to confirm in the window that opened.</div>' : d.needsAction ? `<button class="btn" onclick="holdPayConfirm('approve')">Confirm the ${amt} deposit (test)</button>` : '<div class="fine">This usually takes a few seconds.</div>'}
+    <div class="msg" id="hdMsg"></div></div>`;
+  if (d.needsAction && d.payment.clientSecret && B.cardHandle) B.cardHandle.confirm(d.payment.clientSecret).then(() => holdPayConfirm('approve')).catch(() => holdPayConfirm('check'));
+  else if (!d.needsAction) setTimeout(() => holdPayConfirm('check'), 3000);
+}
+async function holdPayConfirm(outcome) {
+  try {
+    const p = await api(`/public/payments/${B.holdPay.id}/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ outcome, confirmToken: B.holdPay.confirmToken }) });
+    if (p.payment.status === 'captured') {
+      const d = await api('/public/hold/' + encodeURIComponent(holdToken) + '/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(B.holdBody || {}) });
+      return holdDone(d);
+    }
+    if (p.retryable && (B.holdTries = (B.holdTries || 0) + 1) <= 20) return setTimeout(() => holdPayConfirm('check'), 3000);
+    const h = await api('/public/hold/' + encodeURIComponent(holdToken)); B.hold = h.hold; $('app').innerHTML = holdCard(h.hold); mountHoldCard();
+    const m = $('hdMsg'); if (m) { m.textContent = p.payment.failure ? `The deposit didn't go through: ${p.payment.failure}` : "The deposit didn't go through."; m.style.display = 'block'; }
+  } catch (e) { const m = $('hdMsg'); if (m) { m.textContent = e.message; m.style.display = 'block'; } }
+}
 async function start() {
+  if (holdToken) return startHold();
   if (!slug) return unavailable();
   try {
     B.page = await api('/public/' + encodeURIComponent(slug));
-  } catch (e) { return unavailable(e.status === 404 ? 'Please contact the business directly to book.' : e.message); }
+  } catch (e) { if (e.body && e.body.demo) { $('app').innerHTML = `<div class="card"><div class="step-t" style="margin-bottom:6px">This is a demo booking page</div><div class="chosen">${esc(e.message)}</div></div>`; return; } return unavailable(e.status === 404 ? 'Please contact the business directly to book.' : e.message); }
   document.title = 'Book with ' + B.page.business.name;
   $('bizName').textContent = B.page.business.name;
+  if (B.page.shop) { $('shopLink').href = '/shop.html?b=' + encodeURIComponent(slug); $('shopLink').classList.remove('hidden'); $('shopSep').classList.remove('hidden'); }
   $('bizAddr').textContent = B.page.business.address || '';
+  // The business's own presentation: color, logo, welcome.
+  const bc = B.page.business.brandColor;
+  if (bc) { document.documentElement.style.setProperty('--purple', bc); document.documentElement.style.setProperty('--purple-dark', bc); document.documentElement.style.setProperty('--purple-soft', bc + '14'); }
+  if (B.page.business.logo) $('bizName').insertAdjacentHTML('beforebegin', `<img src="${esc(API + B.page.business.logo)}" alt="" style="height:52px;max-width:180px;object-fit:contain;display:block;margin-bottom:8px">`);
+  if (B.page.business.intro) $('bizAddr').insertAdjacentHTML('afterend', `<div class="addr" id="bizIntro" style="margin-top:6px;white-space:pre-wrap">${esc(B.page.business.intro)}</div>`);
   if (!B.page.services.length || !B.page.hoursSet) return unavailable('Online booking isn\'t set up yet. Please contact the business directly to book.');
+  // A deposit check that was interrupted (tab closed or reloaded) picks up where it was.
+  let pend = null; try { pend = JSON.parse(sessionStorage.getItem(pendKey()) || 'null'); } catch (e) {}
+  if (pend && pend.setup) {
+    B.time = pend.time; B.quote = pend.minutes ? { minutes: pend.minutes } : null;
+    if (pend.setup.clientSecret) { try { B.cardHandle = await DozfiCard.actions(B.page.policy && B.page.policy.card); } catch (e) { B.cardHandle = null; } }
+    const cc = cardCheck({ setup: pend.setup, message: 'Finishing the card check you started.' });
+    return pend.setup.clientSecret && B.cardHandle ? null : cc.resume();
+  }
+  if (pend && pend.payment) {
+    B.pendingPay = pend.payment; B.time = pend.time; B.quote = pend.minutes ? { minutes: pend.minutes } : null; B.pendTries = 0;
+    $('app').innerHTML = '<div class="card"><div class="step-t" style="margin-bottom:6px">Finishing your booking</div><div class="chosen">Checking your deposit with the card company…</div><div class="msg" id="pendMsg"></div></div>';
+    return confirmDeposit('check');
+  }
+  await loadPass();
+  if (await loadAgain()) return render();
+  const direct = new URLSearchParams(location.search).get('service');
+  if (direct && B.page.services.some(s => String(s.id) === direct)) return pickService(direct);
   render();
 }
+// Services under their categories, in the order the categories first appear; uncategorised ones last.
+function svcGroups(list, btn) {
+  if (!list.some(s => s.category)) return list.map(btn).join('');
+  const order = [], by = {};
+  for (const s of list) { const k = s.category || ''; if (!(k in by)) { by[k] = []; if (k) order.push(k); } by[k].push(s); }
+  if (by['']) order.push('');
+  return order.map(k => `<div class="cat-h">${esc(k || 'Other services')}</div>${by[k].map(btn).join('')}`).join('');
+}
+// Every redraw keeps the customer's place: the field they were typing in gets the cursor back, at the same spot.
 function render() {
+  const a = document.activeElement, fid = a && a.id && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) ? a.id : null;
+  let sel = null; try { if (fid && typeof a.selectionStart === 'number') sel = [a.selectionStart, a.selectionEnd]; } catch (e) {}
+  renderPage();
+  if (!fid) return;
+  const b = document.getElementById(fid);
+  if (b && b !== document.activeElement) {
+    try {
+      b.focus({ preventScroll: true });
+      if (sel && typeof b.setSelectionRange === 'function') b.setSelectionRange(sel[0], sel[1]);
+      else if (typeof b.value === 'string' && b.value) { const v = b.value; b.value = ''; b.value = v; }   // email fields have no cursor position: put it at the end
+    } catch (e) {}
+  }
+}
+function renderPage() {
   const p = B.page;
   let html = '';
   // Step 1: service
   if (!B.service) {
+    if (B.notice) { html += `<div class="msg" style="display:block;margin-bottom:12px" role="status">${esc(B.notice)}</div>`; B.notice = null; }
     html += `<div class="card"><div class="step-h"><div><div class="step-n">Step 1 of 3</div><div class="step-t">Choose a service</div></div></div>
-      ${p.services.map(s => `<button class="svc" onclick="pickService('${s.id}')"><span><span class="svc-n">${esc(s.name)}</span><br><span class="svc-d">${lengthText(s.minutes)}</span></span><span class="svc-p">${esc(priceText(s))}</span></button>`).join('')}</div>`;
+      ${svcGroups(p.services, s => `<button class="svc" onclick="pickService('${s.id}')"><span><span class="svc-n">${esc(s.name)}</span><br><span class="svc-d">${lengthText(s.minutes)}</span></span><span class="svc-p">${esc(priceText(s))}</span></button>`)}</div>`;
     $('app').innerHTML = html; return;
   }
-  html += `<div class="card"><div class="step-h"><div><div class="step-n">Service</div><div class="chosen"><strong style="color:var(--ink)">${esc(B.service.name)}</strong> · ${lengthText(B.service.minutes)} · ${esc(priceText(B.service))}</div></div><button class="change" onclick="B.service=null;B.time=null;render()">Change</button></div></div>`;
+  const os = B.adding || B.service, groups = os.options || [];
+  if (groups.length && (B.adding || !B.quote)) {
+    // Step 1b: options (of the service, or of another service being added)
+    const sel = (B.adding ? B.addSel : B.sel) || { variantId: null, addons: {} };
+    const sgn = o => [o.priceDelta ? (o.priceDelta > 0 ? '+$' : '−$') + Math.abs(o.priceDelta) : '', o.minutesDelta ? (o.minutesDelta > 0 ? '+' : '−') + Math.abs(o.minutesDelta) + ' min' : ''].filter(Boolean).join(', ');
+    html += `<div class="card"><div class="step-h"><div><div class="step-n">${esc(os.name)}</div><div class="step-t">${B.adding ? 'Choose options for ' + esc(os.name) : 'Choose your options'}</div></div>${B.adding ? '<button class="change" onclick="B.adding=null;B.addSel=null;render()">Cancel</button>' : '<button class="change" onclick="B.service=null;B.sel=null;B.extras=[];render()">Change</button>'}</div>
+      ${groups.map(g => `<div style="margin:10px 0 4px;font-weight:700">${esc(g.name)}${g.kind === 'addon' ? (g.max ? ` <span class="fine">(${g.min ? 'pick ' + g.min + '–' + g.max : 'up to ' + g.max})</span>` : g.min ? ` <span class="fine">(pick at least ${g.min})</span>` : ' <span class="fine">(optional)</span>') : ''}</div>
+        ${g.options.filter(o => !(o.compatibleWith && o.compatibleWith.length) || o.compatibleWith.includes(sel.variantId)).map(o => g.kind === 'variant'
+          ? `<label class="check"><input type="radio" name="bkVar" value="${o.id}"${sel.variantId === o.id ? ' checked' : ''} onchange="optPick()"/><span>${esc(o.name)}${sgn(o) ? ' <span class="fine">' + sgn(o) + '</span>' : ''}</span></label>`
+          : `<label class="check"><input type="checkbox" data-addon="${o.id}"${sel.addons[o.id] ? ' checked' : ''} onchange="optPick()"/><span>${esc(o.name)}${sgn(o) ? ' <span class="fine">' + sgn(o) + '</span>' : ''}</span>${o.maxQty > 1 ? ` <input type="number" min="1" max="${o.maxQty}" value="${sel.addons[o.id] || 1}" data-qty="${o.id}" aria-label="How many" style="width:60px" onchange="optPick()"/>` : ''}</label>`).join('')}`).join('')}
+      <div class="chosen" id="optTotal" style="margin:10px 0"></div>
+      <button class="btn" id="optGo">Continue</button><div class="msg" id="optMsg"></div></div>`;
+    $('app').innerHTML = html; $('optGo').onclick = optContinue; optPreview(); return;
+  }
+  const shown = B.quote ? Object.assign({}, B.service, { minutes: B.quote.minutes, price: B.quote.price }) : B.service;
+  const picked = B.quote ? [B.quote.variant && B.quote.variant.name, ...(B.quote.addons || []).map(a => a.qty > 1 ? a.name + ' ×' + a.qty : a.name)].filter(Boolean).join(', ') : '';
+  // Options are chosen before the time; the price shown after the time is the quote for that time.
+  html += `<div class="card"><div class="step-h"><div><div class="step-n">Service</div><div class="chosen"><strong style="color:var(--ink)">${esc(B.service.name)}</strong>${picked ? ' (' + esc(picked) + ')' : ''} · ${lengthText(shown.minutes)} · ${esc(B.quote && B.quote.price != null ? (B.service.pricing === 'starting_at' ? 'From $' : B.service.pricing === 'hourly' ? 'About $' : '$') + B.quote.price : priceText(B.service))}</div>${!B.quote && B.service.priceDetail && B.service.priceDetail !== priceText(B.service) ? `<div class="fine" style="margin:4px 0 0">${esc(B.service.priceDetail)}</div>` : ''}</div><button class="change" onclick="${groups.length ? 'B.quote=null;B.time=null' : 'B.service=null;B.time=null'};render()">Change</button></div></div>`;
+  // Several services in one visit, back to back.
+  if ((B.extras || []).length || p.services.length > 1) html += `<div class="card" style="padding-top:10px;padding-bottom:10px">${(B.extras || []).map((x, i) => `<div class="step-h" style="margin:4px 0"><div class="chosen">+ <strong style="color:var(--ink)">${esc(x.service.name)}</strong>${x.sel && (x.sel.variantId || Object.keys(x.sel.addons || {}).length) ? ' <span class="fine">(with your choices)</span>' : ''}</div><button class="change" onclick="removeExtra(${i})" aria-label="Remove ${esc(x.service.name)}">Remove</button></div>`).join('')}
+    ${B.picking ? `<div class="step-n" style="margin-top:6px">Add another service</div>${p.services.map(s => `<button class="svc" onclick="addExtra('${s.id}')"><span><span class="svc-n">${esc(s.name)}</span><br><span class="svc-d">${lengthText(s.minutes)}</span></span><span class="svc-p">${esc(priceText(s))}</span></button>`).join('')}<button class="change" onclick="B.picking=false;render()">Cancel</button>`
+      : `<button class="change" onclick="B.picking=true;render()">+ Add another service</button>`}
+    ${(B.extras || []).length && B.quote ? `<div class="chosen" style="margin-top:6px">Together: <strong style="color:var(--ink)">${B.quote.price != null ? '$' + B.quote.price : 'priced at your visit'}</strong> · ${lengthText(B.quote.minutes)}</div>` : ''}</div>`;
   // Step 2: day and time
   if (!B.time) {
     const today = dateKey(new Date());
@@ -129,33 +314,80 @@ function render() {
     const sameTz = Intl.DateTimeFormat().resolvedOptions().timeZone === tz();
     html += `<div class="card"><div class="step-h"><div><div class="step-n">Step 2 of 3</div><div class="step-t">Pick a day and time</div></div>
         <div>${B.dayOffset > 0 ? '<button class="change" onclick="shiftDays(-14)">← Earlier</button>' : ''}${addDays(first, 14) <= max ? '<button class="change" onclick="shiftDays(14)">Later →</button>' : ''}</div></div>
+      <div class="msg" id="timeMsg" role="alert" style="margin:0 0 12px"></div>
       <div class="days">${days.map(k => { const d = dayParts(k); return `<button class="day" aria-pressed="${k === B.date}" onclick="pickDay('${k}')" aria-label="${esc(d.long)}"><span>${d.wd}</span><b>${d.day}</b><span>${d.mo}</span></button>`; }).join('')}</div>
       <div id="timesBox"><div class="loading"><span class="spin"></span> Finding open times…</div></div>
       ${sameTz ? '' : `<div class="tz">Times are shown in the business's time zone (${esc(tz().replace(/_/g, ' '))}).</div>`}
-      <div class="msg" id="timeMsg"></div></div>`;
+      </div>`;
     $('app').innerHTML = html;
-    if (B.notice) { $('timeMsg').textContent = B.notice; $('timeMsg').style.display = 'block'; B.notice = null; }
+    if (B.notice) { $('timeMsg').textContent = B.notice; $('timeMsg').style.display = 'block'; B.notice = null; try { $('timeMsg').scrollIntoView({ block: 'center' }); } catch (e) {} }
     loadTimes();
     return;
   }
   html += `<div class="card"><div class="step-h"><div><div class="step-n">When</div><div class="chosen"><strong style="color:var(--ink)">${esc(dayParts(B.date).long)}</strong> at ${esc(fmtTime(B.time))}</div></div><button class="change" onclick="B.time=null;render()">Change</button></div></div>`;
   // Step 3: details
   const v = B.form || {};
+  const asPass = B.pass && B.pass.ok;
   html += `<div class="card"><div class="step-n">Step 3 of 3</div><div class="step-t" style="margin-bottom:12px">Your details</div>
-    <div class="f"><label for="bkName">Your name</label><input id="bkName" autocomplete="name" value="${esc(v.name || '')}"/></div>
+    ${asPass ? `<div class="chosen" style="margin-bottom:10px">Booking as <b>${esc(B.pass.firstName || 'you')}</b> (from your private link).</div><input type="hidden" id="bkName" value="pass"/><input type="hidden" id="bkPhone" value=""/><input type="hidden" id="bkEmail" value=""/>`
+      : `<div class="f"><label for="bkName">Your name</label><input id="bkName" autocomplete="name" value="${esc(v.name || '')}"/></div>
     <div class="f"><label for="bkPhone">Mobile number</label><input id="bkPhone" type="tel" autocomplete="tel" placeholder="(314) 555-0101" value="${esc(v.phone || '')}"/></div>
-    <div class="f"><label for="bkEmail">Email, optional</label><input id="bkEmail" type="email" autocomplete="email" value="${esc(v.email || '')}"/></div>
+    <div class="f"><label for="bkEmail">Email, optional</label><input id="bkEmail" type="email" autocomplete="email" value="${esc(v.email || '')}"/></div>`}
+    ${benefitBox()}
     <div class="f"><label for="bkNotes">Anything they should know? Optional</label><textarea id="bkNotes" maxlength="500">${esc(v.notes || '')}</textarea></div>
     ${p.smsAvailable === false ? '' : `<label class="check"><input type="checkbox" id="bkConsent" ${v.consent ? 'checked' : ''}/><span>Text me appointment reminders and updates from ${esc(p.business.name)}.</span></label>
-    <label class="check"><input type="checkbox" id="bkMarketing" ${v.marketing ? 'checked' : ''}/><span>Also text me openings and offers. Optional.</span></label>`}
-    <div class="fine">Message frequency varies. Message and data rates may apply. Reply STOP to stop texts, HELP for help. Agreeing to texts is not required to book.</div>
+    <label class="check"><input type="checkbox" id="bkMarketing" ${v.marketing ? 'checked' : ''}/><span>Also text me openings and offers. Optional.</span></label>
+    <div class="fine" id="bkSmsTerms">Message frequency varies. Message and data rates may apply. Reply STOP to stop texts, HELP for help. Agreeing to texts is not required to book.</div>`}
+    ${asPass ? '' : `<label class="check"><input type="checkbox" id="bkEmailOffers" ${v.emailOffers ? 'checked' : ''}/><span>Email me openings and offers from ${esc(p.business.name)}. Optional; every email has an unsubscribe link.</span></label>`}
+    ${depositBox()}
     <button class="btn" id="bkGo">Book ${esc(fmtTime(B.time))}</button>
     <div class="msg" id="bkMsg"></div></div>`;
   $('app').innerHTML = html;
-  $('bkGo').onclick = book;
-  setTimeout(() => $('bkName').focus(), 50);
+  $('bkGo').onclick = book; syncBookBtn();
+  wireBenefits();
+  if ($('bkCardEl')) DozfiCard.mount($('bkCardEl'), B.page.policy.card).then(h => { B.cardHandle = h; }).catch(e => { const m = $('bkMsg'); m.textContent = e.message; m.style.display = 'block'; });
+  if (B.priceNote) { $('bkMsg').textContent = B.priceNote; $('bkMsg').style.display = 'block'; }
+  setTimeout(() => { const ae = document.activeElement; if ($('bkName') && $('bkName').type !== 'hidden' && (!ae || ae === document.body)) $('bkName').focus(); }, 50);
 }
-function pickService(id) { B.service = B.page.services.find(s => String(s.id) === String(id)); B.time = null; render(); window.scrollTo(0, 0); }
+function pickService(id) { B.service = B.page.services.find(s => String(s.id) === String(id)); B.time = null; B.sel = null; B.quote = null; B.extras = []; B.picking = false; render(); window.scrollTo(0, 0); }
+// What is being booked: one service with its choices, or several (each with its own choices).
+const passPart = () => (B.pass && B.pass.ok ? { pass: passParam } : {});
+const itemsBody = () => Object.assign((B.extras || []).length ? { items: [{ serviceId: B.service.id, selection: selBody(B.sel) }].concat(B.extras.map(x => ({ serviceId: x.service.id, selection: selBody(x.sel) }))) } : { serviceId: B.service.id, selection: selBody(B.sel) }, passPart());
+async function requote() {
+  try { const d = await api(`/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(itemsBody()) }); B.quote = Object.assign({}, B.quote || {}, d.quote); }
+  catch (e) { B.notice = e.message; }
+  B.time = null; B.picking = false; render();
+}
+function addExtra(id) {
+  const s = B.page.services.find(x => String(x.id) === String(id)); if (!s) return;
+  B.picking = false;
+  if ((s.options || []).length) { B.adding = s; B.addSel = null; render(); return; }
+  B.extras = (B.extras || []).concat([{ service: s, sel: null }]); requote();
+}
+function removeExtra(i) { B.extras.splice(i, 1); requote(); }
+function optSelection() {
+  const v = document.querySelector('input[name="bkVar"]:checked'), addons = {};
+  document.querySelectorAll('input[data-addon]:checked').forEach(i => { const q = document.querySelector(`input[data-qty="${i.dataset.addon}"]`); addons[i.dataset.addon] = q ? Math.max(1, parseInt(q.value, 10) || 1) : 1; });
+  return { variantId: v ? v.value : null, addons };
+}
+const selBody = sel => sel ? { variantId: sel.variantId || undefined, addons: Object.entries(sel.addons || {}).map(([id, qty]) => ({ id, qty })) } : undefined;
+function optPick() { const cur = B.adding ? B.addSel : B.sel, before = cur && cur.variantId, next = optSelection(); if (B.adding) B.addSel = next; else B.sel = next; if (before !== next.variantId) render(); else optPreview(); }
+let optReq = 0;
+async function optPreview() {
+  const box = $('optTotal'); if (!box) return; const my = ++optReq; $('optMsg').style.display = 'none';
+  try {
+    const d = await api(`/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ serviceId: (B.adding || B.service).id, selection: selBody((B.adding ? B.addSel : B.sel) || optSelection()) }, passPart())) });
+    if (my === optReq) box.textContent = `${d.quote.price != null ? '$' + d.quote.price : 'Price on request'} · ${lengthText(d.quote.minutes)}`;
+  } catch (e) { if (my === optReq) box.textContent = ''; }
+}
+async function optContinue() {
+  if (B.adding) { B.extras = (B.extras || []).concat([{ service: B.adding, sel: optSelection() }]); B.adding = null; B.addSel = null; return requote(); }
+  B.sel = optSelection();
+  try {
+    const d = await api(`/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ serviceId: B.service.id, selection: selBody(B.sel) }, passPart())) });
+    B.quote = d.quote; B.time = null; render(); window.scrollTo(0, 0);
+  } catch (e) { $('optMsg').textContent = e.message; $('optMsg').style.display = 'block'; }
+}
 function shiftDays(n) { B.dayOffset = Math.max(0, B.dayOffset + n); B.date = null; render(); }
 function pickDay(k) { B.date = k; document.querySelectorAll('.day').forEach(d => d.setAttribute('aria-pressed', String(d.getAttribute('onclick').includes(k)))); loadTimes(); }
 let timesReq = 0;
@@ -164,36 +396,277 @@ async function loadTimes() {
   const my = ++timesReq;
   box.innerHTML = '<div class="loading"><span class="spin"></span> Finding open times…</div>';
   try {
-    const d = await api(`/public/${encodeURIComponent(slug)}/slots?serviceId=${encodeURIComponent(B.service.id)}&date=${B.date}`);
+    const ib = itemsBody();
+    const d = await api(`/public/${encodeURIComponent(slug)}/slots?${ib.items ? 'items=' + encodeURIComponent(JSON.stringify(ib.items)) : 'serviceId=' + encodeURIComponent(B.service.id)}&date=${B.date}${!ib.items && B.sel ? '&selection=' + encodeURIComponent(JSON.stringify(selBody(B.sel))) : ''}${ib.pass ? '&pass=' + encodeURIComponent(ib.pass) : ''}`);
     if (my !== timesReq) return;
-    box.innerHTML = d.times.length ? `<div class="times">${d.times.map(t => `<button class="time" onclick="pickTime('${t}')">${esc(fmtTime(t))}</button>`).join('')}</div>`
-      : '<div class="none">No open times this day. Try another day.</div>';
+    const rec = new Set(d.recommended || []);
+    box.innerHTML = d.times.length ? `<div class="times">${d.times.map(t => `<button class="time${rec.has(t) ? ' rec' : ''}" onclick="pickTime('${t}')"${rec.has(t) ? ' aria-label="' + esc(fmtTime(t)) + ', recommended"' : ''}>${esc(fmtTime(t))}</button>`).join('')}</div>`
+      : `<div class="none">No open times this day. Try another day.</div><button class="change" id="wlJoinBtn" style="margin-top:8px" onclick="showWaitlist()">Tell me if a time opens up</button><div id="wlJoin"></div>`;
+    if (d.times.length) box.insertAdjacentHTML('beforeend', `<button class="change" id="wlJoinBtn" style="margin-top:10px" onclick="showWaitlist()">None of these times work? Join the waitlist</button><div id="wlJoin"></div>`);
   } catch (e) { if (my === timesReq) box.innerHTML = `<div class="none">${esc(e.message)}</div>`; }
 }
-function pickTime(t) { B.time = t; render(); }
+async function pickTime(t) {
+  try {
+    const d = await api(`/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(itemsBody(), { startsAt: t })) });
+    // If the price for this time differs from what was shown before (the business changed it, or a price applies on
+    // this day), say so before they book.
+    const was = B.quote && B.quote.price;
+    B.priceNote = d.quote.priceRule ? `${d.quote.priceRule.name} price for this time: $${d.quote.price} (usually $${d.quote.priceRule.listPrice}).`
+      : was != null && d.quote.price !== was ? `The price for this time is ${d.quote.price != null ? '$' + d.quote.price : 'confirmed at your visit'} (it was $${was}).` : null;
+    B.quote = Object.assign({}, B.quote || {}, d.quote); B.time = t;
+  } catch (e) { B.notice = e.message; B.time = null; }
+  render();
+}
+// No time that suits: join the waitlist (no account). The business offers openings that fit.
+function wlAdd(n) { const d = new Date(B.date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function showWaitlist() {
+  const f = B.form || {};
+  $('wlJoin').innerHTML = `<div class="card" style="margin-top:10px"><div class="step-t" style="margin-bottom:6px">Join the waitlist</div><div class="fine" style="margin-bottom:10px">If a time opens up for ${esc(B.extras && B.extras.length ? 'these services' : B.service.name)}, ${esc(B.page.business.name)} will send you a link to book it.</div>
+    <label for="wlName">Your name</label><input id="wlName" value="${esc(f.name || '')}" autocomplete="name"/>
+    <label for="wlPhone">Mobile number</label><input id="wlPhone" type="tel" value="${esc(f.phone || '')}" autocomplete="tel"/>
+    <label for="wlEmail">Email (where we send the link)</label><input id="wlEmail" type="email" value="${esc(f.email || '')}" autocomplete="email"/>
+    <label for="wlWhen">Which dates</label><select id="wlWhen"><option value="day">Only ${esc(dayParts(B.date).long)}</option><option value="week">${esc(dayParts(B.date).long)} to ${esc(dayParts(wlAdd(6)).long)}</option><option value="2weeks" selected>${esc(dayParts(B.date).long)} to ${esc(dayParts(wlAdd(13)).long)}</option></select>
+    <label for="wlWin">Time of day</label><select id="wlWin"><option value="">Any time</option><option value="morning">Mornings</option><option value="afternoon">Afternoons</option><option value="evening">Evenings</option></select>
+    <button class="btn" id="wlGo" style="margin-top:12px">Join the waitlist</button><div class="msg" id="wlMsg2"></div></div>`;
+  $('wlGo').onclick = async () => {
+    const w = $('wlWhen').value;
+    try {
+      $('wlGo').disabled = true;
+      const r = await api(`/public/${encodeURIComponent(slug)}/waitlist`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(itemsBody(), { name: $('wlName').value.trim(), phone: $('wlPhone').value, email: $('wlEmail').value.trim() || null,
+        earliest: B.date, latest: w === 'day' ? B.date : w === 'week' ? wlAdd(6) : wlAdd(13), window: $('wlWin').value || null })) });
+      $('wlJoin').innerHTML = `<div class="card" style="margin-top:10px"><div class="step-t">You're on the waitlist</div><div class="chosen">${esc(r.message)}</div></div>`; const jb = $('wlJoinBtn'); if (jb) jb.style.display = 'none';
+    } catch (e) { const m = $('wlMsg2'); m.textContent = e.message; m.style.display = 'block'; $('wlGo').disabled = false; }
+  };
+}
+// ── Benefits: package / membership through the private link, a gift card by code ──
+const passParam = new URLSearchParams(location.search).get('pass');
+async function loadPass() {
+  if (!passParam) return;
+  try {
+    const d = await api(`/public/${encodeURIComponent(slug)}/benefits?pass=${encodeURIComponent(passParam)}`); B.pass = { ok: true, firstName: d.firstName, packages: d.packages || [], memberships: d.memberships || [] };
+    // The customer's agreed prices and lengths, shown in the list (every price is still worked out by Dozfi with the link).
+    for (const a of d.agreedPrices || []) { const sv = B.page.services.find(x => String(x.id) === String(a.serviceId)); if (sv) Object.assign(sv, { minutes: a.minutes, price: a.price, priceText: a.price != null ? 'Your price ' + money(a.price) : sv.priceText, agreed: true }); }
+  }
+  catch (e) { B.pass = e.status === 404 ? { ok: false, invalid: true, error: e.message } : { ok: false, failed: true, error: e.message }; }
+}
+function benefitChoices() {
+  if (!(B.pass && B.pass.ok) || !B.service) return [];
+  // Any service in this visit it may cover (a package or included visit covers one of them; a discount each one).
+  const visit = [B.service.id].concat((B.extras || []).map(x => x.service.id));
+  const fits = ids => !ids.length || visit.some(id => ids.includes(id));
+  const out = [];
+  for (const k of B.pass.packages) if (fits(k.serviceIds)) out.push({ v: 'package:' + k.id, t: `${k.name}: use 1 of ${k.visitsLeft} visit${k.visitsLeft === 1 ? '' : 's'} left` });
+  for (const m of B.pass.memberships) if (fits(m.serviceIds)) {
+    if (m.visitsLeft > 0) out.push({ v: 'membership_visit:' + m.id, t: `${m.name}: included visit (${m.visitsLeft} left this month, until ${m.periodEnd})` });
+    if (m.discountPct > 0) out.push({ v: 'membership_discount:' + m.id, t: `${m.name}: ${m.discountPct}% member discount` });
+  }
+  return out;
+}
+const benefitWanted = () => !!((B.benefitSel && B.benefitSel !== 'none') || B.giftCode);
+function benefitBody() {
+  const out = {};
+  if (B.pass && B.pass.ok) out.pass = passParam;
+  if (B.benefitSel && B.benefitSel !== 'none') { const [kind, id] = B.benefitSel.split(':'); out.benefit = { kind, id }; }
+  if (B.giftCode) out.giftCard = { code: B.giftCode };
+  return out;
+}
+function benefitBox() {
+  let h = '';
+  if (B.pass && B.pass.failed && !B.pass.skip) h += `<div class="msg" style="display:block" role="status">We couldn't load your packages and membership (${esc(B.pass.error)}). Nothing has been charged. <button class="change" type="button" onclick="retryPass()">Try again</button> <button class="change" type="button" onclick="B.pass.skip=true;render()">Book without them</button></div>`;
+  if (B.pass && B.pass.invalid) h += `<div class="fine">This private link isn't valid for ${esc(B.page.business.name)}. You can still book; ask them to apply any package at your visit.</div>`;
+  const ch = benefitChoices();
+  if (B.pass && B.pass.ok) {
+    if (B.benefitSel === undefined) B.benefitSel = ch.length ? ch[0].v : 'none';
+    h += ch.length ? `<div class="f"><label for="bkBenefit">Use a benefit</label><select id="bkBenefit">${ch.map(c => `<option value="${esc(c.v)}"${B.benefitSel === c.v ? ' selected' : ''}>${esc(c.t)}</option>`).join('')}<option value="none"${B.benefitSel === 'none' ? ' selected' : ''}>Don't use one this time</option></select></div>`
+      : `<div class="fine">None of your packages or memberships cover ${esc(B.service.name)}${B.extras && B.extras.length ? ' with these extra services' : ''}.</div>`;
+  }
+  h += `<div class="f"><label for="bkGift">Gift card, optional</label><div style="display:flex;gap:8px"><input id="bkGift" placeholder="XXXX-XXXX-XXXX-XXXX" value="${esc(B.giftCode || '')}" autocomplete="off" style="flex:1"/><button class="change" type="button" id="bkGiftGo">${B.giftCode ? 'Remove' : 'Apply'}</button></div></div>`;
+  h += `<div id="bqBox"></div>`;
+  return h;
+}
+// "Book this again" from the change page: the previous visit's services and options, priced now.
+async function loadAgain() {
+  const again = new URLSearchParams(location.search).get('again');
+  if (!again || !(B.pass && B.pass.ok)) return false;
+  let d; try { d = await api(`/public/${encodeURIComponent(slug)}/again?pass=${encodeURIComponent(passParam)}&again=${encodeURIComponent(again)}`); } catch (e) { B.notice = e.message; return false; }
+  const toSel = x => x && (x.variantId || (x.addons || []).length) ? { variantId: x.variantId || null, addons: Object.fromEntries((x.addons || []).map(a => [a.id, a.qty || 1])) } : null;
+  const avail = (d.items || []).map(it => ({ service: B.page.services.find(s => String(s.id) === String(it.serviceId)), sel: toSel(it.selection) })).filter(x => x.service);
+  const gone = (d.notOffered || []).concat(d.dropped || []);
+  const goneText = gone.length ? ` No longer available online, so left out: ${gone.join(', ')}.` : '';
+  if (!avail.length) { B.notice = `None of the services from your last visit can be booked online now.${goneText} Choose a service below.`; return false; }
+  B.service = avail[0].service; B.sel = avail[0].sel; B.extras = avail.slice(1); B.time = null; B.picking = false;
+  B.notice = `Booking again: the same ${avail.length > 1 ? 'services' : 'service'} as your visit on ${d.from.date}, at today's prices. Choose a time.${goneText}`;
+  try { const q = await api(`/public/${encodeURIComponent(slug)}/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(itemsBody()) }); B.quote = q.quote; } catch (e) { B.quote = null; }
+  return true;
+}
+async function retryPass() { B.pass = null; await loadPass(); B.bq = null; render(); }
+function wireBenefits() {
+  if ($('bkBenefit')) $('bkBenefit').onchange = () => { keepForm(); B.benefitSel = $('bkBenefit').value; B.bq = null; render(); };
+  if ($('bkGiftGo')) $('bkGiftGo').onclick = () => { keepForm(); B.giftCode = B.giftCode ? null : ($('bkGift').value.trim() || null); B.bq = null; render(); };
+  // The payment summary (price, benefits, tax, total, deposit, at the visit) is shown for every booking.
+  if (B.time) refreshBenefitQuote(); else { B.bq = null; }
+}
+let bqSeq = 0;
+// The quotation on screen is current only for exactly these services, benefits and time.
+const bqKeyNow = () => JSON.stringify(itemsBody()) + JSON.stringify(benefitBody()) + B.time;
+const quoteReady = () => !!(B.bq && B.bq.ok && B.bq.key === bqKeyNow());
+function syncBookBtn() {
+  const btn = $('bkGo'); if (!btn || btn.dataset.busy) return;
+  const ready = quoteReady();
+  btn.disabled = !ready; btn.setAttribute('aria-disabled', String(!ready));
+  btn.textContent = ready ? (B.bq.changed ? 'Accept the new total and book' : 'Book ' + fmtTime(B.time))
+    : B.bq && B.bq.ok === false ? "Can't book until the total is worked out" : 'Working out the total…';
+}
+async function refreshBenefitQuote() {
+  const my = ++bqSeq, box = $('bqBox');
+  const bqKey = bqKeyNow();
+  if (B.bq && B.bq.key === bqKey) { drawBq(); return syncBookBtn(); }
+  if (B.bq && B.bq.key !== bqKey) B.bq = null;
+  syncBookBtn();
+  if (box) box.innerHTML = `<div class="loading"><span class="spin"></span> ${benefitWanted() ? 'Checking your benefits…' : 'Working out the total…'}</div>`;
+  try {
+    const d = await api(`/public/${encodeURIComponent(slug)}/benefit-quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(itemsBody(), { startsAt: B.time }, benefitBody())) });
+    if (my !== bqSeq) return;
+    B.bq = Object.assign({ ok: true, key: bqKey }, d);
+    keepForm(); render();
+  } catch (e) { if (my !== bqSeq) return; B.bq = { ok: false, key: bqKey, error: e.message }; drawBq(); syncBookBtn(); }
+}
+function drawBq() {
+  const box = $('bqBox'), q = B.bq; if (!box || !q) return;
+  if (!q.ok) { box.innerHTML = `<div class="msg" style="display:block">${esc(q.error)} <button class="change" type="button" onclick="B.bq=null;refreshBenefitQuote()">Try again</button></div>`; return; }
+  const m = x => '$' + Number(x).toFixed(2);
+  box.innerHTML = `<div style="margin-top:6px;padding:12px;border:1px solid var(--line,#e5e5ea);border-radius:12px" id="bqSummary">${summaryRows(q)}
+    ${q.afterVisit.length ? `<div class="fine" style="margin-top:6px">${q.afterVisit.map(esc).join('<br>')}</div>` : ''}
+    ${q.covered.length ? '<div class="fine" style="margin-top:6px">Reserved for this booking now; used at your visit. If you cancel, it goes back.</div>' : ''}</div>`;
+}
+// Price, benefits, tax, total, deposit and what is left for the visit: the same rows on the review and the confirmation.
+// Something changes what is paid when (a deposit, a gift card, a package or membership visit, tax): show the split.
+// Otherwise the single price line says it all (with its "From" or per-hour wording).
+const moneySplit = q => !!(q && q.ok && q.price != null && ((q.covered || []).length || q.tax > 0 || q.deposit > 0));
+// The money, once: what changes the price (only if something does), the total, what is paid now or was paid, and what is
+// left for the visit. With nothing paid ahead, a single line.
+function summaryRows(q, paid) {
+  const m = x => '$' + Number(x).toFixed(2), row = (k, v, b) => `<div class="kv"><span>${b ? '<b>' + k + '</b>' : k}</span><span>${b ? '<b>' + v + '</b>' : v}</span></div>`;
+  if (q.price == null) return row('Price', 'At your visit');
+  const gc = q.covered.filter(c => /^Gift card/.test(c.label)), ben = q.covered.filter(c => !/^Gift card/.test(c.label));
+  const changed = ben.length || q.tax > 0, ahead = q.deposit > 0 || gc.length;
+  return (changed ? row('Price', m(q.price)) : '')
+    + ben.map(c => row(esc(c.label), '−' + m(c.amount))).join('')
+    + (q.tax > 0 ? row(`Tax (${q.taxRate}%)`, m(q.tax)) : '')
+    + row('Total', m(q.total), true)
+    + (q.taxIncluded > 0 ? `<div class="fine">Includes $${Number(q.taxIncluded).toFixed(2)} tax.</div>` : '')
+    + gc.map(c => row(esc(c.label), '−' + m(c.amount))).join('')
+    + (q.deposit > 0 ? row(paid ? 'Deposit paid' : 'Deposit to pay now', m(q.deposit)) : '')
+    + (ahead ? row('Left to pay at your visit', m(q.payAtVisit), true) : row(paid ? 'Paid when booking' : 'To pay now', 'Nothing') + row('Left to pay at your visit', m(q.payAtVisit != null ? q.payAtVisit : q.total), true));
+}
+// The confirmation's money when nothing changes what is paid when (no deposit, gift card, benefit or tax): the total,
+// that nothing was paid, and what is left for the visit. A price set at the visit ("From", per hour, quote) says so.
+function plainMoneyRows(bk) {
+  const row = (k, v, b) => `<div class="kv"><span>${b ? '<b>' + k + '</b>' : k}</span><span>${b ? '<b>' + v + '</b>' : v}</span></div>`;
+  const text = String(bk.priceText || (B.service ? priceText(B.service) : '') || '').trim();
+  const exact = bk.price != null && /^\$[\d,]+(\.\d\d)?$/.test(text);
+  return exact ? row('Total', '$' + Number(bk.price).toFixed(2), true) + row('Paid when booking', 'Nothing') + row('Left to pay at your visit', '$' + Number(bk.price).toFixed(2), true)
+    : row('Price', esc(bk.priceDetail || text || 'Set at your visit')) + row('Paid when booking', 'Nothing') + row('Left to pay at your visit', 'Set at your visit', true);
+}
+// The deposit step (only when the business asks for one).
+function depositCents() {
+  const pol = B.page && B.page.policy; if (!pol || !pol.deposit) return 0;
+  if (B.bq && B.bq.ok) return Math.round(B.bq.deposit * 100);
+  const price = B.quote && B.quote.price != null ? B.quote.price : B.service.price; if (price == null) return 0;
+  const v = Math.round(price * 100);
+  return pol.depositType === 'full' ? v : pol.depositType === 'percent' ? Math.round(v * pol.depositValue / 100) : Math.min(v, Math.round(pol.depositValue * 100));
+}
+// A card is needed for a deposit, or to save for the cancellation policy's fees (card on file).
+const needsCard = () => !!depositCents() || !!(B.page && B.page.policy && B.page.policy.cardOnFile);
+function depositBox() {
+  const pol = B.page && B.page.policy; const c = depositCents();
+  if (!pol || !needsCard()) return '';
+  const v = B.form || {};
+  return `<div style="margin-top:14px;padding:12px;border:1px solid var(--line,#e5e5ea);border-radius:12px">
+    <div style="font-weight:700;margin-bottom:4px">${c ? `Deposit: $${(c / 100).toFixed(2)}` : 'Cancellation policy'}</div>
+    <div class="fine" style="margin:0 0 8px">${esc(pol.text)}</div>
+    <label class="check"><input type="checkbox" id="bkPolicy" ${v.policy ? 'checked' : ''}/><span>I agree to this ${c ? 'deposit and ' : ''}cancellation policy.</span></label>
+    ${pol.cardOnFile ? `<label class="check"><input type="checkbox" id="bkCardConsent" ${v.cardConsent ? 'checked' : ''}/><span>${esc(pol.consentText)}</span></label>` : ''}
+    ${pol.card && pol.card.provider === 'stripe_connect' ? `<div class="f"><label>${esc(pol.card.label)}</label><div id="bkCardEl" style="padding:12px;border:1px solid var(--line,#e5e5ea);border-radius:10px;background:#fff"></div></div>` : `<div class="f"><label for="bkCard">${esc(pol.card.label)}</label><select id="bkCard"><option value="tok_visa">Test card: approved</option><option value="tok_declined">Test card: declined</option><option value="tok_auth_required">Test card: asks you to confirm</option>${pol.cardOnFile ? '<option value="tok_saved_decline">Test card: saves, declined later</option>' : ''}</select></div>`}</div>`;
+}
 function keepForm() {
-  B.form = { name: $('bkName').value, phone: $('bkPhone').value, email: $('bkEmail').value, notes: $('bkNotes').value, consent: !!($('bkConsent') && $('bkConsent').checked), marketing: !!($('bkMarketing') && $('bkMarketing').checked) };
+  B.form = { name: $('bkName').value, phone: $('bkPhone').value, email: $('bkEmail').value, notes: $('bkNotes').value, consent: !!($('bkConsent') && $('bkConsent').checked), marketing: !!($('bkMarketing') && $('bkMarketing').checked), emailOffers: !!($('bkEmailOffers') && $('bkEmailOffers').checked),
+    policy: !!($('bkPolicy') && $('bkPolicy').checked), cardConsent: !!($('bkCardConsent') && $('bkCardConsent').checked), card: $('bkCard') ? $('bkCard').value : null };
 }
 async function book() {
   keepForm();
   const f = B.form, msg = $('bkMsg');
   const fail = t => { msg.textContent = t; msg.style.display = 'block'; };
   msg.style.display = 'none';
-  if (!f.name.trim()) return fail('Enter your name.');
-  if (String(f.phone).replace(/\D/g, '').length < 10) return fail('Enter your mobile number with the area code.');
+  const asPass = B.pass && B.pass.ok;
+  if (!asPass && !f.name.trim()) return fail('Enter your name.');
+  if (!asPass && String(f.phone).replace(/\D/g, '').length < 10) return fail('Enter your mobile number with the area code.');
+  if (B.pass && B.pass.failed && !B.pass.skip) return fail("We couldn't load your packages and membership. Press Try again, or choose to book without them.");
+  if (!quoteReady()) { if (!B.bq || B.bq.ok) refreshBenefitQuote(); return fail(B.bq && B.bq.error ? B.bq.error + ' Press Try again.' : 'Working out the total… one moment.'); }
   if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return fail("That email address doesn't look right.");
-  const btn = $('bkGo'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Booking…';
+  if (needsCard() && !f.policy) return fail(depositCents() ? 'Please read and accept the deposit and cancellation policy.' : 'Please read and accept the cancellation policy.');
+  if (B.page.policy && B.page.policy.cardOnFile && !f.cardConsent) return fail('Please agree to saving your card for the fees in the cancellation policy.');
+  const btn = $('bkGo'); btn.disabled = true; btn.dataset.busy = '1'; btn.innerHTML = '<span class="spin"></span> Booking…';
   try {
+    const cardToken = needsCard() && B.cardHandle ? await B.cardHandle.token() : f.card;
     const d = await api(`/public/${encodeURIComponent(slug)}/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serviceId: B.service.id, startsAt: B.time, name: f.name.trim(), phone: f.phone, email: f.email.trim(), notes: f.notes.trim(), reminderConsent: f.consent, marketingConsent: f.marketing }) });
-    done(d.booking);
+      body: JSON.stringify(Object.assign(itemsBody(), { startsAt: B.time, name: f.name.trim(), phone: f.phone, email: f.email.trim(), notes: f.notes.trim(), reminderConsent: f.consent, marketingConsent: f.marketing, emailMarketingConsent: f.emailOffers,
+        quoteHash: B.quote ? B.quote.quoteHash : undefined, ...benefitBody(),
+        payableToken: B.bq.payableToken, expected: { deposit: B.bq.deposit, payAtVisit: B.bq.payAtVisit },
+        ...(needsCard() ? { policyAccepted: f.policy, policyVersion: B.page.policy.version, cardToken, cardConsent: f.cardConsent } : {}) })) });
+    if (d.pending && d.needsCardAction) return cardCheck(d);
+    if (d.pending) return depositPending(d);
+    done(Object.assign({}, d.booking, { forms: d.forms || [], manageUrl: d.manageUrl || null }));
   } catch (e) {
+    // The card was charged but Dozfi is still recording it: a final screen, never a second Book button (§2H).
+    if (e.body && e.body.chargedPending) { savePending(null); $('app').innerHTML = `<div class="card"><div class="step-t">Payment received</div><div class="chosen">${esc(e.message)}</div><div class="fine" style="margin-top:10px">You'll get your confirmation by email or text once it's recorded. ${esc(B.page.business.name)} can see it too.</div></div>`; return; }
+    // The business changed the price or length while they were booking: show the new terms; they confirm again.
+    if (e.status === 409 && e.body && e.body.benefitChanged) { B.bq = e.body.payment ? Object.assign({ ok: true, changed: true, key: bqKeyNow() }, e.body.payment) : null; if (B.pass && B.pass.ok) await loadPass(); render(); setTimeout(() => { const m = $('bkMsg'); if (m) { m.textContent = e.message; m.style.display = 'block'; } }, 30); return; }
+    if (e.status === 409 && e.body && e.body.quoteChanged) { B.quote = Object.assign({}, B.quote, e.body.quote); B.bq = null; render(); setTimeout(() => { const m = $('bkMsg'); if (m) { m.textContent = e.message; m.style.display = 'block'; } }, 30); return; }
     if (e.status === 409) { B.time = null; B.notice = e.message; render(); return; }
-    btn.disabled = false; btn.textContent = 'Book ' + fmtTime(B.time); fail(e.message);
+    delete btn.dataset.busy; syncBookBtn(); fail(e.message);
   }
 }
+// The bank asked the customer to confirm the card being saved: the time stays held; booked only after the check.
+const postJ = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+function cardCheck(d) {
+  savePending({ setup: { id: d.setup.id, confirmToken: d.setup.confirmToken, clientSecret: d.setup.clientSecret || null }, time: B.time, minutes: B.quote ? B.quote.minutes : null });
+  $('app').innerHTML = '<div class="card" id="ccBox"></div>';
+  return DozfiCardCheck({ box: $('ccBox'), api: postJ, setup: d.setup, handle: B.cardHandle, message: d.message,
+    onDone: r => {
+      savePending(null);
+      if (r.state === 'payment_pending') return depositPending({ payment: r.payment, needsAction: r.payment.status === 'requires_action', message: 'Your card is confirmed. Now the deposit.' });
+      done(Object.assign({}, r.booking, { forms: r.forms || [], manageUrl: r.manageUrl || null }));
+    },
+    onFail: (msg, e) => { savePending(null); B.notice = msg; if (e && e.status === 409) B.time = null; render(); } });
+}
+// The card asked the customer to confirm (simulated), or the card company hasn't answered yet.
+const pendKey = () => 'dozfiPending:' + slug;
+function savePending(v) { try { if (v) sessionStorage.setItem(pendKey(), JSON.stringify(v)); else sessionStorage.removeItem(pendKey()); } catch (e) {} }
+function depositPending(d) {
+  B.pendingPay = d.payment; B.pendTries = 0;
+  savePending({ payment: { id: d.payment.id, confirmToken: d.payment.confirmToken, amount: d.payment.amount }, time: B.time, minutes: B.quote ? B.quote.minutes : null });
+  $('app').innerHTML = `<div class="card"><div class="step-t" style="margin-bottom:6px">${d.needsAction ? 'Confirm your deposit' : 'Waiting for your card company'}</div>
+    <div class="chosen" style="margin-bottom:12px">${esc(d.message)}</div>
+    ${d.needsAction && d.payment.clientSecret ? '<div class="fine">Your bank asks you to confirm in the window that opened.</div>' : d.needsAction ? `<button class="btn" onclick="confirmDeposit('approve')">Confirm the $${d.payment.amount.toFixed(2)} deposit (test)</button><button class="change" style="margin-top:8px" onclick="confirmDeposit('fail')">Cancel</button>` : ''}
+    <div class="msg" id="pendMsg"></div></div>`;
+  // Stripe: the bank's own check, then Dozfi asks Stripe what happened.
+  if (d.needsAction && d.payment.clientSecret && B.cardHandle) B.cardHandle.confirm(d.payment.clientSecret).then(() => confirmDeposit('approve')).catch(e => { $('pendMsg').textContent = e.message; $('pendMsg').style.display = 'block'; confirmDeposit('check'); });
+}
+async function confirmDeposit(outcome) {
+  try {
+    const d = await api(`/public/payments/${B.pendingPay.id}/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ outcome, confirmToken: B.pendingPay.confirmToken }) });
+    if (d.booked) { savePending(null); return done(d.booking ? Object.assign({}, d.booking, { forms: d.forms || [], manageUrl: d.manageUrl || null }) : { service: B.service ? B.service.name : 'Your appointment', business: B.page.business.name, deposit: true }); }
+    // Still waiting on the card company: check again shortly (the server finishes the booking even if this tab closes).
+    if (d.retryable && (B.pendTries = (B.pendTries || 0) + 1) <= 20) setTimeout(() => confirmDeposit('check'), 3000);
+    else if (!d.retryable) savePending(null);
+    const pm = $('pendMsg'); if (pm) { pm.textContent = d.message; pm.style.display = 'block'; }
+  } catch (e) { const pm = $('pendMsg'); if (pm) { pm.textContent = e.message; pm.style.display = 'block'; } }
+}
 function done(bk) {
-  const start = new Date(B.time), end = new Date(start.getTime() + (Number(B.service.minutes) || 60) * 60000);
+  if (bk.startsAt) B.time = bk.startsAt;
+  const mins = Number(bk.minutes) || Number(B.quote ? B.quote.minutes : B.service && B.service.minutes) || 60;
+  const start = new Date(B.time), end = new Date(start.getTime() + mins * 60000);
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dozfi//Booking//EN', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@dozfi.com',
     'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), 'DTSTART:' + start.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
     'DTEND:' + end.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), 'SUMMARY:' + (bk.service + ' at ' + bk.business).replace(/[,;]/g, ' '),
@@ -201,14 +674,18 @@ function done(bk) {
   const href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   $('app').innerHTML = `<div class="card"><div class="done-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
     <div class="step-t" style="font-size:1.3rem;margin-bottom:4px">You're booked</div>
+    ${bk.texted || bk.emailed ? `<div class="chosen" style="margin-bottom:8px">${bk.texted ? 'A confirmation text is on its way to your phone.' : ''}${bk.texted && bk.emailed ? ' ' : ''}${bk.emailed ? 'We emailed you a confirmation.' : ''}</div>` : ''}
     <div class="chosen" style="margin-bottom:14px">${bk.reminders ? `${esc(bk.business)} will text you a reminder before your appointment.` : (B.page && B.page.smsAvailable === false) ? `Save the date with the button below.` : `Save the date. You won't get text reminders because you didn't choose them.`}</div>
-    <div class="kv"><span>Service</span><span>${esc(bk.service)}</span></div>
-    <div class="kv"><span>When</span><span>${esc(dayParts(B.date).long)} at ${esc(fmtTime(B.time))}</span></div>
+    <div class="kv"><span>${(bk.items || []).length > 1 ? 'Services' : 'Service'}</span><span>${(bk.items || []).length > 1 ? bk.items.map(x => esc(x.name || '')).join('<br>') : esc(bk.service)}</span></div>
+    <div class="kv"><span>When</span><span>${esc(bk.when || (dayParts(B.date).long + ' at ' + fmtTime(B.time)))}</span></div>
+    ${bk.minutes ? `<div class="kv"><span>Length</span><span>${esc(lengthText(bk.minutes))}</span></div>` : ''}
     <div class="kv"><span>With</span><span>${esc(bk.business)}</span></div>
-    ${bk.price != null ? `<div class="kv"><span>Price</span><span>${esc(priceText(B.service))}</span></div>` : ''}
+    ${moneySplit(B.bq) ? '' : `<div id="bkMoneyDone">${plainMoneyRows(bk)}</div>`}
+    ${moneySplit(B.bq) ? `<div id="bkSummaryDone">${summaryRows(B.bq, true)}</div>${B.bq.covered.length ? '<div class="fine" style="margin-top:6px">Reserved for this booking; used at your visit. If you cancel, it goes back.</div>' : ''}` : ''}
     ${B.page.business.address ? `<div class="kv"><span>Where</span><span>${esc(B.page.business.address)}</span></div>` : ''}
+    ${(bk.forms || []).length ? `<div class="chosen" style="margin-top:14px"><b>Before your visit</b>: ${esc(bk.business)} needs ${bk.forms.length === 1 ? 'a form' : 'these forms'} filled in. It takes a minute.</div>${bk.forms.map(f => `<a class="btn" id="bkForm" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(f.url)}" target="_blank" rel="noopener">Fill in ${esc(f.name)}</a>`).join('')}` : ''}
     <a class="btn btn-ghost" style="display:block;text-align:center;text-decoration:none;margin-top:16px" href="${href}" download="appointment.ics">Add to my calendar</a>
-    <div class="fine" style="margin:12px 0 0">Need to change or cancel? ${bk.reminders ? 'Reply to the reminder text, or contact' : 'Contact'} ${esc(bk.business)} directly.</div></div>`;
+    ${bk.manageUrl ? `<a class="btn btn-ghost" id="bkManage" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(bk.manageUrl)}">Change or cancel online</a><div class="fine" style="margin:12px 0 0">${bk.emailed ? 'The link is also in your confirmation email.' : 'Bookmark this page or the link to change or cancel later.'}</div></div>` : `<div class="fine" style="margin:12px 0 0">Need to change or cancel? ${bk.reminders ? 'Reply to the reminder text, or contact' : 'Contact'} ${esc(bk.business)} directly.</div></div>`}`;
   window.scrollTo(0, 0);
 }
 start();

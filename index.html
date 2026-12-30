@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/dozfi-env.js"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Dozfi — Run your business smarter</title>
-<meta name="description" content="Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 30-day free trial."/>
-<meta name="brand-owner" content="Elektra Bannatyne DBA Dozfi"/>
+<meta name="description" content="Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 14-day free trial."/>
 <link rel="canonical" href="https://dozfi.com/"/>
 <meta name="robots" content="index,follow"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Dozfi"/>
 <meta property="og:title" content="Dozfi — Run your business smarter"/>
-<meta property="og:description" content="Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 30-day free trial."/>
+<meta property="og:description" content="Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 14-day free trial."/>
 <meta property="og:url" content="https://dozfi.com/"/>
 <meta property="og:image" content="https://dozfi.com/og.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Dozfi — Run your business smarter"/>
-<meta name="twitter:description" content="Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 30-day free trial."/>
+<meta name="twitter:description" content="Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 14-day free trial."/>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <link rel="apple-touch-icon" href="/favicon.svg"/>
 <meta name="theme-color" content="#5B4EF5"/>
@@ -29,9 +29,9 @@
   "name":"Dozfi",
   "applicationCategory":"BusinessApplication",
   "operatingSystem":"Web",
-  "description":"Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 30-day free trial.",
+  "description":"Dozfi helps service businesses manage appointments, understand their pricing, and discover opportunities to increase revenue. $75/month, 14-day free trial.",
   "url":"https://dozfi.com/",
-  "offers":{"@type":"Offer","price":"75","priceCurrency":"USD","description":"Dozfi Pro, billed monthly. First 30 days free."}
+  "offers":{"@type":"Offer","price":"75","priceCurrency":"USD","description":"Dozfi Pro, billed monthly. First 14 days free."}
 }
 </script>
 <style>
@@ -230,6 +230,11 @@ footer p{font-size:.79rem;color:var(--faint)}
 }
 .chg{display:inline-flex!important;align-items:center;gap:7px;border:1.5px solid var(--line,#E6E5EE);border-radius:9px;padding:8px 12px;font-size:.82rem!important;font-weight:600;cursor:pointer;margin:0!important}
 .chg input{width:auto!important;padding:0!important;margin:0;accent-color:#5B4EF5}
+.shot-hero{margin:0}.shot-hero img{width:100%;height:auto;border-radius:14px;border:1px solid #E6E5EE;box-shadow:0 18px 50px rgba(18,17,28,.14);display:block;background:#fff}
+.shot-hero figcaption{font-size:.78rem;color:#6B6A7B;margin-top:8px;text-align:center}
+.shots{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start;margin-top:22px}.shots figure{margin:0}.shots img{width:100%;height:auto;border-radius:12px;border:1px solid #E6E5EE;box-shadow:0 10px 30px rgba(18,17,28,.10);display:block}
+.shots figcaption{font-size:.78rem;color:#6B6A7B;margin-top:6px}
+@media(max-width:760px){.shots{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -262,23 +267,10 @@ footer p{font-size:.79rem;color:var(--faint)}
       <div class="hero-fine"><span>Setup in minutes</span><span>No contract</span><span>Cancel yourself anytime</span></div>
     </div>
 
-    <div class="demo" aria-label="Example of what Dozfi shows you">
-      <div class="demo-top">What Dozfi found</div>
-      <div class="opp-demo">
-        <div class="od-cat">1 · Losses</div>
-        <div class="od-v"><strong>No-shows and last-minute cancellations cost about $390 a month.</strong> 9% of bookings in the last 90 days.</div>
-        <div class="od-chip"><span class="l">Act: deposits on long services · measured: missed bookings %</span></div>
-      </div>
-      <div class="opp-demo">
-        <div class="od-cat">2 · Pricing</div>
-        <div class="od-v"><strong>Deep conditioning leaves only 25% after materials and labor.</strong> A $5 increase is about $65 a month (estimate).</div>
-      </div>
-      <div class="opp-demo">
-        <div class="od-cat">Result you measured</div>
-        <div class="sd-row"><span class="sd-n">Men's haircut, average price on completed appointments</span><span class="sd-t" style="width:auto">$35 → $40</span></div>
-      </div>
-      <div class="demo-note">Example business and numbers, for illustration only. Not real customer results.</div>
-    </div>
+    <figure class="shot-hero">
+      <img src="/shots/app-overview.png" width="1440" height="900" alt="Dozfi's Overview: money collected, estimated profit, upcoming appointments and the most useful next step" loading="eager"/>
+      <figcaption>The real Dozfi app, showing the demo salon (made-up data).</figcaption>
+    </figure>
   </div>
 </header>
 
@@ -305,6 +297,10 @@ footer p{font-size:.79rem;color:var(--faint)}
         <p>Change a price, ask for deposits or reach out to regulars. Dozfi records the number before and compares it after two weeks.</p>
       </div>
     </div>
+    <div class="shots">
+      <figure><img src="/shots/app-insights.png" width="1440" height="900" alt="Insights: each finding with what was found, the money it means as an estimate, and the next step" loading="lazy"/><figcaption>Insights: the finding, what it means in money (an estimate), and what to do next.</figcaption></figure>
+      <figure><img src="/shots/app-phone-convo.png" width="390" height="844" alt="A customer conversation on a phone" loading="lazy"/><figcaption>Messages on a phone.</figcaption></figure>
+    </div>
     <p style="margin-top:18px"><a href="/dashboard.html?demo=1" class="demo-l">Explore the demo salon</a> <span style="color:#6B6A7B">(made-up data, nothing to sign up for)</span></p>
   </div>
 </section>
@@ -319,16 +315,16 @@ footer p{font-size:.79rem;color:var(--faint)}
         <li>Findings about profit, pricing and missed bookings, backed by your own numbers</li>
         <li>Results measured before and after each change</li>
         <li>Services, prices and costs, with what each service really leaves you</li>
-        <li>Money received kept separate from booked and completed appointment value</li>
+        <li>Revenue received kept separate from cash paid ahead and from booked and completed appointment value</li>
         <li>Calendar, customers and every appointment's history</li>
-        <li>Text reminders and confirmations <em>(coming soon)</em></li>
+        <li>Text reminders, confirmations and replies from your business's own number, once it's registered and approved</li>
       </ul>
     </div>
     <div class="thread">
-      <div class="thread-h">Coming soon: reminders sent automatically, 24 hours ahead</div>
-      <div class="bub">Hi Maya! Your appointment at Luxe Hair Studio is tomorrow at 2:00 PM. Reply YES to confirm or NO to cancel.</div>
+      <div class="thread-h">Example: a reminder at the time you choose</div>
+      <div class="bub">Luxe Hair Studio: Hi Maya! Your appointment is tomorrow at 2:00 PM. Reply YES to confirm or NO if you can't make it. Reply STOP to opt out.</div>
       <div class="bub-me">YES</div>
-      <div class="thread-f">✓ Confirmed, and your dashboard updated</div>
+      <div class="thread-f">✓ Confirmed, and your calendar shows it</div>
     </div>
   </div>
 </section>
@@ -355,23 +351,25 @@ footer p{font-size:.79rem;color:var(--faint)}
   <div class="wrap price-grid">
     <div>
       <h2>One plan. One price.</h2>
-      <p class="lede" style="margin-bottom:0">No tiers, no setup fee, no add-ons, and no phone call to cancel. Your first <span class="js-trial">30 days</span> are free, and you can end it yourself from your dashboard in two clicks.</p>
+      <p class="lede" style="margin-bottom:0">No tiers, no setup fee, no add-ons, and no phone call to cancel. Your first <span class="js-trial">14 days</span> are free, and you can end it yourself in your dashboard: Settings, then Billing, then Cancel subscription.</p>
     </div>
     <div class="pcard">
       <div class="pname">Dozfi Pro</div>
       <div class="pnum"><sup>$</sup><span class="js-price-num">75</span><span> / month</span></div>
-      <div class="ptrial">First <span class="js-trial">30 days</span> free</div>
+      <div class="ptrial">First <span class="js-trial">14 days</span> free</div>
       <ul class="plist">
         <li>Scheduling with availability and conflict checks</li>
         <li>Customers, services and pricing in one place</li>
         <li>Opportunities found in your own data</li>
         <li>Pricing tests you control</li>
-        <li>Text reminders and confirmations <em>(coming soon)</em></li>
+        <li>Online booking with deposits, card on file and checkout (card fees are paid by your business)</li>
+        <li>Gift cards, packages, memberships, product sales with stock, and rewards</li>
+        <li>Text reminders and confirmations (after your number is approved)</li>
         <li>Results: bookings, cancellations, no-shows and value</li>
         <li>Spreadsheet import and help from a real person</li>
       </ul>
-      <button class="btn btn-full btn-lg js-free" onclick="openModal()">Start my free month</button>
-      <p class="pfine">Card saved now, first charge in <span class="js-trial">30 days</span>.</p>
+      <button class="btn btn-full btn-lg js-free" onclick="openModal()">Start my free trial</button>
+      <p class="pfine">Card saved now, first charge in <span class="js-trial">14 days</span>.</p>
     </div>
   </div>
 </section>
@@ -381,13 +379,16 @@ footer p{font-size:.79rem;color:var(--faint)}
   <div class="wrap">
     <h2>Questions worth asking.</h2>
     <div class="faq">
-      <details><summary>Do I have to switch my booking system?</summary><p>No. You add your services, customers and appointments to Dozfi by hand or from a spreadsheet. Dozfi organizes your schedule and shows you what's working. Text reminders are coming soon. Automatic syncing with other booking systems isn't available yet.</p></details>
+      <details><summary>Do I have to switch my booking system?</summary><p>No. Dozfi works next to the system you already use. Upload a spreadsheet or calendar file (.ics) exported from it, or add things by hand, and upload a new export whenever you want Dozfi up to date. Dozfi doesn't connect automatically to other booking systems. You can also use Dozfi's own calendar and booking page instead.</p></details>
       <details><summary>How long does setup take?</summary><p>The basics take a few minutes: add your services, your hours, your customers and their appointments.</p></details>
       <details><summary>Where do the opportunities come from?</summary><p>Only from your own appointments, services and hours. Dozfi needs a few weeks of history before it can compare days, and it shows you the numbers behind every idea. It never changes a price or texts a customer on its own. You decide.</p></details>
-      <details><summary>What happens when a customer replies NO?</summary><p>Once text reminders launch: the appointment is marked Cancelled and you get a text right away saying who cancelled and what the appointment was worth, so you can try to fill the slot.</p></details>
-      <details><summary>Can customers stop the texts?</summary><p>Yes. Once text reminders launch, any customer can reply STOP at any time and Dozfi stops texting them immediately. Carriers require this, and it's handled for you.</p></details>
+      <details><summary>When can my business start texting?</summary><p>Each business texts from its own registered number, as US carriers require. You fill in a short form in Settings and Dozfi submits it. Carrier approval is out of our hands and can take a few weeks. Until it's approved, Dozfi sends no texts and your account shows that plainly. Everything that doesn't need texting works from day one.</p></details>
+      <details><summary>What happens when a customer replies NO?</summary><p>You choose in Settings. Either Dozfi cancels the appointment and tells you right away who it was, when, and what it was booked at, or it flags the reply for you to decide. If Dozfi can't tell which appointment a reply is about, it always asks you instead of guessing.</p></details>
+      <details><summary>Can customers stop the texts?</summary><p>Yes. A customer can reply STOP at any time, and Dozfi stops texting them from your business at once, including texts that were already scheduled. Carriers require this, and Dozfi handles it for you.</p></details>
       <details><summary>What if a customer replies with a question?</summary><p>Dozfi marks it Needs review and shows it on your Home page, so you can answer it yourself. It never guesses.</p></details>
       <details><summary>Do I need to be good with technology?</summary><p>No. If you can send a text, you can use Dozfi. If you get stuck, email team@dozfi.com and a real person replies, usually within 2 business days.</p></details>
+      <details><summary>What doesn't Dozfi do?</summary><p>Dozfi takes cards online: on your booking page, your gift card and membership page, payment links and the checkout's card form. It has no card reader or Tap to Pay, so record in-person payments as cash or other. Apple Pay and Google Pay aren't offered yet. There are no staff accounts, payroll, multiple locations or marketplace listing: Dozfi is built for one owner who does the work.</p></details>
+      <details><summary>Who pays the card fees?</summary><p>Your business does, through your own Stripe account (Stripe's standard rates, shown in Stripe). Dozfi doesn't add a fee on top of your $75 plan.</p></details>
       <details><summary>How do I cancel?</summary><p>Log in, open Settings → Billing, and press Cancel subscription. No email, no phone call. Cancel during your free trial and you're never charged.</p></details>
     </div>
   </div>
@@ -443,7 +444,6 @@ footer p{font-size:.79rem;color:var(--faint)}
         <datalist id="bTypes">
           <option>Hair salon</option><option>Barbershop</option><option>Nail salon</option><option>Spa or esthetics</option>
           <option>Massage therapy</option><option>Personal training</option><option>Tattoo or piercing</option>
-          <option>Dental office</option><option>Medical clinic</option><option>Chiropractor</option><option>Physical therapy</option>
           <option>Pet grooming</option><option>Tutoring</option><option>Auto repair</option><option>Cleaning service</option>
           <option>Photography</option><option>Consulting</option>
         </datalist>
@@ -469,14 +469,14 @@ footer p{font-size:.79rem;color:var(--faint)}
     <!-- 2 -->
     <div id="s2" style="display:none">
       <div class="mstep">Step 2 of 2</div>
-      <div class="mtitle js-free">Start your free month</div>
-      <div class="msub">Nothing is charged today. Your card is saved and the first <span class="js-price">$75</span> is taken after <span class="js-trial">30 days</span>, unless you cancel before then.</div>
+      <div class="mtitle js-free">Start your free trial</div>
+      <div class="msub">Nothing is charged today. Your card is saved and the first <span class="js-price">$75</span> is taken after <span class="js-trial">14 days</span>, unless you cancel before then.</div>
       <div class="card-box">
         <div class="lbl">Card details</div>
         <div id="card-el"></div>
         <div id="cardErr" style="color:var(--red);font-size:.78rem;margin-top:8px"></div>
       </div>
-      <div class="trial-box"><b>First <span class="js-trial">30 days</span> free</b><span>Then <span class="js-price">$75</span> a month. Cancel yourself from your dashboard at any time.</span></div>
+      <div class="trial-box"><b>First <span class="js-trial">14 days</span> free</b><span>Then <span class="js-price">$75</span> a month. Cancel yourself from your dashboard at any time.</span></div>
       <p style="font-size:.75rem;color:var(--faint);margin-bottom:18px">Your subscription renews automatically every month until you cancel. By pressing "Start my free trial" you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Payments are handled by Stripe. Dozfi never sees or stores your card number.</p>
       <div class="mrow">
         <button class="btn btn-ghost" style="flex:0 0 auto" onclick="go(1)">Back</button>
@@ -488,7 +488,9 @@ footer p{font-size:.79rem;color:var(--faint)}
 </div>
 
 <script>
-const API = 'https://dozfi-backend.vercel.app';
+// The server comes from dozfi-env.js (decided by this page's address). No address is written here.
+const API = (window.DOZFI_ENV && window.DOZFI_ENV.api) || '';
+const API_MISSING = "This copy of Dozfi isn't connected to a server.";
 let STRIPE_KEY = null; // set from the server (/plan), so it always matches the server's Stripe mode
 let form = {}, cliN = 0, stripe = null, card = null, customerId = null;
 
@@ -510,14 +512,13 @@ if (localStorage.getItem('dozfi_biz')) {
 }
 
 /* price and trial come from the founder's settings */
-fetch(API + '/plan').then(r => r.json()).then(p => {
+if (API) fetch(API + '/plan').then(r => r.json()).then(p => {
   if (!p || !p.priceCents) return;
   const dollars = p.priceCents / 100, price = '$' + (dollars % 1 ? dollars.toFixed(2) : dollars);
   document.querySelectorAll('.js-price').forEach(e => e.textContent = price);
   document.querySelectorAll('.js-price-num').forEach(e => e.textContent = dollars % 1 ? dollars.toFixed(2) : dollars);
   const days = Number(p.trialDays);
   if (days > 0) document.querySelectorAll('.js-trial').forEach(e => e.textContent = days === 1 ? '1 day' : days + ' days');
-  if (days !== 30) document.querySelectorAll('.js-free').forEach(e => e.textContent = e.textContent.replace('free month', 'free trial'));
 }).catch(() => {});
 
 /* where visitors come from (no cookies, nothing personal) */
@@ -533,7 +534,7 @@ const SOURCE = (() => {
 const tracked = {};
 function track(page) {
   if (tracked[page]) return; tracked[page] = 1;
-  try { fetch(API + '/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page, source: SOURCE }), keepalive: true }).catch(() => {}); } catch (e) {}
+  if (API) try { fetch(API + '/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page, source: SOURCE }), keepalive: true }).catch(() => {}); } catch (e) {}
 }
 track('home');
 
@@ -619,9 +620,10 @@ async function finish() {
   form.appointmentValue = 0;
   form.clients = [];
   form.notifySms = true;
-  form.notifyEmail = false;
+  form.notifyEmail = true;   // owner alerts by email (texting may not be available yet); can be turned off in Settings
 
   try {
+    if (!API) throw new Error(API_MISSING);
     if (!stripe || !card) await initStripe();
     if (!stripe || !card) throw new Error("Dozfi couldn't open the secure payment form. Please refresh the page and try again.");
     const r1 = await fetch(API + '/create-setup-intent', {
@@ -645,6 +647,7 @@ async function finish() {
     form.setupIntentId = setupIntent.id;
     form.source = SOURCE;
     form.stripeCustomerId = customerId;
+    form.acceptedTerms = true; // pressed "Start my free trial" under the Terms and Privacy notice
 
     const r2 = await fetch(API + '/signup', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
