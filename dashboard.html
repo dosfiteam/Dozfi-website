@@ -1784,7 +1784,7 @@ body.cal-dragging,body.cal-dragging *{cursor:grabbing!important;user-select:none
 <div class="sheet" id="helpSheet" onclick="if(event.target===this)closeSheet('helpSheet')">
   <div class="sheet-box wide" role="dialog" aria-label="Help">
     <div class="sheet-top"><div class="sheet-h">Help</div><button class="link-btn quiet" onclick="closeSheet('helpSheet')">Close</button></div>
-    <p class="sheet-p" style="margin-bottom:10px">Ask in your own words. Answers come from Dozfi's help articles; if one doesn't help, email the team from here and a real person replies.</p>
+    <p class="sheet-p" style="margin-bottom:10px">Ask in your own words. An AI assistant (Claude, made by Anthropic) picks the answer from Dozfi's help articles; if one doesn't help, email the team from here and a real person replies.</p>
     <div class="help-chat" id="helpChat" aria-live="polite"></div>
     <form class="help-ask" id="helpAskForm" onsubmit="event.preventDefault(); helpAsk()">
       <input id="helpQ" maxlength="500" autocomplete="off" placeholder="e.g. how do I take a deposit?" aria-label="Your question">
@@ -2226,7 +2226,7 @@ body.cal-dragging,body.cal-dragging *{cursor:grabbing!important;user-select:none
   <div class="sheet-box">
     <div class="sheet-top"><div class="sheet-h" id="esTitle">New estimate</div><button class="link-btn quiet" onclick="closeSheet('estSheet')">Close</button></div>
     <div class="f" style="margin-top:14px"><label for="esCustomer">Customer</label><select id="esCustomer"></select></div>
-    <div class="f"><label for="esDesc">Description</label><input id="esDesc" maxlength="300" placeholder="e.g. Kitchen repaint"/></div>
+    <div class="f"><label for="esDesc">Description</label><input id="esDesc" maxlength="300" placeholder="e.g. Bridal hair with a trial run"/></div>
     <div class="two">
       <div class="f"><label for="esAmount">Amount</label><input id="esAmount" type="number" min="0" step="0.01"/></div>
       <div class="f"><label for="esStatus">Status</label><select id="esStatus"><option value="draft">Draft</option><option value="sent">Sent</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="expired">Expired</option></select></div>
@@ -3081,8 +3081,8 @@ function renderRegistration() {
       <div class="f"><label for="rgEmail">Contact email</label><input id="rgEmail" type="email" value="${v('contact_email') || esc(biz.owner_email || '')}"/></div>
       <div class="f"><label for="rgPhone">Contact mobile</label><input id="rgPhone" type="tel" value="${v('contact_phone') || esc(biz.owner_phone || '')}"/></div>
     </div>
-    <details class="ap-more"><summary>The texts carriers will see as examples</summary>${(d.sampleMessages || []).map(m => `<div class="bub bub-out" style="margin:6px 0">${esc(m)}</div>`).join('')}</details>
-    <label class="inline-check" style="margin:8px 0 12px"><input type="checkbox" id="rgAgree"/> Customers only get texts after they agree, and can reply STOP at any time.</label>
+    <details class="ap-more"><summary>What the carriers are told about your texts</summary>${d.campaign ? `<p class="small" style="margin:6px 0">${esc(d.campaign.description)}</p><p class="small muted" style="margin:6px 0">How customers agree: ${esc(d.campaign.optIn)}</p>` : ''}<div class="small muted" style="margin:6px 0 2px">Example texts:</div>${(d.sampleMessages || []).map(m => `<div class="bub bub-out" style="margin:6px 0">${esc(m)}</div>`).join('')}</details>
+    <label class="inline-check" style="margin:8px 0 12px"><input type="checkbox" id="rgAgree"/> Customers only get texts after they agree, get offers only after a separate yes to offers, and can reply STOP at any time.</label>
     <div class="act-row">${dozfiOff ? '' : '<button class="btn" id="rgSubmit">Submit for approval</button>'}<button class="btn${dozfiOff ? '' : ' btn-ghost'}" id="rgDraft">Save for later</button></div>
     <div class="notice" id="rgMsg"></div>`;
   const syncEin = () => { $('rgEinWrap').style.display = $('rgKind').value === 'sole_proprietor' ? 'none' : ''; };

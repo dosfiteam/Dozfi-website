@@ -16,11 +16,12 @@
     '.dzs-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dzs-chip{border:1px solid #E6E5EE;background:#fff;border-radius:99px;padding:6px 10px;font:600 .78rem Inter,system-ui,sans-serif;cursor:pointer;min-height:36px}' +
     '.dzs-f{display:flex;gap:8px;padding:10px 16px;border-top:1px solid #E6E5EE}.dzs-f input{flex:1;min-width:0;border:1.5px solid #E6E5EE;border-radius:9px;padding:10px;font:inherit}.dzs-btn{background:#5B4EF5;color:#fff;border:none;border-radius:9px;padding:10px 14px;font:700 .85rem Inter,system-ui,sans-serif;cursor:pointer;min-height:44px}' +
     '.dzs-esc{padding:0 16px 14px}.dzs-esc input,.dzs-esc textarea{width:100%;box-sizing:border-box;border:1.5px solid #E6E5EE;border-radius:9px;padding:9px;font:inherit;margin-bottom:8px}.dzs-link{background:none;border:none;color:#5B4EF5;font:700 .84rem Inter,system-ui,sans-serif;cursor:pointer;padding:8px 0;min-height:44px}' +
-    '.dzs-note{font-size:.78rem;color:#6B6A7B}.dzs-ok{background:#F2F0FE;color:#4A3EE0;border-radius:9px;padding:10px;margin-bottom:8px}.dzs-err{background:#FDF1F0;color:#C7342B;border-radius:9px;padding:10px;margin-bottom:8px}.dzs-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}');
+    '.dzs-note{font-size:.78rem;color:#6B6A7B}.dzs-ok{background:#F2F0FE;color:#4A3EE0;border-radius:9px;padding:10px;margin-bottom:8px}.dzs-err{background:#FDF1F0;color:#C7342B;border-radius:9px;padding:10px;margin-bottom:8px}.dzs-ai{padding:6px 12px 0}.dzs-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}');
   document.head.appendChild(css);
   var fab = el('button', { 'class': 'dzs-fab', type: 'button', 'aria-haspopup': 'dialog', id: 'dzsFab' }, 'Questions?');
   var panel = el('div', { 'class': 'dzs-panel', role: 'dialog', 'aria-label': 'Dozfi help', id: 'dzsPanel' },
     '<div class="dzs-h"><span>Dozfi help</span><button class="dzs-x" type="button" aria-label="Close">Close</button></div>' +
+    '<div class="dzs-note dzs-ai">An AI assistant (Claude, made by Anthropic) picks answers from Dozfi\u2019s help articles. To reach a person, use \u201cEmail the Dozfi team\u201d.</div>' +
     '<div class="dzs-body" id="dzsBody" aria-live="polite"></div>' +
     '<form class="dzs-f" id="dzsForm"><input id="dzsQ" maxlength="500" autocomplete="off" placeholder="Ask about pricing, features, switching…" aria-label="Your question"><button class="dzs-btn" type="submit">Ask</button></form>' +
     '<div class="dzs-esc" id="dzsEsc"></div>');
