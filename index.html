@@ -20,7 +20,8 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <link rel="apple-touch-icon" href="/favicon.svg"/>
 <meta name="theme-color" content="#5B4EF5"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin/>
 <script src="https://js.stripe.com/v3/"></script>
 <script type="application/ld+json">
 {
@@ -35,6 +36,12 @@
 }
 </script>
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --purple:#5B4EF5; --purple-dark:#4A3EE0; --purple-soft:#F2F0FE;
@@ -44,7 +51,7 @@
   --line:#E6E5EE; --shell:#F6F6F9;
 }
 html{scroll-behavior:smooth}
-body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.55}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.55}
 button,input,select,textarea{font-family:inherit}
 a{color:var(--purple)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
@@ -74,7 +81,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-f
 .hero-p{font-size:1.03rem;color:var(--body);line-height:1.7;max-width:48ch;margin-bottom:28px}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
 .hero-fine{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--faint)}
-.hero-fine span::before{content:'✓ ';color:var(--purple);font-weight:700}
+.hero-fine > span::before{content:'✓ ';color:var(--purple);font-weight:700}
 
 /* PRODUCT CARD */
 .demo{background:var(--shell);border:1px solid var(--line);border-radius:16px;padding:22px}
@@ -142,6 +149,7 @@ h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.032em;lin
 .pnum{font-size:2.9rem;font-weight:800;letter-spacing:-.05em;line-height:1}
 .pnum sup{font-size:1.2rem;vertical-align:top;top:.5rem;position:relative}
 .pnum span{font-size:.92rem;font-weight:400;color:var(--faint);letter-spacing:0}
+.pnum .js-price-num{font-size:inherit;font-weight:800;color:var(--ink);letter-spacing:-.05em}
 .ptrial{font-size:.85rem;color:var(--purple);font-weight:700;margin:8px 0 20px}
 .plist{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
 .plist li{font-size:.88rem;color:var(--body);display:flex;gap:9px;line-height:1.5}
@@ -232,6 +240,21 @@ footer p{font-size:.79rem;color:var(--faint)}
 .chg input{width:auto!important;padding:0!important;margin:0;accent-color:#5B4EF5}
 .shot-hero{margin:0}.shot-hero img{width:100%;height:auto;border-radius:14px;border:1px solid #E6E5EE;box-shadow:0 18px 50px rgba(18,17,28,.14);display:block;background:#fff}
 .shot-hero figcaption{font-size:.78rem;color:#6B6A7B;margin-top:8px;text-align:center}
+h1,h2,h3,.mark-word,.pnum,.calc-num{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
+.benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.benefit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.benefit .tagline{font-size:.75rem;font-weight:700;color:var(--purple);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.benefit h3{font-size:1.08rem;font-weight:800;margin-bottom:8px;letter-spacing:-.01em}
+.benefit ul{list-style:none;font-size:.9rem;color:var(--body);line-height:1.6}
+.benefit li{padding-left:18px;position:relative;margin-bottom:6px}.benefit li::before{content:'';position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--purple)}
+@media(max-width:900px){.benefits{grid-template-columns:1fr}}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+.photos figure{margin:0}.photos img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--shell)}
+.photos figcaption{font-size:.72rem;color:var(--faint);margin-top:6px}.photos figcaption a{color:var(--faint)}
+@media(max-width:760px){.photos{grid-template-columns:1fr}}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:18px;align-items:start;margin-top:22px}.phones figure{margin:0}.phones img{width:100%;height:auto;border-radius:18px;border:1px solid #E6E5EE;box-shadow:0 10px 30px rgba(18,17,28,.10);display:block}
+.phones figcaption,.shots figcaption{font-size:.8rem;color:var(--body);margin-top:8px}
+@media(max-width:760px){.phones{grid-template-columns:1fr 1fr}}
 .shots{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start;margin-top:22px}.shots figure{margin:0}.shots img{width:100%;height:auto;border-radius:12px;border:1px solid #E6E5EE;box-shadow:0 10px 30px rgba(18,17,28,.10);display:block}
 .shots figcaption{font-size:.78rem;color:#6B6A7B;margin-top:6px}
 @media(max-width:760px){.shots{grid-template-columns:1fr}}
@@ -258,50 +281,71 @@ footer p{font-size:.79rem;color:var(--faint)}
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Find the money hiding in your appointment book.</h1>
-      <p class="hero-p">Upload the schedule, customer list and payments you already have. Dozfi organizes them, shows which services, times and customers make or lose you money, and measures what changes after you act.</p>
+      <h1>Make more from every appointment. Spend less time running the business.</h1>
+      <p class="hero-p">Dozfi is the calendar, booking page, customer list, checkout and money tracker for people who run their own appointment business. From your own numbers, it shows where money is slipping away, which costs are too high, and what to do next.</p>
       <div class="hero-cta">
         <button class="btn btn-lg" onclick="openModal()">Start free</button>
         <a href="/dashboard.html?demo=1" class="demo-l">Explore the demo salon</a>
       </div>
-      <div class="hero-fine"><span>Setup in minutes</span><span>No contract</span><span>Cancel yourself anytime</span></div>
+      <div class="hero-fine"><span><span class="js-trial">14 days</span> free</span><span>One plan, <span class="js-price">$75</span> a month</span><span>Cancel yourself anytime</span></div>
     </div>
 
     <figure class="shot-hero">
       <img src="/shots/app-overview.png" width="1440" height="900" alt="Dozfi's Overview: money collected, estimated profit, upcoming appointments and the most useful next step" loading="eager"/>
-      <figcaption>The real Dozfi app, showing the demo salon (made-up data).</figcaption>
+      <figcaption>The real Dozfi app: today's appointments, money received, expenses and estimated profit (demo salon, made-up data).</figcaption>
     </figure>
   </div>
 </header>
 
-<!-- HOW -->
+<!-- WHAT YOU GET -->
 <section id="how" class="band">
   <div class="wrap">
-    <h2>How it works</h2>
-    <p class="lede">Bring what you already have. Dozfi turns it into a short list of things worth fixing, and tells you whether fixing them worked.</p>
-    <div class="steps">
-      <div class="step">
-        <h3>Upload your records</h3>
-        <p>A schedule or booking-app export, a customer list, your price list, a bank export or a calendar file (.ics). In any order.</p>
-      </div>
-      <div class="step">
-        <h3>Dozfi organizes them</h3>
-        <p>It reads the columns, skips duplicates, links visits to your services and keeps money received apart from what appointments were worth.</p>
-      </div>
-      <div class="step">
-        <h3>See what's worth fixing</h3>
-        <p>Three to five findings from your own numbers: services that leave little after costs, missed bookings, empty times, customers drifting away. Each shows its evidence and assumptions.</p>
-      </div>
-      <div class="step">
-        <h3>Act, then measure</h3>
-        <p>Change a price, ask for deposits or reach out to regulars. Dozfi records the number before and compares it after two weeks.</p>
-      </div>
+    <h2>What Dozfi does for your business</h2>
+    <p class="lede">Three things every independent professional wants more of: money, margin and time.</p>
+    <div class="benefits">
+      <div class="benefit"><div class="tagline">Make more money</div><h3>See the money you're missing</h3>
+        <ul><li>Services priced below what they cost you in materials and time</li><li>Regular customers who are overdue for a visit</li><li>No-shows and late cancellations, and the deposit that would cover them</li><li>Quiet hours worth filling, with an offer you can send</li></ul></div>
+      <div class="benefit"><div class="tagline">Spend less</div><h3>Know what each service really leaves you</h3>
+        <ul><li>What each service earns after materials and your time</li><li>Expenses in one place, typed in or from a bank export</li><li>Money received, deposits held and estimated profit, kept apart so nothing is counted twice</li><li>One plan, no add-ons, no setup fee</li></ul></div>
+      <div class="benefit"><div class="tagline">Save time</div><h3>Less admin between clients</h3>
+        <ul><li>A booking page customers use without an app or an account</li><li>Prices, lengths and customer details fill in as you book</li><li>Take payment from the appointment, with deposits subtracted for you</li><li>Text reminders once your business's number is approved</li></ul></div>
     </div>
     <div class="shots">
-      <figure><img src="/shots/app-insights.png" width="1440" height="900" alt="Insights: each finding with what was found, the money it means as an estimate, and the next step" loading="lazy"/><figcaption>Insights: the finding, what it means in money (an estimate), and what to do next.</figcaption></figure>
-      <figure><img src="/shots/app-phone-convo.png" width="390" height="844" alt="A customer conversation on a phone" loading="lazy"/><figcaption>Messages on a phone.</figcaption></figure>
+      <figure><img src="/shots/app-insights.png" width="1440" height="900" alt="Insights: each finding with what was found, the money it means as an estimate, and the next step" loading="lazy"/><figcaption>Insights: what Dozfi found, what it's worth (an estimate, never a promise) and the next step. Demo salon, made-up data.</figcaption></figure>
+      <figure><img src="/shots/app-phone-today.png" width="585" height="996" alt="Today's appointments and the month's money on a phone" loading="lazy"/><figcaption>Your day and your numbers on a phone.</figcaption></figure>
     </div>
-    <p style="margin-top:18px"><a href="/dashboard.html?demo=1" class="demo-l">Explore the demo salon</a> <span style="color:#6B6A7B">(made-up data, nothing to sign up for)</span></p>
+  </div>
+</section>
+
+<!-- START -->
+<section id="start">
+  <div class="wrap">
+    <h2>Start in an afternoon. No data migration needed.</h2>
+    <p class="lede">You don't have to bring anything with you. Add what you need as you go; if you have a customer list from your old system, you can upload it too.</p>
+    <div class="steps">
+      <div class="step"><h3>Create your account</h3><p><span class="js-trial">14 days</span> free. Your card is saved, nothing is charged today, and you can cancel yourself from the dashboard.</p></div>
+      <div class="step"><h3>Add your services and hours</h3><p>Name, price and length for each service, and the hours you work. Every booking then fills these in for you.</p></div>
+      <div class="step"><h3>Add customers your way</h3><p>Type them in as they book, or upload a spreadsheet or export from GlossGenius, Square, Fresha, Vagaro or another app. Either is fine; neither is required to start.</p></div>
+      <div class="step"><h3>Share your booking link</h3><p>Put it in your Instagram bio or on your website. Customers pick a service and a time; you see it on your calendar.</p></div>
+    </div>
+    <div class="phones">
+      <figure><img src="/shots/app-phone-book.png" width="585" height="996" alt="A booking page on a phone: the business's services with prices and lengths" loading="lazy"/><figcaption>Your booking page: customers pick a service (example business, made-up prices).</figcaption></figure>
+      <figure><img src="/shots/app-phone-book-times.png" width="585" height="996" alt="A booking page on a phone: open times for the chosen service" loading="lazy"/><figcaption>Then a time that's actually free.</figcaption></figure>
+    </div>
+    <p style="margin-top:22px"><button class="btn btn-lg" onclick="openModal()">Start free</button> <a href="/dashboard.html?demo=1" class="demo-l" style="margin-left:14px">Explore the demo salon</a> <span style="color:#6B6A7B">(made-up data, nothing to sign up for)</span></p>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="band">
+  <div class="wrap">
+    <h2>Built for people who work by appointment</h2>
+    <p class="lede">Hairstylists, barbers, nail technicians, lash artists, estheticians, massage therapists and other professionals who run their own book.</p>
+    <div class="photos">
+      <figure><img src="https://images.unsplash.com/photo-1761839256791-6a93f89fb8b0?q=70&fm=webp&fit=crop&ar=3:2&w=640" srcset="https://images.unsplash.com/photo-1761839256791-6a93f89fb8b0?q=70&fm=webp&fit=crop&ar=3:2&w=480 480w, https://images.unsplash.com/photo-1761839256791-6a93f89fb8b0?q=70&fm=webp&fit=crop&ar=3:2&w=960 960w" sizes="(max-width:760px) 100vw, 340px" width="640" height="427" alt="A hairstylist draping a smiling client with a cape in a salon" loading="lazy"/><figcaption>Photo: <a href="https://unsplash.com/photos/UnSFmJCCrW0" rel="noopener">Land O'Lakes, Inc. on Unsplash</a></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1632345031435-8727f6897d53?q=70&fm=webp&fit=crop&ar=3:2&w=640" srcset="https://images.unsplash.com/photo-1632345031435-8727f6897d53?q=70&fm=webp&fit=crop&ar=3:2&w=480 480w, https://images.unsplash.com/photo-1632345031435-8727f6897d53?q=70&fm=webp&fit=crop&ar=3:2&w=960 960w" sizes="(max-width:760px) 100vw, 340px" width="640" height="427" alt="A nail technician working on a client's manicure" loading="lazy"/><figcaption>Photo: <a href="https://unsplash.com/photos/gb6gtiTZKB8" rel="noopener">Giorgio Trovato on Unsplash</a></figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=70&fm=webp&fit=crop&ar=3:2&w=640" srcset="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=70&fm=webp&fit=crop&ar=3:2&w=480 480w, https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=70&fm=webp&fit=crop&ar=3:2&w=960 960w" sizes="(max-width:760px) 100vw, 340px" width="640" height="427" alt="A barber trimming a client's beard" loading="lazy"/><figcaption>Photo: <a href="https://unsplash.com/photos/IvQeAVeJULw" rel="noopener">Allef Vinicius on Unsplash</a></figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -314,9 +358,8 @@ footer p{font-size:.79rem;color:var(--faint)}
       <ul class="plist">
         <li>Findings about profit, pricing and missed bookings, backed by your own numbers</li>
         <li>Results measured before and after each change</li>
-        <li>Services, prices and costs, with what each service really leaves you</li>
-        <li>Revenue received kept separate from cash paid ahead and from booked and completed appointment value</li>
         <li>Calendar, customers and every appointment's history</li>
+        <li>Gift cards, packages, memberships and product sales</li>
         <li>Text reminders, confirmations and replies from your business's own number, once it's registered and approved</li>
       </ul>
     </div>
@@ -325,23 +368,6 @@ footer p{font-size:.79rem;color:var(--faint)}
       <div class="bub">Luxe Hair Studio: Hi Maya! Your appointment is tomorrow at 2:00 PM. Reply YES to confirm or NO if you can't make it. Reply STOP to opt out.</div>
       <div class="bub-me">YES</div>
       <div class="thread-f">✓ Confirmed, and your calendar shows it</div>
-    </div>
-  </div>
-</section>
-
-<!-- CALC -->
-<section>
-  <div class="wrap">
-    <h2>What is an empty slot costing you?</h2>
-    <p class="lede">Put in your own numbers. This is the money already walking out of your calendar every month.</p>
-    <div class="calc">
-      <div class="calc-row"><label for="cVal">Average appointment value</label><input id="cVal" type="number" min="0" value="150"/></div>
-      <div class="calc-row"><label for="cNum">Empty slots per month</label><input id="cNum" type="number" min="0" value="6"/></div>
-      <div class="calc-out">
-        <div class="calc-num" id="cOut">$900</div>
-        <div class="calc-lbl">in appointments at risk every month</div>
-        <p class="calc-fine">Dozfi costs <span class="js-price">$75</span> a month. This is a calculation from the numbers you entered, not a promise about what Dozfi will recover.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -380,16 +406,33 @@ footer p{font-size:.79rem;color:var(--faint)}
     <h2>Questions worth asking.</h2>
     <div class="faq">
       <details><summary>Do I have to switch my booking system?</summary><p>No. Dozfi works next to the system you already use. Upload a spreadsheet or calendar file (.ics) exported from it, or add things by hand, and upload a new export whenever you want Dozfi up to date. Dozfi doesn't connect automatically to other booking systems. You can also use Dozfi's own calendar and booking page instead.</p></details>
-      <details><summary>How long does setup take?</summary><p>The basics take a few minutes: add your services, your hours, your customers and their appointments.</p></details>
+      <details><summary>How long does setup take?</summary><p>The basics are your services and your hours. Customers can be added as they book, typed in, or uploaded from a list if you have one. Dozfi doesn't move your data for you, but importing is never required.</p></details>
       <details><summary>Where do the opportunities come from?</summary><p>Only from your own appointments, services and hours. Dozfi needs a few weeks of history before it can compare days, and it shows you the numbers behind every idea. It never changes a price or texts a customer on its own. You decide.</p></details>
       <details><summary>When can my business start texting?</summary><p>Each business texts from its own registered number, as US carriers require. You fill in a short form in Settings and Dozfi submits it. Carrier approval is out of our hands and can take a few weeks. Until it's approved, Dozfi sends no texts and your account shows that plainly. Everything that doesn't need texting works from day one.</p></details>
       <details><summary>What happens when a customer replies NO?</summary><p>You choose in Settings. Either Dozfi cancels the appointment and tells you right away who it was, when, and what it was booked at, or it flags the reply for you to decide. If Dozfi can't tell which appointment a reply is about, it always asks you instead of guessing.</p></details>
       <details><summary>Can customers stop the texts?</summary><p>Yes. A customer can reply STOP at any time, and Dozfi stops texting them from your business at once, including texts that were already scheduled. Carriers require this, and Dozfi handles it for you.</p></details>
       <details><summary>What if a customer replies with a question?</summary><p>Dozfi marks it Needs review and shows it on your Home page, so you can answer it yourself. It never guesses.</p></details>
-      <details><summary>Do I need to be good with technology?</summary><p>No. If you can send a text, you can use Dozfi. If you get stuck, email team@dozfi.com and a real person replies, usually within 2 business days.</p></details>
+      <details><summary>Do I need to be good with technology?</summary><p>No. If you can send a text, you can use Dozfi. If you get stuck, press "Need help?" in the dashboard: ask in your own words for an answer straight away, or send your question to the Dozfi team and a real person replies by email, usually within 2 business days. You can also email team@dozfi.com.</p></details>
       <details><summary>What doesn't Dozfi do?</summary><p>Dozfi takes cards online: on your booking page, your gift card and membership page, payment links and the checkout's card form. It has no card reader or Tap to Pay, so record in-person payments as cash or other. Apple Pay and Google Pay aren't offered yet. There are no staff accounts, payroll, multiple locations or marketplace listing: Dozfi is built for one owner who does the work.</p></details>
       <details><summary>Who pays the card fees?</summary><p>Your business does, through your own Stripe account (Stripe's standard rates, shown in Stripe). Dozfi doesn't add a fee on top of your $75 plan.</p></details>
       <details><summary>How do I cancel?</summary><p>Log in, open Settings → Billing, and press Cancel subscription. No email, no phone call. Cancel during your free trial and you're never charged.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CALC -->
+<section>
+  <div class="wrap">
+    <h2 style="font-size:1.4rem">What is an empty slot costing you?</h2>
+    <p class="lede">Put in your own numbers. This is the money already walking out of your calendar every month.</p>
+    <div class="calc">
+      <div class="calc-row"><label for="cVal">Average appointment value</label><input id="cVal" type="number" min="0" value="150"/></div>
+      <div class="calc-row"><label for="cNum">Empty slots per month</label><input id="cNum" type="number" min="0" value="6"/></div>
+      <div class="calc-out">
+        <div class="calc-num" id="cOut">$900</div>
+        <div class="calc-lbl">in appointments at risk every month</div>
+        <p class="calc-fine">Dozfi costs <span class="js-price">$75</span> a month. This is a calculation from the numbers you entered, not a promise about what Dozfi will recover.</p>
+      </div>
     </div>
   </div>
 </section>
