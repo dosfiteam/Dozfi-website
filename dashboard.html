@@ -3326,11 +3326,11 @@ function showCustInfo(c) {
   const mine = S.appts.filter(a => a.client_id === c.id && a.status !== 'cancelled' && a.status !== 'held');
   const now = Date.now();
   const next = mine.filter(a => new Date(a.starts_at).getTime() > now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))[0];
-  const past = mine.filter(a => new Date(a.starts_at).getTime() <= now).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
+  const past = mine.filter(a => a.status === 'completed' && new Date(a.starts_at).getTime() <= now).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
   const texts = c.status === 'opted_out' ? 'Replied STOP: no texts' : c.reminder_consent === true ? (c.phone ? 'Agreed to texts' : 'No mobile number') : 'Hasn\'t agreed to texts';
   box.innerHTML = `<div>${esc(contactLine(c))} · ${esc(texts)}</div>`
     + (next ? `<div>Next: ${esc(fmtWhen(next.starts_at))}${next.service ? ' · ' + esc(next.service) : ''}</div>` : '')
-    + (past[0] ? `<div>Last visit: ${esc(fmtDay(asDate(past[0].starts_at)))}${past[0].service ? ' · ' + esc(past[0].service) : ''}</div>` : '<div>No visits yet</div>');
+    + (past[0] ? `<div>Last visit: ${esc(fmtDay(asDate(past[0].starts_at)))}${past[0].service ? ' · ' + esc(past[0].service) : ''}</div>` : '<div>No completed visits yet</div>');
   box.hidden = false;
   const usual = past.find(a => a.service_id && serviceById(a.service_id) && !serviceById(a.service_id).archived);
   if (usual && !$('apServiceSel').value && activeServices().length) {
@@ -3744,7 +3744,7 @@ function timeGrid(days) {
   let lo = 24 * 60, hi = 0, hadHours = false;
   days.forEach(d => {
     const h = hoursOn(d); if (h && !h.closed) { hadHours = true; lo = Math.min(lo, h.open); hi = Math.max(hi, h.close); }
-    apptsOn(d).forEach(a => { const m = minsOf(a.starts_at); lo = Math.min(lo, m); hi = Math.max(hi, Math.min(24 * 60, m + apptMins(a))); });
+    apptsOn(d).filter(a => a.status !== 'cancelled').forEach(a => { const m = minsOf(a.starts_at); lo = Math.min(lo, m); hi = Math.max(hi, Math.min(24 * 60, m + apptMins(a))); });
   });
   if (!hadHours) { lo = Math.min(lo, 9 * 60); hi = Math.max(hi, 17 * 60); } // no hours set yet: still show a normal working day to book into
   lo = Math.max(0, Math.floor(lo / 60) * 60 - 60); hi = Math.min(24 * 60, Math.ceil(hi / 60) * 60 + 60);
@@ -3753,8 +3753,8 @@ function timeGrid(days) {
   // One day: a readable column (not the whole screen width). Week: seven equal columns.
   let html = `<div class="tg${days.length === 1 ? ' tg-day' : ''}"><div class="tg-in" style="grid-template-columns:58px repeat(${days.length},${colMin})"><div class="tg-corner"></div>`;
   days.forEach(d => {
-    const n = apptsOn(d).filter(a => a.status !== 'cancelled').length, h = hoursOn(d);
-    html += `<div class="tg-h ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))" title="Open this day">${esc(zFmt(d, { weekday: 'short', month: 'short', day: 'numeric' }))}<span>${h && h.closed ? 'Closed' : plural(n, 'appointment')}</span></div>`;
+    const n = apptsOn(d).filter(a => a.status !== 'cancelled').length, nx = apptsOn(d).filter(a => a.status === 'cancelled').length, h = hoursOn(d);
+    html += `<div class="tg-h ${dayKey(d) === todayK ? 'today' : ''}" onclick="setCalView('day', new Date(${d.getTime()}))" title="Open this day">${esc(zFmt(d, { weekday: 'short', month: 'short', day: 'numeric' }))}<span>${h && h.closed ? 'Closed' : plural(n, 'appointment')}${nx ? ` · <button type="button" class="link-btn tg-cx" onclick="event.stopPropagation();showList('cancelled')" title="Cancelled appointments are kept in the cancelled list">${nx} cancelled</button>` : ''}</span></div>`;
   });
   html += `<div class="tg-times" style="height:${H}px">`;
   for (let m = lo; m < hi; m += 60) html += `<div class="tg-t${m === lo ? ' first' : ''}" style="top:${m - lo}px">${esc(fmtMins(m))}</div>`;
@@ -3764,7 +3764,8 @@ function timeGrid(days) {
     const band = (a, b) => { a = Math.max(a, lo); b = Math.min(b, hi); if (b > a) off += `<div class="tg-off" style="top:${a - lo}px;height:${b - a}px"></div>`; };
     if (h) { if (h.closed) band(lo, hi); else { band(lo, h.open); band(h.close, hi); h.breaks.forEach(b => band(b.start, b.end)); } }
     // Side by side when appointments overlap.
-    const list = apptsOn(d).map(a => ({ a, s: minsOf(a.starts_at), e: Math.min(24 * 60, minsOf(a.starts_at) + apptMins(a)) })).sort((x, y) => x.s - y.s || y.e - x.e);
+    // Cancelled appointments don't take space: the time is free again (they stay in the cancelled list).
+    const list = apptsOn(d).filter(a => a.status !== 'cancelled').map(a => ({ a, s: minsOf(a.starts_at), e: Math.min(24 * 60, minsOf(a.starts_at) + apptMins(a)) })).sort((x, y) => x.s - y.s || y.e - x.e);
     let cluster = [], clusterEnd = -1; const placed = [];
     const flush = () => { const lanes = []; cluster.forEach(it => { let i = lanes.findIndex(end => end <= it.s); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = it.e; it.lane = i; }); cluster.forEach(it => { it.lanes = lanes.length; placed.push(it); }); cluster = []; };
     list.forEach(it => { if (it.s >= clusterEnd && cluster.length) flush(); cluster.push(it); clusterEnd = Math.max(clusterEnd, it.e); });
@@ -5721,16 +5722,17 @@ function renderClients() {
   const now = Date.now();
   const rows = list.map(c => {
     const mine = apptsOf(c.id);
-    const past = mine.filter(a => new Date(a.starts_at) <= now && a.status !== 'cancelled').sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at))[0];
+    // A visit is a completed appointment (as on the profile); one still needing an outcome is not a visit yet.
+    const done = mine.filter(a => a.status === 'completed').sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
     const upcoming = mine.filter(a => OPEN.includes(a.status) && new Date(a.starts_at) > now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-    return { c, next: upcoming[0], last: past, count: mine.filter(a => a.status !== 'cancelled').length, upcoming: upcoming.length };
+    return { c, next: upcoming[0], last: done[0], count: done.length, upcoming: upcoming.length };
   }).sort((x, y) => {
     if (x.next && y.next) return new Date(x.next.starts_at) - new Date(y.next.starts_at);
     if (x.next) return -1; if (y.next) return 1;
     return (x.c.name || '').localeCompare(y.c.name || '');
   });
   const off = smsOff();
-  box.innerHTML = `${onlyNote}<div class="card-d" style="margin:0 0 8px">Click a customer to see every appointment they've had and booked.</div><table class="tbl stack"><thead><tr><th>Customer</th><th>Next visit</th><th>Upcoming</th><th>Last visit</th><th>All visits</th>${off ? '' : '<th>Texts</th>'}<th></th></tr></thead><tbody>
+  box.innerHTML = `${onlyNote}<div class="card-d" style="margin:0 0 8px">Click a customer to see every appointment they've had and booked.</div><table class="tbl stack"><thead><tr><th>Customer</th><th>Next visit</th><th>Upcoming</th><th>Last visit</th><th>Visits</th>${off ? '' : '<th>Texts</th>'}<th></th></tr></thead><tbody>
     ${rows.map(({ c, next, last, count, upcoming }) => { const [st, cls] = commStatus(c); return `<tr class="click-row" onclick="openProfile('${c.id}')">
       <td><button class="cust-name">${esc(c.name)}</button><div class="cust-phone">${esc(contactLine(c))}</div></td>
       <td>${next ? `<div>${esc(fmtWhen(next.starts_at))}</div>${apptTag(next)}` : '<span class="muted">None</span>'}</td>
@@ -7768,18 +7770,22 @@ const OWNER_ALERTS = [
   ['new_booking', 'A customer books online (by email)'], ['cancellation', 'A customer cancels'], ['failed_reminder', "A reminder couldn't be delivered"], ['unclear_reply', "A customer's reply needs you"],
   ['high_value_unconfirmed', "A high-value appointment isn't confirmed by the day before"], ['schedule_issue', 'Two appointments overlap'], ['confirmation', 'A customer confirms (a lot of texts)']
 ];
+// Fills a message's {fields} for the preview. extra.when / extra.service: the real appointment or opening the message
+// is about (formatted exactly as the sent text: the business's time zone); otherwise a sample (tomorrow, 2:00 PM).
 function sampleFill(tpl, extra) {
-  const when = new Date(Date.now() + 86400000);
-  const svc = activeServices()[0];
   const ctx = Object.assign({ review: 'https://g.page/r/your-review-link' }, extra || {});
+  const real = !!ctx.when;
+  const dateTxt = real ? fmtDay(ctx.when) : new Date(Date.now() + 86400000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: biz.timezone || undefined });
+  const timeTxt = real ? fmtTime(ctx.when) : '2:00 PM';
+  const svcName = ctx.service !== undefined ? ctx.service : ((activeServices()[0] || {}).name || '');
   return String(tpl || '')
     .replace(/\{first_name\}|\{customer_name\}|\{name\}/gi, 'Maria')
     .replace(/\{business_name\}|\{business\}/gi, biz.business_name || 'your business')
-    .replace(/\{appointment_date\}|\{date\}|\{slot_date\}/gi, when.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))
-    .replace(/\{appointment_time\}|\{time\}|\{slot_time\}/gi, '2:00 PM')
-    .replace(/\{service_name\}/gi, svc ? svc.name : 'appointment')
-    .replace(/\{service_suffix\}/gi, svc ? ' for ' + svc.name : '')
-    .replace(/\{estimate_description\}/gi, 'a kitchen repaint').replace(/\{estimate_amount\}/gi, '$850')
+    .replace(/\{appointment_date\}|\{date\}|\{slot_date\}/gi, dateTxt)
+    .replace(/\{appointment_time\}|\{time\}|\{slot_time\}/gi, timeTxt)
+    .replace(/\{service_name\}/gi, svcName || 'appointment')
+    .replace(/\{service_suffix\}/gi, svcName ? ' for ' + svcName : '')
+    .replace(/\{estimate_description\}/gi, 'bridal hair with a trial run').replace(/\{estimate_amount\}/gi, '$240')
     .replace(/\{review_link\}/gi, ctx.review).replace(/\s+([.,!?])/g, '$1');
 }
 function autoStatusLine(a) {
@@ -8053,9 +8059,10 @@ async function loadWaitlist() {
   try {
     const d = await api('/waitlist/' + biz.id); S.waitlist = d.entries;
     const W = { morning: 'mornings', afternoon: 'afternoons', evening: 'evenings' };
-    const waiting = d.entries.filter(e => e.status === 'waiting');
+    const waiting = d.entries.filter(e => e.status === 'waiting'), expired = d.entries.filter(e => e.status === 'expired');
     $('wlList').innerHTML = waiting.length ? waiting.map(e => `<div class="kv"><span><b>${esc(e.customer)}</b> · ${esc(e.services || '')}<div class="small muted">${e.earliest || e.latest ? `${e.earliest ? esc(fmtDay(e.earliest)) : 'now'} to ${e.latest ? esc(fmtDay(e.latest)) : 'any time'}` : 'Any date'}${e.window ? ' · ' + W[e.window] : ''}${e.source === 'public' ? ' · joined from your booking page' : ''}${e.liveOffer ? ' · <b>offer open now</b>' : e.offers ? ` · offered ${plural(e.offers, 'time')}` : ''}</div></span>
       <button class="link-btn quiet" onclick="wlRemove('${e.id}')">Remove</button></div>`).join('') : '<div class="none-line">Nobody is waiting.</div>';
+    if (expired.length) $('wlList').innerHTML += `<details class="ap-more" id="wlExpired" style="margin-top:8px"><summary>Expired requests (${expired.length})</summary>${expired.map(e => `<div class="kv muted"><span>${esc(e.customer)} · ${esc(e.services || '')}<div class="small">Wanted until ${esc(fmtDay(e.latest))}; not offered openings after that.</div></span><span class="tag none">Expired</span></div>`).join('')}</details>`;
   } catch (e) { $('wlList').innerHTML = `<div class="none-line">${esc(e.message)}</div>`; }
 }
 function wlOpen() {
@@ -8120,7 +8127,7 @@ async function openSlot(id) {
       <div class="sec-h">Or book it for a customer</div>
       <div class="act-row"><select id="slClient" class="sel-sm" style="min-width:220px"><option value="">Choose a customer</option>${S.clients.filter(c => c.status !== 'opted_out').sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
       <button class="btn btn-ghost" id="slBook">Book this time</button></div>`;
-    const t = $('slMsgText'); const pv = () => { $('slMsgTextPv').textContent = sampleFill(t.value); }; t.addEventListener('input', pv); pv();
+    const t = $('slMsgText'); const pv = () => { $('slMsgTextPv').textContent = sampleFill(t.value, { when: s.starts_at, service: s.service || '' }); }; t.addEventListener('input', pv); pv();
     $('slBody').querySelectorAll('.var[data-target]').forEach(b => b.onclick = e => { e.preventDefault(); const pos = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, pos) + b.dataset.v + t.value.slice(t.selectionEnd ?? pos); pv(); });
     $('slSend').onclick = async () => {
       clearNote('slMsg');
@@ -9211,7 +9218,7 @@ async function loadIntegrationsPage() {
     const byP = {}; (mine.integrations || []).forEach(i => byP[i.provider] = i);
     if ($('intIntro')) $('intIntro').textContent = available.length ? 'Connect a calendar or booking system so its appointments come into Dozfi on their own. Changes you make in Dozfi are not sent back to it.' : 'Dozfi has no direct connections to other calendars or booking systems at the moment.';
     if (!available.length) {
-      $('intBox').innerHTML = `<div class="none-line">Dozfi doesn't connect directly to other calendars. You can import a spreadsheet from <button class="link-btn" onclick="goToPage('customers','customers','cust-import')">Customers → Import</button>, or let customers book on your <button class="link-btn" onclick="goToPage('settings','settings','set-bookpage')">booking page</button>.</div>`;
+      $('intBox').innerHTML = `<div class="none-line">Dozfi doesn't connect directly to other calendars. You can import a spreadsheet or a calendar file (.ics) once from <button class="link-btn" onclick="goToPage('customers','customers','cust-import')">Customers → Import</button> (it doesn't stay in sync), or let customers book on your <button class="link-btn" onclick="goToPage('settings','settings','set-bookpage')">booking page</button>.</div>`;
       return;
     }
     $('intBox').innerHTML = available.map(p => {
