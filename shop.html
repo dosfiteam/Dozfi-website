@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/dozfi-env.js"></script>
+<script src="/stripe-card.js"></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gift cards, packages and memberships</title>
+<meta name="robots" content="noindex"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<meta name="theme-color" content="#5B4EF5"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--purple:#5B4EF5;--purple-dark:#4A3EE0;--purple-soft:#F2F0FE;--green:#0F8A4C;--green-soft:#ECFAF1;--red:#C7342B;--red-soft:#FDF1F0;--ink:#12111C;--body:#4E4D5E;--faint:#6E6D80;--line:#E6E5EE;--shell:#F6F6F9}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--shell);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
+button,input,textarea,select{font-family:inherit;font-size:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:28px 16px 60px}
+.biz{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.sub{font-size:.9rem;color:var(--body);margin-bottom:18px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{border-color:var(--purple);background:var(--purple-soft);color:var(--purple)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+.t{font-size:1rem;font-weight:800;margin-bottom:10px}
+.opt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;margin-bottom:8px;min-height:56px}
+.opt[aria-pressed="true"],.opt:hover{border-color:var(--purple)}
+.opt-n{font-weight:700}.opt-d{font-size:.82rem;color:var(--faint)}.opt-p{font-weight:800;white-space:nowrap}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.amt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px 0;font-weight:800;cursor:pointer;min-height:48px}
+.amt[aria-pressed="true"]{border-color:var(--purple);background:var(--purple-soft);color:var(--purple)}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:.82rem;font-weight:700;margin-bottom:5px}
+.f input,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--ink);outline:none;font-size:16px}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--purple)}
+.f select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:#fff;font-size:16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;margin-bottom:10px;cursor:pointer}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--purple);flex-shrink:0}
+.terms{font-size:.82rem;color:var(--body);background:var(--shell);border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+.btn{width:100%;background:var(--purple);color:#fff;border:none;border-radius:12px;padding:15px;font-weight:800;font-size:1rem;cursor:pointer;min-height:52px}
+.btn:hover{background:var(--purple-dark)}.btn:disabled{opacity:.6;cursor:default}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.msg{display:none;border-radius:10px;padding:11px 13px;font-size:.88rem;margin-top:12px;background:var(--red-soft);color:var(--red)}
+.ok{background:var(--green-soft);color:var(--green)}
+.code{font-size:1.25rem;font-weight:800;letter-spacing:2px;background:var(--purple-soft);color:var(--purple);border-radius:10px;padding:12px;text-align:center;margin:10px 0;word-break:break-all}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}.kv:last-child{border-bottom:none}
+.fine{font-size:.76rem;color:var(--faint);margin-top:8px}
+.step-t{font-size:1rem;font-weight:800}.chosen{font-size:.92rem;color:var(--ink)}
+.change{background:none;border:none;color:var(--purple);font-weight:700;font-size:.88rem;cursor:pointer;min-height:44px;padding:8px 0}
+.foot{text-align:center;font-size:.76rem;color:var(--faint);margin-top:22px}.foot a{color:var(--faint)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+.loading{color:var(--faint);font-size:.9rem;padding:20px 0}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="biz" id="bizName">Gift cards</h1>
+  <p class="sub" id="bizSub">Buy a gift card, a package of visits or a membership.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="app" aria-live="polite"><div class="card loading"><span class="spin"></span> Loading…</div></div>
+  <div class="foot"><a id="bookLink" href="#">Book an appointment</a> · Payments by <a href="https://dozfi.com" target="_blank" rel="noopener">Dozfi</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="/terms.html" target="_blank" rel="noopener">Terms</a></div>
+</main>
+<script>
+const API = (window.DOZFI_ENV && window.DOZFI_ENV.api) || '';
+const slug = new URLSearchParams(location.search).get('b') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
+let D = null, tab = 'gift', sel = {}, cardHandle = null, key = null;
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9_-]/g, '');
+async function call(path, body) {
+  if (!API) throw new Error("This page isn't connected to a server.");
+  let r; try { r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); } catch (e) { throw new Error("We couldn't reach the server. Check your connection and try again. Nothing was charged."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.success === false) throw new Error((j && j.error) || "Something went wrong. Before trying again, check your email for a confirmation: pressing Pay again with the same details never charges twice.");
+  return j;
+}
+function show(msg, ok) { const m = $('msg'); if (!m) return; m.textContent = msg; m.className = 'msg' + (ok ? ' ok' : ''); m.style.display = 'block'; }
+async function start() {
+  $('bookLink').href = '/book.html?b=' + encodeURIComponent(slug);
+  try { D = await call('/public/' + encodeURIComponent(slug) + '/shop'); }
+  catch (e) { $('app').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  document.title = D.business.name + ': gift cards and more';
+  $('bizName').textContent = D.business.name;
+  if (D.unavailable) { $('bizSub').textContent = D.unavailable; $('app').innerHTML = ''; return; }
+  const tabs = [['gift', 'Gift card'], D.packages.length ? ['package', 'Packages'] : null, D.memberships.length ? ['membership', 'Memberships'] : null, ['balance', 'Balance']].filter(Boolean);
+  $('tabs').innerHTML = tabs.map(([k, l]) => `<button class="tab" role="tab" aria-selected="${k === tab}" onclick="pick('${k}')">${l}</button>`).join('');
+  render();
+}
+function pick(k) { tab = k; sel = {}; key = null; cardHandle = null; [...document.querySelectorAll('.tab')].forEach(b => b.setAttribute('aria-selected', String(b.getAttribute('onclick').includes("'" + k + "'")))); render(); }
+function cardBox() { return D.card.provider === 'stripe_connect' ? `<div class="f"><label>${esc(D.card.label)}</label><div id="cardEl" style="padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff"></div></div>`
+  : `<div class="f"><label for="card">${esc(D.card.label)}</label><select id="card"><option value="tok_visa">Test card: approved</option><option value="tok_declined">Test card: declined</option><option value="tok_auth_required">Test card: asks you to confirm</option></select></div>`; }
+function buyerBox(phone) { return `<div class="f"><label for="bName">Your name</label><input id="bName" autocomplete="name" maxlength="80"/></div>
+  <div class="f"><label for="bEmail">Your email (receipt)</label><input id="bEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"/></div>
+  ${phone ? '<div class="f"><label for="bPhone">Mobile (optional)</label><input id="bPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"/></div>' : ''}`; }
+function render() {
+  const app = $('app');
+  if (tab === 'gift') {
+    const g = D.giftCards;
+    app.innerHTML = `<div class="card"><div class="t">Choose an amount</div>
+      <div class="amts">${g.presets.map(a => `<button class="amt" aria-pressed="${sel.amount === a}" onclick="sel.amount=${a};$('gAmt').value='';render()">${money(a)}</button>`).join('')}</div>
+      <div class="f"><label for="gAmt">Or another amount (${money(g.min)}–${money(g.max)})</label><input id="gAmt" type="number" inputmode="decimal" min="${g.min}" max="${g.max}" step="1" value="${sel.custom || ''}" oninput="sel.custom=this.value;sel.amount=null;[...document.querySelectorAll('.amt')].forEach(b=>b.setAttribute('aria-pressed','false'))"/></div></div>
+      <div class="card"><div class="t">Who it's for</div>
+      <div class="f"><label for="rName">Their name (optional)</label><input id="rName" maxlength="80"/></div>
+      <div class="f"><label for="rEmail">Their email: we'll send them the card (optional; otherwise it comes to you)</label><input id="rEmail" type="email" inputmode="email" maxlength="200"/></div>
+      <div class="f"><label for="gMsg">A message (optional)</label><textarea id="gMsg" maxlength="300" rows="2"></textarea></div></div>
+      <div class="card"><div class="t">You</div>${buyerBox(true)}${cardBox()}
+      <button class="btn" id="go" onclick="buy('gift-card')">Buy gift card</button><div class="fine">Gift cards don't expire and can be used over several visits.</div><div class="msg" id="msg" role="alert"></div></div>`;
+  } else if (tab === 'package') {
+    app.innerHTML = `<div class="card"><div class="t">Choose a package</div>${D.packages.map(p => `<button class="opt" aria-pressed="${sel.plan === p.id}" onclick="sel.plan='${p.id}';render()"><div><div class="opt-n">${esc(p.name)}</div><div class="opt-d">${p.sessions} visits${p.services.length ? ' of ' + esc(p.services.join(', ')) : ''} · ${money(p.perVisit)} each${p.expiresDays ? ' · use within ' + p.expiresDays + ' days' : ''}</div>${p.description ? `<div class="opt-d">${esc(p.description)}</div>` : ''}</div><div class="opt-p">${money(p.price)}</div></button>`).join('')}</div>
+      ${sel.plan ? (p => `<div class="card"><div class="t">You</div>${buyerBox(true)}${p.terms ? `<div class="terms">${esc(p.terms)}</div><label class="check"><input type="checkbox" id="agree"/> I agree to these terms</label>` : ''}${cardBox()}
+      <button class="btn" id="go" onclick="buy('package')">Pay ${money(p.price)}</button><div class="fine">Book your visits as usual; the package is applied when you pay at each visit.</div><div class="msg" id="msg" role="alert"></div></div>`)(D.packages.find(x => x.id === sel.plan)) : ''}`;
+  } else if (tab === 'membership') {
+    app.innerHTML = `<div class="card"><div class="t">Choose a membership</div>${D.memberships.map(p => `<button class="opt" aria-pressed="${sel.plan === p.id}" onclick="sel.plan='${p.id}';render()"><div><div class="opt-n">${esc(p.name)}</div><div class="opt-d">${[p.includedVisits ? p.includedVisits + ' visit' + (p.includedVisits === 1 ? '' : 's') + ' a month' + (p.services.length ? ' (' + esc(p.services.join(', ')) + ')' : '') : '', p.discountPct ? p.discountPct + '% off services' : ''].filter(Boolean).join(' · ')}</div></div><div class="opt-p">${money(p.price)}/mo</div></button>`).join('')}</div>
+      ${sel.plan ? (p => `<div class="card"><div class="t">You</div>${buyerBox(true)}<div class="terms">${esc(p.terms || '')}</div>
+      <label class="check"><input type="checkbox" id="agree"/> I agree to these terms</label>
+      <label class="check"><input type="checkbox" id="recur"/> I authorize ${esc(D.business.name)} to charge my card ${money(p.price)} today and every month until I cancel</label>${cardBox()}
+      <button class="btn" id="go" onclick="buy('membership')">Join for ${money(p.price)}/month</button><div class="msg" id="msg" role="alert"></div></div>`)(D.memberships.find(x => x.id === sel.plan)) : ''}`;
+  } else {
+    app.innerHTML = `<div class="card"><div class="t">Check a gift card balance</div><div class="f"><label for="bc">Gift card code</label><input id="bc" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"/></div>
+      <button class="btn btn-ghost" id="go" onclick="balance()">Check balance</button><div class="msg" id="msg" role="status"></div></div>`;
+  }
+  if ($('cardEl')) DozfiCard.mount($('cardEl'), D.card).then(h => { cardHandle = h; }).catch(e => show(e.message));
+}
+async function token() { return D.card.provider === 'stripe_connect' ? (cardHandle ? cardHandle.token() : Promise.reject(new Error('The card form is still loading.'))) : $('card').value; }
+async function buy(kind) {
+  const btn = $('go'); $('msg').style.display = 'none';
+  const buyer = { name: $('bName').value.trim(), email: $('bEmail').value.trim(), phone: $('bPhone') ? $('bPhone').value.trim() : '' };
+  if (!buyer.name) return show('Enter your name.');
+  if (!buyer.email) return show('Enter your email address (the receipt goes there).');
+  const body = { buyer, idempotencyKey: key || (key = newKey()) };
+  if (kind === 'gift-card') {
+    body.amount = sel.amount || Number($('gAmt').value);
+    if (!(body.amount >= D.giftCards.min && body.amount <= D.giftCards.max)) return show(`Choose an amount from ${money(D.giftCards.min)} to ${money(D.giftCards.max)}.`);
+    body.recipient = { name: $('rName').value.trim(), email: $('rEmail').value.trim() || undefined }; body.message = $('gMsg').value.trim();
+  } else {
+    body.planId = sel.plan;
+    if ($('agree') && !$('agree').checked) return show('Please read and accept the terms.');
+    body.termsAccepted = !!$('agree') ? $('agree').checked : true;
+    if (kind === 'membership') { if (!$('recur').checked) return show('Please accept the monthly charge.'); body.recurringAccepted = true; }
+  }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Processing…';
+  try {
+    body.token = await token();
+    let r = await call(`/public/${encodeURIComponent(slug)}/shop/${kind}`, body);
+    if (r.needsConfirm) {
+      if (r.clientSecret && cardHandle) await cardHandle.confirm(r.clientSecret);
+      else if (!confirm('Your bank asks you to confirm this payment (test). Confirm?')) { show('Payment not confirmed. Nothing was charged.'); return; }
+      r = await call(`/public/${encodeURIComponent(slug)}/shop/confirm`, { paymentId: r.paymentId, confirmToken: r.confirmToken, outcome: 'approve', kind });
+    }
+    if (r.needsCardAction) {
+      // The bank asks to confirm the card before the membership can charge it monthly: nothing is charged until then.
+      $('app').innerHTML = '<div class="card" id="ccBox"></div>';
+      DozfiCardCheck({ box: $('ccBox'), api: call, setup: r.setup, handle: cardHandle, message: r.message,
+        onDone: x => { lastOrder = { kind, body, r: x }; done(kind, x); },
+        onFail: msg => { $('app').innerHTML = `<div class="card"><div class="t">Not started</div><p>${esc(msg)}</p><button class="btn" onclick="location.reload()">Start again</button></div>`; } });
+      return;
+    }
+    lastOrder = { kind, body, r };
+    done(kind, r);
+  } catch (e) { show(e.message); if (/Nothing was charged/.test(e.message) && !/couldn't reach|didn't answer/.test(e.message)) key = null; }
+  finally { if ($('go')) { btn.disabled = false; btn.textContent = kind === 'gift-card' ? 'Buy gift card' : 'Try again'; } }
+}
+let lastOrder = null;
+async function checkAgain() {
+  const o = lastOrder; if (!o) return;
+  const b = $('again'); if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span> Checking…'; }
+  try {
+    const r = o.r.paymentId ? await call(`/public/${encodeURIComponent(slug)}/shop/confirm`, { paymentId: o.r.paymentId, confirmToken: o.r.confirmToken, kind: o.kind })
+                            : await call(`/public/${encodeURIComponent(slug)}/shop/${o.kind}`, o.body);
+    lastOrder.r = Object.assign({}, o.r, r); done(o.kind, lastOrder.r);
+  } catch (e) { const m = $('pmsg'); if (m) { m.textContent = e.message; m.style.display = 'block'; } }
+  finally { const b2 = $('again'); if (b2) { b2.disabled = false; b2.textContent = 'Check again'; } }
+}
+function done(kind, r) {
+  if (r.pending) { $('app').innerHTML = `<div class="card"><div class="t">Checking your payment</div><p>${esc(r.message || "Checking your payment. Please don't pay again.")}</p><p class="fine">Please don't pay again. This page can check the same order for you.</p><button class="btn btn-ghost" id="again" onclick="checkAgain()">Check again</button><div class="msg" id="pmsg" role="status"></div></div>`; return; }
+  if (!r.paid) { show(r.message || "The payment didn't go through."); return; }
+  const res = r.result || {};
+  let body = '';
+  if (kind === 'gift-card') body = res.giftCards.map(g => `<p>Your ${money(g.value)} gift card:</p><div class="code">${esc(g.code)}</div><p class="fine">${g.sentTo ? 'We emailed it to ' + esc(g.sentTo) + '. ' : ''}A receipt with the code is in your email.</p>`).join('');
+  else if (kind === 'package') body = res.packages.map(k => `<div class="kv"><span>${esc(k.name)}</span><span>${k.sessionsTotal} visits</span></div>${k.expiresOn ? `<div class="kv"><span>Use by</span><span>${esc(k.expiresOn)}</span></div>` : ''}`).join('') + `<p class="fine">Book your visits as usual; the package is applied when you pay.</p>`;
+  else body = `<div class="kv"><span>${esc(res.membership.name)}</span><span>${money(res.membership.price)}/month</span></div><div class="kv"><span>Next payment</span><span>${esc(res.membership.nextChargeOn)}</span></div>`;
+  $('app').innerHTML = `<div class="card"><div class="t">Thank you!</div>${body}<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="/book.html?b=${encodeURIComponent(slug)}">Book an appointment</a></div>`;
+}
+async function balance() {
+  const code = $('bc').value.trim(); if (!code) return show('Enter the code.');
+  try { const r = await call(`/public/${encodeURIComponent(slug)}/shop/balance`, { code }); show(r.message, r.status === 'active'); } catch (e) { show(e.message); }
+}
+start();
+</script>
+</body>
+</html>

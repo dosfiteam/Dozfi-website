@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/dozfi-env.js"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Dozfi Founder</title>
@@ -132,7 +133,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--purple)}
 
   <section class="page" id="p-funnel">
     <div class="card"><div class="card-h"><div class="card-t">Website to paying customer</div><select id="funDays"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">12 months</option></select></div>
-      <div class="funnel" id="funBox"></div>
+      <div id="funConv" class="small" style="margin:0 0 10px"></div><div class="funnel" id="funBox"></div>
       <div class="card-d" style="margin-top:10px">Visitors and signup starts are counted from homepage visits (no cookies, no personal data). Activated = sent at least one real reminder.</div></div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
       <div class="card"><div class="card-t" style="margin-bottom:8px">Signups by industry</div><div id="funInd"></div></div>
@@ -155,7 +156,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--purple)}
       <div class="grid">
         <div class="f"><label>Monthly price ($)</label><input id="stPrice" type="number" min="1" step="1"/></div>
         <div class="f"><label>Free trial (days)</label><input id="stTrial" type="number" min="0" max="365"/></div>
-        <div class="f"><label>Texts included per month (segments)</label><input id="stAllow" type="number" min="0"/></div>
+        <div class="f"><label>Texts included per month, paid (segments)</label><input id="stAllow" type="number" min="0"/></div>
+        <div class="f"><label>Texts included per month, free trial (segments)</label><input id="stTrialAllow" type="number" min="0"/></div>
+        <div class="f"><label>Hard limit (% of the allowance; reminders stop here)</label><input id="stCap" type="number" min="100" max="1000"/></div>
+        <div class="f"><label>Trial texting registration budget per month ($)</label><input id="stRegBudget" type="number" min="0"/></div>
+        <div class="f"><label>Estimated registration fee per business ($)</label><input id="stRegFee" type="number" min="0"/></div>
         <div class="f"><label>Grace period after a failed payment (days)</label><input id="stGrace" type="number" min="0" max="60"/></div>
         <div class="f"><label>Intro coupon (Stripe coupon ID, optional)</label><input id="stCoupon"/></div>
       </div>
@@ -170,13 +175,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--purple)}
   </section>
 
   <section class="page" id="p-alerts">
+    <div class="card" id="supportCard"><div class="card-h"><div><div class="card-t">Support requests</div><div class="card-d">Questions from owners (dashboard Help) and from website visitors. Each was emailed to the support inbox with Reply-To set to the person, so you can also answer from your email. Here you can start from the matching help article, edit, save a draft, send (emailed; owners also see it in Help) and mark it open, answered or resolved.</div></div><button onclick="loadSupport()">Refresh</button></div><div id="supBox">Loading…</div></div>
     <div class="card"><div class="card-t" style="margin-bottom:4px">Setup check</div><div class="card-d" style="margin-bottom:8px">Which security and service settings are in place on the live server. Shows only whether each one is set, never its value.</div><div class="scroll" id="setupBox"><div class="muted">Loading…</div></div></div>
+    <div class="card"><div class="card-t" style="margin-bottom:8px">Operations (last 7 days)</div><div id="alOps"></div></div>
     <div class="card"><div class="card-t" style="margin-bottom:8px">Failed payments</div><div id="alPast"></div></div>
+    <div class="card"><div class="card-t" style="margin-bottom:4px">Texting registration during free trials</div><div class="card-d" style="margin-bottom:8px">Registering a trial business costs Dozfi money (brand, vetting, its number and campaign). Each needs your approval within this month's budget (Settings). Money already spent stays spent even if the trial cancels.</div><div id="alReg"><div class="muted">Loading…</div></div></div>
+    <div class="card"><div class="card-t" style="margin-bottom:4px">Accounts to delete</div><div class="card-d" style="margin-bottom:8px">The Privacy Policy says an account's information is deleted within 30 days after its access ends. These ended 23 or more days ago. Deleting cancels any Stripe subscription first, then removes everything; proof of customers' texting permission is kept without names for 4 years.</div><div id="alRet"><div class="muted">Loading…</div></div></div>
     <div class="card"><div class="card-t" style="margin-bottom:4px">Things that went wrong</div><div class="card-d" style="margin-bottom:8px">Failed jobs, webhook errors, delivery problems and businesses over their text allowance. If FOUNDER_EMAIL is set, you also get one email a day when something is here.</div><div class="scroll" id="alBox"></div></div>
   </section>
 </div>
 <script>
-const API = 'https://dozfi-backend.vercel.app';
+// The server comes from dozfi-env.js (decided by this page's address). No address is written here.
+const API = (window.DOZFI_ENV && window.DOZFI_ENV.api) || '';
+const API_MISSING = "This copy of Dozfi isn't connected to a server.";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => (Number(n) < 0 ? '−$' : '$') + Math.abs(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -190,6 +201,7 @@ async function api(path, opts) {
   if (TOKEN) opts.headers.Authorization = 'Bearer ' + TOKEN;
   if (opts.json !== undefined) { opts.method = opts.method || 'POST'; opts.body = JSON.stringify(opts.json); delete opts.json; }
   let res, data = null;
+  if (!API) throw new Error(API_MISSING);
   try { res = await fetch(API + path, opts); } catch (e) { throw new Error("Couldn't reach the server. Check your connection."); }
   try { data = await res.json(); } catch (e) {}
   if (res.status === 401 && path !== '/founder/login') { signOut(); throw new Error('Please sign in again.'); }
@@ -219,8 +231,9 @@ $('ovMonths').onchange = loadOverview;
 function renderOverview() {
   const m = F.overview.metrics;
   const card = (l, v, n, cls) => `<div class="metric"><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div>${n ? `<div class="n">${n}</div>` : ''}</div>`;
-  $('ovMetrics').innerHTML = card('Active paid subscribers', m.activePaid, m.pastDue ? `${m.pastDue} with a failed payment` : '') + card('Free trials', m.trials) + card('New this month', m.newThisMonth)
-    + card('Cancellations this month', m.cancellationsThisMonth, '', m.cancellationsThisMonth ? 'neg' : '') + card('Monthly recurring revenue', money(m.mrr), 'Active and past-due subscriptions')
+  $('ovMetrics').innerHTML = card('Paying businesses (goal 200)', `${m.activePaid} <span class="small muted">/ 200</span>`, `${m.toGoal} to go${m.pastDue ? ` · ${m.pastDue} with a failed payment (not counted)` : ''}${m.cancellingInPaidPeriod ? ` · ${m.cancellingInPaidPeriod} cancelled, paid to period end (not counted)` : ''}`)
+    + card('Free trials', m.trials) + card('New this month', m.newThisMonth)
+    + card('Cancellations this month', m.cancellationsThisMonth, '', m.cancellationsThisMonth ? 'neg' : '') + card('Expected monthly subscription revenue', money(m.mrr), 'Paying businesses × their price (an estimate; collected is below)')
     + card('Collected this month', money(m.collectedThisMonth)) + card('Texting costs this month', money(m.messagingCostsThisMonth), 'Estimated')
     + card('Other expenses this month', money(m.operatingExpensesThisMonth)) + card('Estimated profit this month', money(m.estimatedProfitThisMonth), 'Collected minus costs', m.estimatedProfitThisMonth < 0 ? 'neg' : 'pos');
   drawChart();
@@ -269,12 +282,56 @@ function renderBiz() {
   $('bizBox').innerHTML = list.length ? `<table><thead><tr><th>Business</th><th>Signed up</th><th>Subscription</th><th>Texting</th><th>Texts this month</th><th>Errors (7 days)</th><th>Last activity</th><th>Source</th></tr></thead><tbody>${list.map(b => {
     const t = SUB_TAG[b.subscription] || [b.subscription || '—', 'none'];
     return `<tr><td><strong>${esc(b.name)}</strong><div class="small muted">${esc(b.type || '')}${b.email ? ' · ' + esc(b.email) : ''}</div></td><td>${day(b.signup)}</td>
-      <td><span class="tag ${t[1]}">${esc(t[0])}</span>${b.subscription === 'trialing' && b.trialEndsAt ? `<div class="small muted">ends ${day(b.trialEndsAt)}</div>` : ''}</td>
-      <td><select onchange="setMessaging('${b.id}', this)">${['active', 'pending', 'paused'].map(s => `<option value="${s}" ${b.messaging === s ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></td>
+      <td><span class="tag ${t[1]}">${esc(t[0])}</span>${b.subscription === 'trialing' && b.trialEndsAt ? `<div class="small muted">ends ${day(b.trialEndsAt)}</div>` : ''}${b.subscription === 'trialing' && window.DOZFI_ENV && window.DOZFI_ENV.name !== 'production' ? `<div><button class="small" onclick="endTrialNow('${b.id}', this)">End trial now (staging test)</button></div>` : ''}</td>
+      <td><span class="tag ${b.texting === 'active' ? 'ok' : b.texting === 'pending' ? 'rev' : 'none'}">${esc({ active: 'Active', pending: 'Waiting for approval', paused: 'Paused', not_set_up: 'Not set up', unavailable: 'Off for all' }[b.texting] || b.texting)}</span>
+        ${b.registration ? `<div class="small muted">Registration: ${esc(b.registration.status)}${b.registration.legal_name ? ' · ' + esc(b.registration.legal_name) : ''}</div>` : ''}
+        ${b.senderVerifiedAt ? `<div class="small muted">Checked with Twilio ${day(b.senderVerifiedAt)}</div>` : ''}
+        <div class="small" style="margin-top:4px"><input placeholder="Messaging service (MG…)" value="${esc(b.messagingServiceSid || '')}" id="mg-${b.id}" style="width:170px"/>
+        <input placeholder="Number (optional)" value="${esc(b.smsNumber || '')}" id="num-${b.id}" style="width:120px"/>
+        <button onclick="assignNumber('${b.id}', this)">Check with Twilio and turn on</button>
+        ${b.texting !== 'paused' ? `<button onclick="pauseTexting('${b.id}')">Pause</button>` : ''}
+        <button onclick="deleteAccount('${b.id}')" style="color:var(--red,#b42318)">Delete account…</button>
+        <div class="small" id="tmsg-${b.id}" role="status"></div></div></td>
       <td>${esc(b.usage)}</td><td class="${b.errors7d ? 'neg' : ''}">${b.errors7d}</td><td>${b.lastActivity ? day(b.lastActivity) : '—'}</td><td>${esc(b.source || '—')}</td></tr>`;
   }).join('')}</tbody></table>` : '<div class="muted">No businesses match.</div>';
 }
 $('bizSearch').oninput = renderBiz;
+// A business texts only through its own messaging service. Dozfi asks Twilio first: the service must exist,
+// have the number, and have a carrier-approved campaign. Otherwise nothing changes and the reason is shown.
+async function assignNumber(id, btn, approveTrialSpend) {
+  const mg = document.getElementById('mg-' + id).value.trim(), n = document.getElementById('num-' + id).value.trim(), msg = document.getElementById('tmsg-' + id);
+  msg.textContent = 'Checking with Twilio…'; msg.className = 'small muted'; if (btn) btn.disabled = true;
+  try {
+    await api('/founder/businesses/' + id, { method: 'PATCH', json: Object.assign({ messaging_service_sid: mg, messaging_status: 'active', registration_status: 'approved' }, n ? { sms_number: n } : {}, approveTrialSpend ? { approveTrialSpend: true } : {}) });
+    loadBusinesses();
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    // A business in its free trial: registering costs Dozfi money, so it needs an explicit yes within the budget.
+    if (!approveTrialSpend && /free trial/.test(e.message) && confirm(e.message + '\n\nApprove this spend?')) return assignNumber(id, btn, true);
+    msg.textContent = e.message; msg.className = 'small neg';
+  }
+}
+async function endTrialNow(id, btn) {
+  if (!confirm('Staging test: end this free trial now at Stripe (test mode)? Stripe charges the test card $75 right away.')) return;
+  btn.disabled = true;
+  try { const r = await api('/founder/staging/end-trial/' + id, { method: 'POST', json: {} }); btn.textContent = r.message || 'Done'; }
+  catch (e) { btn.disabled = false; alert(e.message); }
+}
+async function approveTrialSpend(id, btn) {
+  btn.disabled = true;
+  try { await api('/founder/businesses/' + id + '/approve-trial-spend', { method: 'POST', json: {} }); loadAlerts(); }
+  catch (e) { alert(e.message); btn.disabled = false; }
+}
+async function deleteAccount(id) {
+  const b = F.biz.find(x => x.id === id); if (!b) return;
+  const typed = prompt(`Delete ${b.name} and everything in it? Its Stripe subscription is cancelled first. This can't be undone.\n\nType the business name exactly to confirm:`);
+  if (typed === null) return;
+  try { const d = await api('/founder/businesses/' + id + '/delete', { method: 'POST', json: { confirm: typed, reason: 'founder' } }); alert('Deleted. ' + Object.values(d.deleted || {}).reduce((t, n) => t + Number(n), 0) + ' records removed.'); loadBusinesses(); loadAlerts(); }
+  catch (e) { alert(e.message); }
+}
+async function pauseTexting(id) {
+  try { await api('/founder/businesses/' + id, { method: 'PATCH', json: { messaging_status: 'paused' } }); loadBusinesses(); } catch (e) { alert(e.message); }
+}
 async function setMessaging(id, sel) {
   try { await api('/founder/businesses/' + id, { method: 'PATCH', json: { messaging_status: sel.value } }); const b = F.biz.find(x => x.id === id); if (b) b.messaging = sel.value; sel.style.borderColor = 'var(--green)'; setTimeout(() => sel.style.borderColor = '', 1200); }
   catch (e) { alert(e.message); loadBusinesses(); }
@@ -353,13 +410,15 @@ async function loadFunnel() {
 $('funDays').onchange = loadFunnel;
 function renderFunnel() {
   const f = F.funnel.funnel;
-  const steps = [['Website visits', f.visitors], ['Started signup', f.signupStarted], ['Signed up', f.signups], ['Finished setup', f.onboardingCompleted], ['Sent a real reminder', f.activated], ['Still in trial', f.trials], ['First payment', f.firstPayments], ['Cancelled', f.cancelled]];
+  const steps = [['Website visits', f.visitors], ['Started signup', f.signupStarted], ['Started a free trial (card saved)', f.signups], ['Set up services, customers and appointments', f.setupDone], ['Recorded their first money', f.firstMoney], ['Texting delivering', f.textingWorks], ['First subscription payment', f.firstPayments], ['Paying now', f.payingNow], ['Cancelled', f.cancelled]];
+  const cv = F.funnel.conversion || {};
+  $('funConv').innerHTML = `Trial to paid: <b>${cv.trialToPaid == null ? '—' : cv.trialToPaid + '%'}</b> of ${cv.trialsEnded || 0} finished trials · Paid customers still paying: <b>${cv.paidStillActive == null ? '—' : cv.paidStillActive + '%'}</b> of ${cv.everPaid || 0}`;
   const max = Math.max(1, ...steps.map(s => s[1]));
   $('funBox').innerHTML = steps.map(([l, n], i) => {
-    const prev = i > 0 && i < 7 ? steps[i - 1][1] : null;
+    const prev = i > 0 && i < 8 ? steps[i - 1][1] : null;
     return `<div class="fstep"><span>${l}</span><div class="fbar"><div style="width:${Math.max(n ? 2 : 0, Math.round(n / max * 100))}%;${l === 'Cancelled' ? 'background:var(--red)' : ''}"></div></div><span style="text-align:right;font-weight:700">${n}${prev ? ` <span class="muted small">${Math.round(n / prev * 100)}%</span>` : ''}</span></div>`;
   }).join('');
-  const grp = rows => rows.length ? `<table><thead><tr><th></th><th>Signups</th><th>Activated</th><th>Paying</th><th>Cancelled</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.key)}</td><td>${r.signups}</td><td>${r.activated}</td><td>${r.paying}</td><td>${r.cancelled}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">No signups in these dates.</div>';
+  const grp = rows => rows.length ? `<table><thead><tr><th></th><th>Trials</th><th>Set up</th><th>First money</th><th>Paying now</th><th>Cancelled</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.key)}</td><td>${r.signups}</td><td>${r.setup}</td><td>${r.money}</td><td>${r.paying}</td><td>${r.cancelled}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">No signups in these dates.</div>';
   $('funInd').innerHTML = grp(F.funnel.byIndustry); $('funSrc').innerHTML = grp(F.funnel.bySource);
 }
 
@@ -377,14 +436,24 @@ $('exSave').onclick = async () => {
 /* settings */
 function fillSettings(s) {
   $('stPrice').value = Number(s.plan_price_cents) / 100; $('stTrial').value = s.trial_days; $('stAllow').value = s.sms_allowance; $('stGrace').value = s.grace_days; $('stCoupon').value = s.intro_coupon || '';
+  $('stTrialAllow').value = s.trial_sms_allowance; $('stCap').value = s.sms_hard_cap_percent; $('stRegBudget').value = s.trial_registration_budget; $('stRegFee').value = s.registration_fee_estimate;
   $('stSeg').value = s.sms_cost_per_segment; $('stCarrier').value = s.sms_carrier_fee_per_segment; $('stNumber').value = s.number_cost_monthly; $('stReg').value = s.registration_cost_monthly;
 }
 $('stSave').onclick = async () => {
   const price = Number($('stPrice').value);
   if (!(price >= 1)) return note('stMsg', 'Enter a monthly price of at least $1.');
   try {
-    const d = await api('/founder/settings', { method: 'PUT', json: { plan_price_cents: Math.round(price * 100), trial_days: $('stTrial').value, sms_allowance: $('stAllow').value, grace_days: $('stGrace').value, intro_coupon: $('stCoupon').value.trim(),
-      sms_cost_per_segment: $('stSeg').value, sms_carrier_fee_per_segment: $('stCarrier').value, number_cost_monthly: $('stNumber').value, registration_cost_monthly: $('stReg').value } });
+    const body = { plan_price_cents: Math.round(price * 100), trial_days: $('stTrial').value, sms_allowance: $('stAllow').value, trial_sms_allowance: $('stTrialAllow').value, sms_hard_cap_percent: $('stCap').value, trial_registration_budget: $('stRegBudget').value, registration_fee_estimate: $('stRegFee').value, grace_days: $('stGrace').value, intro_coupon: $('stCoupon').value.trim(),
+      sms_cost_per_segment: $('stSeg').value, sms_carrier_fee_per_segment: $('stCarrier').value, number_cost_monthly: $('stNumber').value, registration_cost_monthly: $('stReg').value };
+    let d;
+    try { d = await api('/founder/settings', { method: 'PUT', json: body }); }
+    catch (e) {
+      // The price and trial length are protected: changing them needs the exact words.
+      if (!/CHANGE PRICE OR TRIAL/.test(e.message)) throw e;
+      const w = prompt('You changed the price or the free-trial length. New signups will get the new terms. Type CHANGE PRICE OR TRIAL to confirm:');
+      if (w === null) return note('stMsg', 'Nothing was saved.');
+      d = await api('/founder/settings', { method: 'PUT', json: Object.assign({}, body, { confirmProtected: w }) });
+    }
     fillSettings(d.settings); note('stMsg', 'Saved. The homepage and new signups use these now.', true);
   } catch (e) { note('stMsg', e.message); }
 };
@@ -396,10 +465,61 @@ async function loadSetup() {
     $('setupBox').innerHTML = `<table><thead><tr><th>Area</th><th>Check</th><th>Now</th><th>What to do</th></tr></thead><tbody>${d.checks.map(c => `<tr><td>${esc(c.area)}</td><td>${esc(c.label)}</td><td><span class="tag ${c.ok ? 'ok' : 'no'}">${esc(c.now)}</span></td><td class="small">${esc(c.fix) || '—'}</td></tr>`).join('')}</tbody></table><div class="small muted" style="margin-top:8px">Live server version ${esc(d.deployed.commit)} (${esc(d.deployed.environment)})</div>`;
   } catch (e) { $('setupBox').textContent = /sign in/i.test(e.message) ? e.message : 'The live server does not have the setup check yet. Upload the new server.js first.'; }
 }
+async function loadSupport() {
+  try {
+    const rs = (await api('/founder/support')).requests || [];
+    F.support = rs;
+    const filter = (document.getElementById('supFilter') || {}).value || 'open';
+    const shown = rs.filter(r => filter === 'all' || r.status === filter);
+    const counts = ['open', 'answered', 'resolved'].map(k => `${rs.filter(r => r.status === k).length} ${k}`).join(' · ');
+    let ai = null; try { ai = await api('/founder/support-ai'); } catch (e) {}
+    const aiLine = !ai ? '' : !ai.enabled ? '<div class="small muted" id="supAi" style="margin-bottom:8px">Help answers: built-in help only (ANTHROPIC_API_KEY is not set on this server, so Claude is not used).</div>'
+      : `<div class="small muted" id="supAi" style="margin-bottom:8px">Help answers by Claude (${esc(ai.model)}): today ${ai.today.calls} questions, $${ai.today.costUsd.toFixed(4)}${ai.today.fellBack ? `, ${ai.today.fellBack} answered by the built-in help after a Claude problem` : ''} · last 7 days ${ai.last7Days.calls}, $${ai.last7Days.costUsd.toFixed(2)} · this month ${ai.monthToDate.calls}, $${ai.monthToDate.costUsd.toFixed(2)}${ai.today.p95Ms ? ` · 95% answered within ${(ai.today.p95Ms / 1000).toFixed(1)} s` : ''}. No limits for customers; you are alerted above $${ai.alertUsd.toFixed(2)} in a day.</div>`;
+    $('supBox').innerHTML = aiLine + `<div class="row" style="margin-bottom:8px;align-items:center"><span class="small muted">${counts}</span> <select id="supFilter" onchange="loadSupport()">${['open', 'answered', 'resolved', 'all'].map(k => `<option value="${k}"${k === filter ? ' selected' : ''}>${k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select></div>`
+      + (shown.length ? shown.slice(0, 60).map(r => {
+        const who = r.source === 'website' ? `${esc(r.contact_name || '')} ${esc(r.contact_email || '')} · website${r.business_name ? ' (account: ' + esc(r.business_name) + ')' : ' (not signed in)'}` : `${esc(r.business_name || '')} · ${esc(r.owner_email || '')} · dashboard`;
+        const convo = (r.transcript || []).length ? `<details style="margin:4px 0"><summary class="small">Conversation before the request (${r.transcript.length})</summary>${r.transcript.map(m => `<div class="small" style="margin:2px 0"><b>${m.from === 'owner' ? 'Them' : 'Dozfi help'}:</b> ${esc(m.text)}</div>`).join('')}</details>` : '';
+        const replies = (r.replies || []).map(x => `<div class="small" style="white-space:pre-wrap;margin-top:4px"><b>You replied ${esc(new Date(x.at).toLocaleString())}</b> (${x.emailed ? 'emailed' : 'NOT emailed: ' + esc(x.reason || '')}): ${esc(x.text)}</div>`).join('');
+        const draft = r.draft != null ? r.draft : r.suggestion ? r.suggestion.text : '';
+        return `<div class="sup-row" data-id="${esc(r.id)}" style="border-top:1px solid #eee;padding:10px 0">
+      <div><b>${esc(r.ref || '')}</b> · ${who} · <span class="small muted">${esc(new Date(r.created_at).toLocaleString())}</span> · <b class="${r.status === 'open' ? 'neg' : ''}">${esc(r.status)}</b></div>
+      <div style="white-space:pre-wrap;margin:4px 0">${esc(r.message)}</div>${convo}
+      <div class="small muted">Team email: ${esc(r.team_email_status || 'not tried')}${r.team_email_error ? ' (' + esc(r.team_email_error) + ')' : ''} · Their confirmation: ${esc(r.owner_email_status || 'not tried')}</div>${replies}
+      <div style="margin-top:6px">${r.draft == null && r.suggestion ? `<div class="small muted">Starting draft from the help article "${esc(r.suggestion.title)}". Edit it before sending; nothing is sent until you press Send.</div>` : r.draft != null ? '<div class="small muted">Your saved draft.</div>' : ''}
+        <textarea class="sup-reply" rows="4" style="width:100%" placeholder="Your reply (emailed to them)">${esc(draft)}</textarea>
+        <div class="row" style="margin-top:4px"><button onclick="answerSupport('${esc(r.id)}', this, 'send')">Send reply</button><button onclick="answerSupport('${esc(r.id)}', this, 'draft')">Save draft</button>
+        <select onchange="answerSupport('${esc(r.id)}', this, 'status', this.value)">${['open', 'answered', 'resolved'].map(k => `<option value="${k}"${k === r.status ? ' selected' : ''}>Mark ${k}</option>`).join('')}</select></div><div class="small sup-msg"></div></div>
+    </div>`; }).join('') : '<div class="small muted">Nothing here.</div>');
+  } catch (e) { $('supBox').textContent = e.message; }
+}
+async function answerSupport(id, el, action, value) {
+  const box = el.closest('.sup-row'), text = box.querySelector('.sup-reply').value.trim(), msg = box.querySelector('.sup-msg');
+  const body = action === 'send' ? { reply: text } : action === 'draft' ? { draft: text } : { status: value };
+  if (action === 'send' && !text) { box.querySelector('.sup-reply').focus(); return; }
+  el.disabled = true;
+  try {
+    const d = await api('/founder/support/' + id, { json: body });
+    msg.textContent = action === 'send' ? (d.emailed && d.emailed.ok ? 'Sent.' : 'Saved, but the email was NOT sent: ' + ((d.emailed && d.emailed.reason) || 'unknown')) : action === 'draft' ? 'Draft saved.' : 'Status: ' + d.status;
+    if (action !== 'draft') setTimeout(loadSupport, 600);
+  } catch (e) { msg.textContent = e.message; }
+  el.disabled = false;
+}
 async function loadAlerts() {
-  loadSetup();
+  loadSetup(); loadSupport();
   try {
     const d = await api('/founder/alerts');
+    api('/founder/registration-spend').then(r => { $('alReg').innerHTML = `<div style="margin-bottom:8px">This month: <b>${money(r.thisMonth.committed + r.thisMonth.incurred)}</b> of <b>${money(r.budget)}</b> budget (${money(r.thisMonth.incurred)} spent, ${money(r.thisMonth.committed)} approved, not yet charged) · each registration about ${money(r.perRegistration)}</div>`
+      + (r.awaitingApproval.length ? r.awaitingApproval.map(b => `<div style="padding:6px 0">${esc(b.business_name)} <span class="small muted">trial ends ${day(b.trial_ends_at)}</span> <button onclick="approveTrialSpend('${b.id}', this)">Approve ${money(r.perRegistration)}</button></div>`).join('') : '<div class="muted">No trial business is waiting for registration.</div>'); }).catch(e => { $('alReg').textContent = e.message; });
+    api('/founder/retention').then(r => { $('alRet').innerHTML = r.due.length ? r.due.map(b => `<div style="padding:6px 0">${esc(b.business_name)} <span class="small ${b.overdue ? 'neg' : 'muted'}">access ended ${day(b.access_ends_at)} · delete by ${day(b.dueBy)}${b.overdue ? ' (overdue)' : ''}</span> <button onclick="deleteAccount('${b.id}')">Delete…</button></div>`).join('') : '<div class="muted">None due.</div>'; }).catch(e => { $('alRet').textContent = e.message; });
+    const o = d.operations;
+    if (o) {
+      const row = (label, n, help) => `<div style="padding:5px 0;display:flex;justify-content:space-between;gap:12px"><span>${esc(label)}${help ? ` <span class="small muted">${esc(help)}</span>` : ''}</span><b class="${n ? 'neg' : ''}">${n}</b></div>`;
+      $('alOps').innerHTML = `<div class="small muted" style="margin-bottom:6px">Texting: ${esc(o.texting)} · Card payments: ${esc(o.cardPayments)} · Email: ${esc(o.email)} · Subscriptions: ${esc(Object.entries(o.subscriptions).map(([k, v]) => k + ' ' + v).join(', '))}</div>`
+        + row('Card payments declined', o.cardFailed) + row('Card payments with no answer for over an hour', o.cardStuck, 'Dozfi keeps asking the provider')
+        + row('Refunds still pending after an hour', o.refundsPending) + row('Saved-card fees not charged', o.cardOnFileFeesFailed, 'owed by the customer')
+        + row('Texts that failed', o.textsFailed) + row('Emails not sent', o.emailsFailed) + row('Emails bounced or marked spam', o.emailsBounced)
+        + row('Connections needing reconnect', o.integrationsNeedReconnect);
+    }
     $('alPast').innerHTML = d.pastDue.length ? d.pastDue.map(b => `<div style="padding:6px 0">${esc(b.business_name)} <span class="muted small">payment failed ${day(b.payment_failed_at)}</span></div>`).join('') : '<div class="muted">None.</div>';
     const recent = d.problems.filter(p => Date.now() - new Date(p.created_at) < 7 * 86400000).length;
     $('alertCount').style.display = recent ? 'inline-block' : 'none'; $('alertCount').textContent = recent;
