@@ -1401,11 +1401,12 @@ body.cal-dragging,body.cal-dragging *{cursor:grabbing!important;user-select:none
       </div>
       <div class="subpage on" id="tab-ins-opps"><div class="page-intro">Ideas found in your own numbers. Each one shows the evidence and why it's shown. Dozfi never changes a price or contacts a customer on its own.</div>
 <div id="oppFindings"></div>
-<div id="oppResults"></div>
-<div id="oppLocked"></div>
 <div class="sec-h" id="oppMoreH" style="margin-top:6px">More ideas</div>
 <div class="seg-row" id="oppCats"></div>
 <div id="oppList"></div>
+<div id="oppLocked"></div>
+<details class="ins-measured" id="oppMeasured"><summary class="sec-h" style="cursor:pointer;margin-top:14px">Results and measured value <span class="muted small" id="oppMeasuredNote"></span></summary>
+<div id="oppResults"></div></details>
 </div>
       <div class="subpage" id="tab-ins-margins"><div class="page-intro">What each service leaves you after its direct costs (materials, labor). Add costs to your services to make this complete.</div>
 <div class="cal-bar"><div class="card-d" style="margin:0" id="profRangeLabel"></div>
@@ -8188,13 +8189,28 @@ function resultsHtml(rs) {
           + (r.estimate ? `<div class="small" title="${esc(r.estimate.basis)}">Estimate: ${r.estimate.amount < 0 ? '−' : '+'}${exactMoney(Math.abs(r.estimate.amount))} booked value</div>` : '')}</div></div>`; }).join('')}
     <div class="card-d" style="margin-top:8px">Measured changes are not added to "Observed after Dozfi's actions". Any dollar figure here is an estimate and says so.</div></div>`;
 }
+// No findings yet: say why in one line, then what is already usable today (from what the business has entered or
+// imported), instead of asking it to wait weeks for anything at all.
+function emptyFindingsHtml() {
+  const svc = (S.services || []).filter(x => !x.archived), priced = svc.filter(x => Number(x.price) > 0);
+  const items = [];
+  if (priced.length) items.push(`<li><button class="link-btn" onclick="goToPage('insights','ins','ins-margins')">Service margins</button>: what each of your ${plural(priced.length, 'priced service')} leaves you per visit and per hour after the costs you entered.</li>`);
+  else items.push(`<li><button class="link-btn" onclick="goToPage('services')">Add your services and prices</button>: Service margins then shows what each one leaves you per hour.</li>`);
+  items.push(`<li><button class="link-btn" onclick="goToPage('schedule','schedule','sched-slots')">Open slots</button>: your unbooked time in the next two weeks, ready to offer.</li>`);
+  if ((S.clients || []).length) items.push(`<li><button class="link-btn" onclick="goToPage('insights','ins','ins-report')">Appointment report</button>: visits, no-shows and cancellations from the appointments you have entered or imported.</li>`);
+  return `<div class="none-line">No findings yet. Dozfi only calls something a pattern after comparing a few weeks of completed appointments (imported past appointments count). Useful now:</div><ul class="plain-list">${items.join('')}</ul>`;
+}
 function renderFindings() {
   const o = S.opps; if (!o) { $('oppFindings').innerHTML = ''; $('oppResults').innerHTML = ''; return; }
   const fs = (o.findings || []).filter(f => !(smsOff() && f.kind === 'messaging'));
   $('oppFindings').innerHTML = `<div class="card"><div class="card-h"><div><div class="card-t">What Dozfi found</div>
     <div class="card-d">Most important first. From your own records; dollar amounts are estimates, never promised savings.</div></div></div>
-    ${fs.length ? fs.slice(0, 3).map(findingCard).join('') + (fs.length > 3 ? `<details class="more-findings"><summary>${plural(fs.length - 3, 'more finding')}</summary>${fs.slice(3).map((f, i) => findingCard(f, i + 3)).join('')}</details>` : '') : '<div class="none-line">Nothing stands out yet. Findings appear once Dozfi has a few weeks of completed appointments, prices and costs.</div>'}</div>`;
+    ${fs.length ? fs.slice(0, 3).map(findingCard).join('') + (fs.length > 3 ? `<details class="more-findings"><summary>${plural(fs.length - 3, 'more finding')}</summary>${fs.slice(3).map((f, i) => findingCard(f, i + 3)).join('')}</details>` : '') : emptyFindingsHtml()}</div>`;
   $('oppResults').innerHTML = impactHtml(S.impact) + valueHtml(S.impact && S.impact.value) + winbackHtml(S.winback) + resultsHtml(o.results);
+  const ready = (o.results || []).filter(r => r.status === 'measured').length;
+  const det = $('oppMeasured'); if (det && ready && !det.dataset.touched) det.open = true;
+  if (det && !det.dataset.bound) { det.dataset.bound = '1'; det.addEventListener('toggle', () => { det.dataset.touched = '1'; }); }
+  const note = $('oppMeasuredNote'); if (note) note.textContent = ready ? '· ' + plural(ready, 'result') + ' to read' : (o.results || []).length ? '· ' + plural(o.results.length, 'change') + ' being measured' : '';
 }
 const m2 = n => '$' + Number(n || 0).toFixed(2);
 async function mpCalc(id) {
@@ -8831,7 +8847,7 @@ function renderFinViews() {
       ${row('Cash received', c.received, "finDrill('revenue')")}${row('Spent', c.spent, "finDrill('expense')", '− ')}<div class="kv"><span><b>Net cash</b></span><span><b>${exactMoney(c.net)}</b></span></div></div>
     <div class="card" style="margin:0"><div class="card-t">Work completed in these dates</div><div class="card-d" style="margin-bottom:6px">${esc(sv.note)}</div>
       ${row('Completed service sales', sv.completedServiceSales, "finDrill('revenue')")}${sv.retailSales ? row('Product sales', sv.retailSales) : ''}${sv.packageSales ? row('Package sales', sv.packageSales) : ''}${sv.membershipFees ? row('Membership fees', sv.membershipFees) : ''}${sv.cancellationFeesKept ? row('Cancellation fees kept', sv.cancellationFeesKept) : ''}${sv.productCost ? row('Cost of products sold', sv.productCost, '', '− ') : ''}${row('Materials used', sv.materialsUsed, '', '− ')}${row('Card fees', sv.processingFees, '', '− ')}${sv.disputeCosts ? row('Dispute costs', sv.disputeCosts, '', '− ') : ''}${sv.otherDirectCosts ? row('Other direct costs', sv.otherDirectCosts, '', '− ') : ''}
-      <div class="kv"><span><b>Left after direct costs</b></span><span><b>${exactMoney(sv.contribution)}</b></span></div>${sv.visitsWithoutMaterialCost ? `<div class="small muted">${plural(sv.visitsWithoutMaterialCost, 'completed visit')} with no material cost recorded (not counted as $0).</div>` : ''}</div>
+      <div class="kv"><span><b>Left after materials, products and card fees</b></span><span><b>${exactMoney(sv.contribution)}</b></span></div><div class="small muted">Service margins also takes off the labor and other costs you set on each service, so its profit can be lower.</div>${sv.visitsWithoutMaterialCost ? `<div class="small muted">${plural(sv.visitsWithoutMaterialCost, 'completed visit')} with no material cost recorded (not counted as $0).</div>` : ''}</div>
     <div class="card" style="margin:0"><div class="card-t">Held or owed</div><div class="card-d" style="margin-bottom:6px">Money that isn't yours yet, or that customers still owe.</div>
       ${row('Paid ahead for upcoming visits', h.depositsHeld, "finDrill('deposit')")}${row('Tips and sales tax collected', (h.tipsCollected || 0) + (h.taxCollected || 0), "finDrill('pass_through')")}${h.customerCredit ? row('Customer credit', h.customerCredit) : ''}${h.disputedWithheld ? row('Held in disputes', h.disputedWithheld) : ''}
       ${row('Still to collect for completed visits', h.receivables, "finDrill('unpaid')")}${h.prepaidNow && h.prepaidNow.giftCardBalances ? row('Gift card balances (today)', h.prepaidNow.giftCardBalances) : ''}${h.prepaidNow && h.prepaidNow.packageVisitsLeft ? `<div class="kv"><span>Package visits not used yet (today)</span><span>${h.prepaidNow.packageVisitsLeft} · ${exactMoney(h.prepaidNow.packageValueLeft)}</span></div>` : ''}${h.prepaidNow && h.prepaidNow.membersActive ? `<div class="kv"><span>Active members</span><span>${h.prepaidNow.membersActive} · ${exactMoney(h.prepaidNow.monthlyMembership)}/month</span></div>` : ''}${sv.productsWithoutCost ? `<div class="small muted">${plural(sv.productsWithoutCost, 'product sale')} with no cost recorded (not counted as $0).</div>` : ''}</div></div>`;
